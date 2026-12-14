@@ -6,7 +6,9 @@ overrides:
   zod: '^4.6.7'
 
 allowBuilds:
+  '@prisma/engines': true
   esbuild: true
+  prisma: true
 
 minimumReleaseAgeExclude:
   - prettier@3.10.3

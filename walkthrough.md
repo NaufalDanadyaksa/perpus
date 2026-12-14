@@ -101,3 +101,51 @@ pnpm format:check                    # All matched files use Prettier code style
 
 
 
+---
+
+## Fase 3 — Database: Prisma Schema, Migrasi & Seed
+
+### 1. Perubahan Utama
+- **Setup Prisma 7 (`apps/api`):**
+  - Dipasang `@prisma/client@^7.10.1`, `@prisma/adapter-pg@^7.10.1`, `pg@^8.23.1`, `bcryptjs@^3.0.3`, `dotenv@^18.0.10` (runtime) dan `prisma@^7.10.1`, `@types/pg`, `tsx@^4.23.16`, `vitest@^5.1.2` (dev).
+  - Menambahkan `allowBuilds` untuk `prisma` dan `@prisma/engines` di `pnpm-workspace.yaml`.
+  - Membuat `apps/api/prisma.config.ts`, `apps/api/scripts/prepare-test-db.ts`, serta script `db:migrate`, `db:deploy`, `db:seed`, `db:reset`, `db:studio`, `db:generate`, `db:test:prepare`, dan `test` di `apps/api/package.json`.
+- **Schema & Migrasi Kustom (`apps/api/prisma/`):**
+  - `schema.prisma`: 8 enum (`Role`, `UserStatus`, `CopyStatus`, `LoanStatus`, `ReturnCondition`, `FineType`, `FineStatus`, `NotificationType`) dan 17 model dengan relasi eksplisit, aturan `onDelete` (`Cascade`/`Restrict`/`SetNull`), dan seluruh index sesuai `implementation_plan.md` §6.1.
+  - `migrations/20261214143212_init/migration.sql`: dilengkapi `CREATE EXTENSION IF NOT EXISTS pg_trgm;`, CHECK constraint (`reviews_rating_range`, `fines_amount_positive`, `operating_hours_dow`), partial unique index `loans_one_active_per_copy`, serta GIN trigram index `books_title_trgm` dan `books_author_trgm`.
+  - Diterapkan ke `perpus_db` dan `perpus_test`; Prisma Client 7.10.1 di-generate ke `apps/api/src/generated/prisma`.
+- **Helper DB & Generator QR (`apps/api/src/`):**
+  - `src/config/prisma.ts` (singleton `PrismaClient` dengan `PrismaPg` + `globalThis` cache non-production), `src/lib/db-types.ts` (`Tx`, `Db`), `src/lib/selects.ts` (`userPublicSelect` tanpa `passwordHash`), `src/lib/app-error.ts` (`AppError`).
+  - `src/utils/qr-generator.ts` (`randomQrCandidate` dengan `crypto.randomInt`) dan `src/modules/qr/qr-code.service.ts` (`generateUniqueQrCodes` dengan `pg_advisory_xact_lock(50_001n)`, 2 batch query `findMany` per ronde lintas `users` & `book_copies`, retry maks `QR_MAX_RETRY`).
+  - Unit test `src/modules/qr/__tests__/qr-code.service.test.ts` (6 test case: regex, `count=0`, input invalid, advisory lock + cross-table collision + case-sensitivity, multi-round retry, error `QR_GENERATION_FAILED`).
+- **Seed Idempoten (`apps/api/prisma/seed.ts` & `seed-data/*.ts`):**
+  - `settings.ts` (9 pengaturan default), `operating-hours.ts` (7 hari, Minggu tutup), `holidays.ts` (17 libur nasional Des 2026–Des 2027), `users.ts` (admin, staff, 6 member termasuk `member6` `SUSPENDED`), `catalog.ts` (6 kategori, 5 rak, 25 buku dengan penulis berulang & 3 buku tanpa ISBN, 66 eksemplar), `scenarios.ts` (30 pinjaman historis `RETURNED`, 2 pinjaman aktif — `member3` overdue 5 hari & `member1` jatuh tempo besok, 2 denda — `member4` `UNPAID` & `member2` `PAID`, 28 ulasan dengan rekalkulasi `averageRating`/`reviewCount` via 1 `groupBy` + batch `$transaction`, 1 eksemplar `DAMAGED`, 1 `LOST`, serta sinkronisasi `document_counters`).
+
+### 2. Temuan & Perbaikan Audit
+- `pnpm` v12 memerlukan `allowBuilds` eksplisit untuk `prisma` dan `@prisma/engines` di `pnpm-workspace.yaml` agar engine binary dapat terpasang.
+- `apps/api/tsconfig.json` diperluas `include`-nya agar mencakup `prisma/**/*.ts`, `prisma.config.ts`, dan `scripts/**/*.ts`, sehingga `tsc --noEmit` dan ESLint `projectService` memvalidasi seluruh file seed dan script.
+- Menambahkan override `no-console: off` khusus `apps/api/prisma/seed.ts` dan `apps/api/scripts/**/*.ts` di `eslint.config.js` agar output `console.table` seed tetap bersih tanpa melonggarkan aturan di `src/**`.
+- Menghapus parameter mock tak terpakai di `qr-code.service.test.ts` agar lolos `@typescript-eslint/no-unused-vars`.
+- Audit grep memastikan 0 pemanggilan `.toUpperCase()`/`.toLowerCase()` pada QR, 0 `any`/`@ts-ignore`/`$queryRawUnsafe`, `passwordHash` hanya muncul di `schema.prisma` dan `seed-data/users.ts` (tidak di `userPublicSelect`), serta 0 query N+1 dalam loop.
+
+### 3. Verifikasi Otomatis & Database (Gate Fase 3)
+```bash
+pnpm --filter @perpus/api exec prisma -v        # prisma 7.10.1, @prisma/client 7.10.1
+pnpm --filter @perpus/api exec prisma validate  # The schema at prisma/schema.prisma is valid
+pnpm --filter @perpus/api exec prisma migrate status  # Database schema is up to date!
+pnpm --filter @perpus/api db:test:prepare       # Migration 20261214143212_init applied to perpus_test
+pnpm --filter @perpus/api db:generate           # Generated Prisma Client (7.10.1)
+pnpm db:seed                                    # Run 1: +9 settings, +7 hours, +17 holidays, +8 users, +6 categories, +5 racks, +25 books, +66 copies, +32 loans, +2 fines, +28 reviews
+pnpm db:seed                                    # Run 2 (idempoten): +0 pada seluruh tabel, QR tidak berubah
+pnpm typecheck                                  # Lulus di @perpus/shared, @perpus/api, @perpus/web
+pnpm lint                                       # 0 errors, 0 warnings
+pnpm format:check                               # All matched files use Prettier code style!
+pnpm test                                       # @perpus/shared 29/29 + @perpus/api 6/6 = 35/35 passed
+```
+
+Verifikasi PostgreSQL (`psql` pada `perpus_db`):
+- `\d loans` → menampilkan `"loans_one_active_per_copy" UNIQUE, btree ("bookCopyId") WHERE status = 'BORROWED'::"LoanStatus"`.
+- `\d books` → menampilkan `"books_title_trgm" gin (title gin_trgm_ops)` dan `"books_author_trgm" gin (author gin_trgm_ops)`.
+- `SELECT 'aB12c' = 'Ab12c'` → `f` (case-sensitive deterministik).
+- `INSERT INTO reviews ... rating = 6` → ditolak dengan `violates check constraint "reviews_rating_range"`.
+- `qr_overlap` lintas `users.memberQrCode` dan `book_copies.qrCode` = `0` (62 `AVAILABLE`, 2 `BORROWED`, 1 `DAMAGED`, 1 `LOST`).

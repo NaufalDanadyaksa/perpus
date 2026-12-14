@@ -84,5 +84,11 @@ export default [
     },
     rules: sharedStrictRules,
   },
+  {
+    files: ['apps/api/prisma/seed.ts', 'apps/api/scripts/**/*.ts'],
+    rules: {
+      'no-console': 'off',
+    },
+  },
   eslintConfigPrettier,
 ];

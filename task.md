@@ -185,56 +185,56 @@
 ## Fase 3 — Database: Prisma Schema, Migrasi & Seed
 
 ### 3.1 Setup Prisma 7 di `apps/api`
-- [ ] Pasang `@prisma/client@^7.10.1`, `@prisma/adapter-pg@^7.10.1`, `pg@^8.23.1` (dependency) serta `prisma@^7.10.1`, `@types/pg`, `dotenv@^18.0.10`, `tsx@^4.23.16` (dev) — keputusan **D18** (pakai rilis stabil GA 7.10.x, hindari `8.0.0-rc`). Tambahkan `allowBuilds` Prisma bila diminta pnpm v12.
-- [ ] Buat `apps/api/prisma.config.ts` memakai `import 'dotenv/config'` dan `defineConfig` dari `prisma/config` (`schema: 'prisma/schema.prisma'`, `migrations: { path: 'prisma/migrations', seed: 'tsx prisma/seed.ts' }`, `datasource: { url: env('DATABASE_URL') }`).
-- [ ] Tambahkan di `apps/api/package.json` script `db:migrate`, `db:deploy`, `db:seed`, `db:reset`, `db:studio`, `db:generate`, `db:test:prepare`.
+- [x] Pasang `@prisma/client@^7.10.1`, `@prisma/adapter-pg@^7.10.1`, `pg@^8.23.1` (dependency) serta `prisma@^7.10.1`, `@types/pg`, `dotenv@^18.0.10`, `tsx@^4.23.16` (dev) — keputusan **D18** (pakai rilis stabil GA 7.10.x, hindari `8.0.0-rc`). Tambahkan `allowBuilds` Prisma bila diminta pnpm v12.
+- [x] Buat `apps/api/prisma.config.ts` memakai `import 'dotenv/config'` dan `defineConfig` dari `prisma/config` (`schema: 'prisma/schema.prisma'`, `migrations: { path: 'prisma/migrations', seed: 'tsx prisma/seed.ts' }`, `datasource: { url: env('DATABASE_URL') }`).
+- [x] Tambahkan di `apps/api/package.json` script `db:migrate`, `db:deploy`, `db:seed`, `db:reset`, `db:studio`, `db:generate`, `db:test:prepare`.
 - **Verifikasi:** `pnpm --filter @perpus/api exec prisma -v` menampilkan versi `7.10.x`.
 
 ### 3.2 Tulis `schema.prisma`
-- [ ] Gunakan header Prisma 7: `generator client { provider = "prisma-client"  output = "../src/generated/prisma" }` dan `datasource db { provider = "postgresql" }` (tanpa `url` di `schema.prisma` karena dikelola `prisma.config.ts`). Salin draft plan §6.1 lalu lengkapi seluruh field yang ditulis singkat (`createdAt`/`updatedAt` dengan `@default(now()) @db.Timestamptz(6)` / `@updatedAt @db.Timestamptz(6)`, tipe `@db.Uuid`, `@db.VarChar(n)`).
-- [ ] Definisikan 8 enum: `Role`, `UserStatus`, `CopyStatus`, `LoanStatus`, `ReturnCondition`, `FineType`, `FineStatus`, `NotificationType`.
-- [ ] Definisikan 17 model: `User`, `RefreshToken`, `Category`, `Rack`, `Book`, `BookCategory`, `BookCopy`, `Loan`, `LoanRenewal`, `Fine`, `Review`, `Notification`, `OperatingHour`, `Holiday`, `SystemSetting`, `DocumentCounter`, `AuditLog`.
-- [ ] Pastikan semua relasi ganda ke `User` punya nama relasi eksplisit (`MemberLoans`, `BorrowStaff`, `ReturnStaff`, `MemberFines`, `FinePaidBy`, `FineWaivedBy`, `ReviewAuthor`, `ReviewModerator`).
-- [ ] Pastikan aturan `onDelete` sesuai plan: `Cascade` (refresh_tokens, book_categories, book_copies→book, loan_renewals, reviews, notifications), `Restrict` (loans→member/copy/borrowStaff, fines→loan/member, renewals→user), `SetNull` (books→rack, returnedByStaff, paidByStaff, waivedByAdmin, moderatedBy, audit actor).
-- [ ] Pastikan seluruh index plan §6.1 ada, termasuk `@@index([userId, isRead, createdAt(sort: Desc)])` di `Notification`.
-- [ ] Jalankan `prisma format` dan `prisma validate`.
+- [x] Gunakan header Prisma 7: `generator client { provider = "prisma-client"  output = "../src/generated/prisma" }` dan `datasource db { provider = "postgresql" }` (tanpa `url` di `schema.prisma` karena dikelola `prisma.config.ts`). Salin draft plan §6.1 lalu lengkapi seluruh field yang ditulis singkat (`createdAt`/`updatedAt` dengan `@default(now()) @db.Timestamptz(6)` / `@updatedAt @db.Timestamptz(6)`, tipe `@db.Uuid`, `@db.VarChar(n)`).
+- [x] Definisikan 8 enum: `Role`, `UserStatus`, `CopyStatus`, `LoanStatus`, `ReturnCondition`, `FineType`, `FineStatus`, `NotificationType`.
+- [x] Definisikan 17 model: `User`, `RefreshToken`, `Category`, `Rack`, `Book`, `BookCategory`, `BookCopy`, `Loan`, `LoanRenewal`, `Fine`, `Review`, `Notification`, `OperatingHour`, `Holiday`, `SystemSetting`, `DocumentCounter`, `AuditLog`.
+- [x] Pastikan semua relasi ganda ke `User` punya nama relasi eksplisit (`MemberLoans`, `BorrowStaff`, `ReturnStaff`, `MemberFines`, `FinePaidBy`, `FineWaivedBy`, `ReviewAuthor`, `ReviewModerator`).
+- [x] Pastikan aturan `onDelete` sesuai plan: `Cascade` (refresh_tokens, book_categories, book_copies→book, loan_renewals, reviews, notifications), `Restrict` (loans→member/copy/borrowStaff, fines→loan/member, renewals→user), `SetNull` (books→rack, returnedByStaff, paidByStaff, waivedByAdmin, moderatedBy, audit actor).
+- [x] Pastikan seluruh index plan §6.1 ada, termasuk `@@index([userId, isRead, createdAt(sort: Desc)])` di `Notification`.
+- [x] Jalankan `prisma format` dan `prisma validate`.
 - **Verifikasi:** `prisma validate` sukses tanpa warning.
 
 ### 3.3 Migrasi awal + SQL kustom
-- [ ] `pnpm --filter @perpus/api exec prisma migrate dev --name init --create-only`.
-- [ ] Edit file `migrations/<ts>_init/migration.sql`, tambahkan di **akhir** file (plan §6.2):
+- [x] `pnpm --filter @perpus/api exec prisma migrate dev --name init --create-only`.
+- [x] Edit file `migrations/<ts>_init/migration.sql`, tambahkan di **akhir** file (plan §6.2):
   - `CREATE EXTENSION IF NOT EXISTS pg_trgm;` (letakkan di **awal** file).
   - CHECK `reviews_rating_range`, `fines_amount_positive`, `operating_hours_dow`.
   - `CREATE UNIQUE INDEX "loans_one_active_per_copy" ON "loans"("bookCopyId") WHERE "status" = 'BORROWED';`
   - `CREATE INDEX "books_title_trgm" ON "books" USING gin ("title" gin_trgm_ops);` dan `"books_author_trgm"` untuk `author`.
-- [ ] Jalankan `prisma migrate dev` (menerapkan migrasi) lalu `prisma generate`.
-- [ ] Terapkan juga ke DB test: `DATABASE_URL=$DATABASE_URL_TEST prisma migrate deploy` (buat script `db:test:prepare`).
+- [x] Jalankan `prisma migrate dev` (menerapkan migrasi) lalu `prisma generate`. *(Migrasi diterapkan di `perpus_db` dan diverifikasi dengan `prisma migrate status`/`db:deploy`, lalu `db:generate` menghasilkan Prisma Client 7.10.1.)*
+- [x] Terapkan juga ke DB test: `DATABASE_URL=$DATABASE_URL_TEST prisma migrate deploy` (buat script `db:test:prepare`).
 - **Verifikasi:** di `psql`: `\d loans` menampilkan partial unique index; `INSERT` review rating 6 ditolak CHECK; `SELECT 'aB12c' = 'Ab12c'` → `f`.
 
 ### 3.4 Prisma client singleton & helper DB
-- [ ] Buat `src/config/prisma.ts` mengimpor `PrismaClient` dari `../generated/prisma/client.js` dan `PrismaPg` dari `@prisma/adapter-pg` (`new PrismaPg({ connectionString: process.env.DATABASE_URL })`), mengekspor `prisma` (singleton; simpan di `globalThis` saat dev agar `tsx watch` tidak membuat banyak koneksi).
-- [ ] Buat `src/lib/db-types.ts` berisi alias `type Tx = Prisma.TransactionClient` dan `type Db = PrismaClient | Tx` (diimpor dari `../generated/prisma/client.js`).
-- [ ] Buat `src/lib/selects.ts` berisi `userPublicSelect` (semua field **kecuali** `passwordHash`) dengan `satisfies Prisma.UserSelect`.
+- [x] Buat `src/config/prisma.ts` mengimpor `PrismaClient` dari `../generated/prisma/client.js` dan `PrismaPg` dari `@prisma/adapter-pg` (`new PrismaPg({ connectionString: process.env.DATABASE_URL })`), mengekspor `prisma` (singleton; simpan di `globalThis` saat dev agar `tsx watch` tidak membuat banyak koneksi).
+- [x] Buat `src/lib/db-types.ts` berisi alias `type Tx = Prisma.TransactionClient` dan `type Db = PrismaClient | Tx` (diimpor dari `../generated/prisma/client.js`).
+- [x] Buat `src/lib/selects.ts` berisi `userPublicSelect` (semua field **kecuali** `passwordHash`) dengan `satisfies Prisma.UserSelect`.
 - **Verifikasi:** typecheck api lulus.
 
 ### 3.5 Generator QR (dibutuhkan seed)
-- [ ] Buat lebih awal `src/lib/app-error.ts` (spesifikasi lengkap di 4.2) karena dipakai generator.
-- [ ] Pastikan `@perpus/shared` sudah di-build (`pnpm --filter @perpus/shared build`) sebelum menjalankan seed/api.
-- [ ] Buat `src/utils/qr-generator.ts`: `randomQrCandidate()` → 5× `QR_ALPHABET[crypto.randomInt(0, 62)]`.
-- [ ] Buat `src/modules/qr/qr-code.service.ts` → `generateUniqueQrCodes(tx: Tx, count: number): Promise<string[]>` persis algoritma plan §8.1:
+- [x] Buat lebih awal `src/lib/app-error.ts` (spesifikasi lengkap di 4.2) karena dipakai generator.
+- [x] Pastikan `@perpus/shared` sudah di-build (`pnpm --filter @perpus/shared build`) sebelum menjalankan seed/api.
+- [x] Buat `src/utils/qr-generator.ts`: `randomQrCandidate()` → 5× `QR_ALPHABET[crypto.randomInt(0, 62)]`.
+- [x] Buat `src/modules/qr/qr-code.service.ts` → `generateUniqueQrCodes(tx: Tx, count: number): Promise<string[]>` persis algoritma plan §8.1:
   - Konstanta `QR_LOCK_KEY = 50_001` (bigint konstan) → `await tx.$executeRaw\`SELECT pg_advisory_xact_lock(${QR_LOCK_KEY})\``.
   - Per ronde: 2 query batch (`user.findMany({ where: { memberQrCode: { in } }, select })` & `bookCopy.findMany(...)`), bukan per kandidat.
   - Lempar `AppError('QR_GENERATION_FAILED')` setelah `QR_MAX_RETRY` ronde.
-- [ ] Tulis unit test dengan mock tx: memastikan kandidat yang sudah dipakai tidak dikembalikan dan jumlah hasil = `count` serta tidak ada duplikat.
+- [x] Tulis unit test dengan mock tx: memastikan kandidat yang sudah dipakai tidak dikembalikan dan jumlah hasil = `count` serta tidak ada duplikat.
 - **Verifikasi:** test hijau.
 
 ### 3.6 Seed data (`prisma/seed.ts` + `prisma/seed-data/*.ts`)
-- [ ] `seed-data/settings.ts`: 9 key default dari `DEFAULT_SETTINGS` shared → `upsert` (update **tidak** menimpa nilai yang sudah diubah admin: gunakan `update: {}`).
-- [ ] `seed-data/operating-hours.ts`: 7 baris (Sen–Jum 08:00–17:00 buka, Sab 08:00–13:00 buka, Min tutup) → `upsert` by `dayOfWeek`.
-- [ ] `seed-data/holidays.ts`: minimal 12 libur nasional Des 2026 – Des 2027 (tanggal + nama Indonesia) → `upsert` by `date` (pakai `dateStringToUtcDate`).
-- [ ] `seed-data/users.ts`: admin, staff, 6 member (member6 `SUSPENDED` + `suspendedReason`), password di-hash bcrypt 12; member mendapat QR dari `generateUniqueQrCodes` dalam transaksi; `upsert` by email (QR hanya dibuat jika user baru).
-- [ ] `seed-data/catalog.ts`: 6 kategori (Fiksi, Teknologi, Sejarah, Sains, Bisnis, Pengembangan Diri), 5 rak (`A-01`…`C-01` + lokasi), ±24 buku dengan penulis berulang (agar content-based terasa), 1–4 eksemplar/buku via QR generator; upsert by `isbn` atau kombinasi `title+author` (cari dulu dalam 1 query `findMany`).
-- [ ] `seed-data/scenarios.ts` (hanya dijalankan jika tabel `loans` masih kosong):
+- [x] `seed-data/settings.ts`: 9 key default dari `DEFAULT_SETTINGS` shared → `upsert` (update **tidak** menimpa nilai yang sudah diubah admin: gunakan `update: {}`). *(Diimplementasikan dengan `createMany({ skipDuplicates: true })` = 1 query SQL `ON CONFLICT DO NOTHING` yang identik secara semantik.)*
+- [x] `seed-data/operating-hours.ts`: 7 baris (Sen–Jum 08:00–17:00 buka, Sab 08:00–13:00 buka, Min tutup) → `upsert` by `dayOfWeek`. *(Diimplementasikan batch `createMany({ skipDuplicates: true })`.)*
+- [x] `seed-data/holidays.ts`: minimal 12 libur nasional Des 2026 – Des 2027 (tanggal + nama Indonesia) → `upsert` by `date` (pakai `dateStringToUtcDate`). *(17 hari libur nasional, batch `createMany({ skipDuplicates: true })`.)*
+- [x] `seed-data/users.ts`: admin, staff, 6 member (member6 `SUSPENDED` + `suspendedReason`), password di-hash bcrypt 12; member mendapat QR dari `generateUniqueQrCodes` dalam transaksi; `upsert` by email (QR hanya dibuat jika user baru).
+- [x] `seed-data/catalog.ts`: 6 kategori (Fiksi, Teknologi, Sejarah, Sains, Bisnis, Pengembangan Diri), 5 rak (`A-01`…`C-01` + lokasi), ±24 buku dengan penulis berulang (agar content-based terasa), 1–4 eksemplar/buku via QR generator; upsert by `isbn` atau kombinasi `title+author` (cari dulu dalam 1 query `findMany`). *(25 buku, 66 eksemplar.)*
+- [x] `seed-data/scenarios.ts` (hanya dijalankan jika tabel `loans` masih kosong):
   - ±30 pinjaman `RETURNED` historis tersebar 120 hari terakhir lintas member1–5 (pola minat berbeda per member).
   - Ulasan dari member yang pernah meminjam (rating 3–5) → recalc `averageRating`/`reviewCount` per buku dengan 1 query `groupBy` lalu `$transaction` batch update.
   - member3: 1 pinjaman aktif dengan `dueDate` = 5 hari lalu (overdue).
@@ -242,7 +242,7 @@
   - member1: 1 pinjaman aktif jatuh tempo besok (uji cron H-1).
   - 1 eksemplar `DAMAGED`, 1 `LOST`.
   - Gunakan `document_counters` untuk `loanCode` agar urutan konsisten.
-- [ ] `seed.ts`: jalankan berurutan, bungkus tiap bagian dengan log, akhiri dengan `console.table` kredensial + QR member + 5 QR eksemplar tersedia + QR eksemplar sedang dipinjam; selalu `prisma.$disconnect()` di `finally`.
+- [x] `seed.ts`: jalankan berurutan, bungkus tiap bagian dengan log, akhiri dengan `console.table` kredensial + QR member + 5 QR eksemplar tersedia + QR eksemplar sedang dipinjam; selalu `prisma.$disconnect()` di `finally`.
 - **Verifikasi:** `pnpm db:seed` dua kali berturut-turut → tidak error dan jumlah baris tidak bertambah pada run kedua (cek `SELECT count(*)` per tabel).
 - **Gate Fase 3:** migrasi bersih di `perpus_db` & `perpus_test`, seed idempoten, `prisma studio` menampilkan data skenario.
 
