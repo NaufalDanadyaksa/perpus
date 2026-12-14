@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+.vite/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+!apps/*/.env.example
+
+# Uploaded files (keep directory placeholder)
+apps/api/uploads/covers/*
+!apps/api/uploads/covers/.gitkeep
+
+# Test & coverage
+coverage/
+
+# OS & logs
+.DS_Store
+*.log
