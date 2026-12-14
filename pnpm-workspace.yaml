@@ -1,0 +1,9 @@
+packages:
+  - 'apps/*'
+  - 'packages/*'
+
+overrides:
+  zod: '^3.24.2'
+
+allowBuilds:
+  esbuild: true

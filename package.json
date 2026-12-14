@@ -1,0 +1,37 @@
+{
+  "name": "perpus",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.4.2",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "pnpm -r --parallel --filter \"./packages/**\" --filter \"./apps/**\" dev",
+    "build": "pnpm --filter @perpus/shared build && pnpm --filter @perpus/api build && pnpm --filter @perpus/web build",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "pnpm -r test",
+    "db:migrate": "pnpm --filter @perpus/api db:migrate",
+    "db:deploy": "pnpm --filter @perpus/api db:deploy",
+    "db:seed": "pnpm --filter @perpus/api db:seed",
+    "db:reset": "pnpm --filter @perpus/api db:reset",
+    "db:studio": "pnpm --filter @perpus/api db:studio",
+    "job:reminders": "pnpm --filter @perpus/api job:reminders"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@types/node": "^26.6.12",
+    "eslint": "^9.39.5",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-vue": "^10.13.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.75.0",
+    "vue-eslint-parser": "^10.5.1"
+  }
+}

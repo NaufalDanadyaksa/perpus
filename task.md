@@ -48,38 +48,38 @@
 ## Fase 1 — Fondasi Monorepo & Tooling
 
 ### 1.1 Workspace root
-- [ ] Buat `package.json` root: `"name": "perpus"`, `"private": true`, `"type": "module"`, `"packageManager": "pnpm@<versi terpasang>"`, `"engines": { "node": ">=20" }`.
-- [ ] Buat `pnpm-workspace.yaml` dengan `packages: ["apps/*", "packages/*"]`.
-- [ ] Tambahkan script root sesuai plan §4.2: `dev`, `build`, `typecheck`, `lint`, `lint:fix`, `format`, `format:check`, `test`, `db:migrate`, `db:deploy`, `db:seed`, `db:reset`, `db:studio`, `job:reminders`.
-- [ ] Tambahkan `pnpm.overrides` untuk mengunci satu major `zod` di seluruh workspace.
+- [x] Buat `package.json` root: `"name": "perpus"`, `"private": true`, `"type": "module"`, `"packageManager": "pnpm@<versi terpasang>"`, `"engines": { "node": ">=20" }`.
+- [x] Buat `pnpm-workspace.yaml` dengan `packages: ["apps/*", "packages/*"]`.
+- [x] Tambahkan script root sesuai plan §4.2: `dev`, `build`, `typecheck`, `lint`, `lint:fix`, `format`, `format:check`, `test`, `db:migrate`, `db:deploy`, `db:seed`, `db:reset`, `db:studio`, `job:reminders`.
+- [x] Tambahkan `pnpm.overrides` untuk mengunci satu major `zod` di seluruh workspace. *(Dipindahkan ke `overrides` di `pnpm-workspace.yaml` sesuai standar pnpm v12)*
 - **Verifikasi:** `pnpm install` di root sukses tanpa error.
 
 ### 1.2 TypeScript dasar
-- [ ] Buat `tsconfig.base.json`: `target: ES2022`, `module: ESNext`, `moduleResolution: Bundler`, `strict: true`, `noUncheckedIndexedAccess: true`, `noImplicitOverride: true`, `noFallthroughCasesInSwitch: true`, `forceConsistentCasingInFileNames: true`, `esModuleInterop: true`, `skipLibCheck: true`, `resolveJsonModule: true`, `isolatedModules: true`, `verbatimModuleSyntax: true`.
-- [ ] Pasang dev dependency root: `typescript`, `@types/node`.
+- [x] Buat `tsconfig.base.json`: `target: ES2022`, `module: ESNext`, `moduleResolution: Bundler`, `strict: true`, `noUncheckedIndexedAccess: true`, `noImplicitOverride: true`, `noFallthroughCasesInSwitch: true`, `forceConsistentCasingInFileNames: true`, `esModuleInterop: true`, `skipLibCheck: true`, `resolveJsonModule: true`, `isolatedModules: true`, `verbatimModuleSyntax: true`.
+- [x] Pasang dev dependency root: `typescript`, `@types/node`. *(Pin `typescript@^5` / `5.9.3` agar kompatibel dengan `typescript-eslint`)*
 - **Verifikasi:** file valid JSON; dipakai oleh `extends` di setiap paket (langkah berikutnya).
 
 ### 1.3 Lint & format
-- [ ] Pasang di root: `eslint`, `@eslint/js`, `typescript-eslint`, `eslint-plugin-vue`, `vue-eslint-parser`, `eslint-config-prettier`, `prettier`, `globals`.
-- [ ] Buat `eslint.config.js` (flat config):
+- [x] Pasang di root: `eslint`, `@eslint/js`, `typescript-eslint`, `eslint-plugin-vue`, `vue-eslint-parser`, `eslint-config-prettier`, `prettier`, `globals`.
+- [x] Buat `eslint.config.js` (flat config):
   - `ignores`: `**/dist/**`, `**/node_modules/**`, `apps/api/prisma/migrations/**`, `**/coverage/**`.
   - Preset `tseslint.configs.strictTypeChecked` untuk `**/*.ts`, `pluginVue.configs['flat/recommended']` untuk `**/*.vue` dengan parser TS.
   - Rule wajib: `@typescript-eslint/no-explicit-any: error`, `@typescript-eslint/no-non-null-assertion: error`, `@typescript-eslint/ban-ts-comment: error`, `no-console: ["warn", { allow: ["warn", "error"] }]`, `eqeqeq: error`.
   - Rule kustom `no-restricted-syntax` yang memberi peringatan untuk pemanggilan `$queryRawUnsafe` / `$executeRawUnsafe`.
-- [ ] Buat `.prettierrc` (`singleQuote: true`, `semi: true`, `printWidth: 100`, `trailingComma: "all"`) dan `.prettierignore`.
+- [x] Buat `.prettierrc` (`singleQuote: true`, `semi: true`, `printWidth: 100`, `trailingComma: "all"`) dan `.prettierignore`.
 - **Verifikasi:** `pnpm lint` berjalan (boleh belum ada file).
 
 ### 1.4 Skeleton tiga paket
-- [ ] Buat folder `packages/shared`, `apps/api`, `apps/web` beserta `package.json` masing-masing dengan nama `@perpus/shared`, `@perpus/api`, `@perpus/web`, `"type": "module"`, `"private": true`.
-- [ ] Di `apps/api` & `apps/web` tambahkan dependency `"@perpus/shared": "workspace:*"`.
-- [ ] Setiap paket punya `tsconfig.json` yang `extends: "../../tsconfig.base.json"` dan script `typecheck`, `lint`, `test`.
+- [x] Buat folder `packages/shared`, `apps/api`, `apps/web` beserta `package.json` masing-masing dengan nama `@perpus/shared`, `@perpus/api`, `@perpus/web`, `"type": "module"`, `"private": true`.
+- [x] Di `apps/api` & `apps/web` tambahkan dependency `"@perpus/shared": "workspace:*"`.
+- [x] Setiap paket punya `tsconfig.json` yang `extends: "../../tsconfig.base.json"` dan script `typecheck`, `lint`, `test`.
 - **Verifikasi:** `pnpm -r exec pwd` menampilkan 3 paket; `pnpm install` membuat symlink `node_modules/@perpus/shared` di api & web.
 
 ### 1.5 File lingkungan & README awal
-- [ ] Buat `.env.example` di root dan `apps/api/.env.example` berisi seluruh variabel plan §4.3 (nilai dummy, komentar penjelasan per variabel).
-- [ ] Buat `apps/web/.env.example` berisi `VITE_API_BASE_URL=/api`.
-- [ ] Salin menjadi `apps/api/.env` dan `apps/web/.env` lokal; isi `JWT_ACCESS_SECRET` dengan hasil `openssl rand -base64 48`.
-- [ ] Buat `README.md` kerangka (judul, prasyarat, langkah setup — diisi lengkap di Fase 17).
+- [x] Buat `.env.example` di root dan `apps/api/.env.example` berisi seluruh variabel plan §4.3 (nilai dummy, komentar penjelasan per variabel).
+- [x] Buat `apps/web/.env.example` berisi `VITE_API_BASE_URL=/api`.
+- [x] Salin menjadi `apps/api/.env` dan `apps/web/.env` lokal; isi `JWT_ACCESS_SECRET` dengan hasil `openssl rand -base64 48`.
+- [x] Buat `README.md` kerangka (judul, prasyarat, langkah setup — diisi lengkap di Fase 17).
 - **Gate Fase 1:** `pnpm install`, `pnpm typecheck`, `pnpm lint` lulus pada skeleton kosong.
 
 ---
@@ -87,86 +87,86 @@
 ## Fase 2 — `packages/shared` (Domain Types, Zod Schemas, Utilities)
 
 ### 2.1 Setup paket
-- [ ] Pasang `zod` (dependency), `tsup` & `vitest` (dev).
-- [ ] `package.json`: `"main": "./dist/index.js"`, `"types": "./dist/index.d.ts"`, `"exports": { ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" } }`, `"files": ["dist"]`, `"sideEffects": false`.
-- [ ] Script: `build: tsup src/index.ts --format esm --dts --clean`, `dev: tsup src/index.ts --format esm --dts --watch`, `typecheck: tsc --noEmit`, `test: vitest run`.
-- [ ] Buat struktur `src/{constants,errors,schemas,types,utils}/` + `src/index.ts` (barrel export).
+- [x] Pasang `zod` (dependency), `tsup` & `vitest` (dev).
+- [x] `package.json`: `"main": "./dist/index.js"`, `"types": "./dist/index.d.ts"`, `"exports": { ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" } }`, `"files": ["dist"]`, `"sideEffects": false`.
+- [x] Script: `build: tsup src/index.ts --format esm --dts --clean --no-config`, `dev: tsup src/index.ts --format esm --dts --watch --no-config`, `typecheck: tsc --noEmit`, `test: vitest run`.
+- [x] Buat struktur `src/{constants,errors,schemas,types,utils}/` + `src/index.ts` (barrel export).
 - **Verifikasi:** `pnpm --filter @perpus/shared build` menghasilkan `dist/index.js` & `dist/index.d.ts`.
 
 ### 2.2 Konstanta domain (`src/constants/`)
-- [ ] `qr.ts`: `QR_LENGTH = 5`, `QR_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'` (62 char, dicek di test), `QR_CODE_REGEX = /^[A-Za-z0-9]{5}$/`, `QR_MAX_RETRY = 10`.
-- [ ] `enums.ts`: `ROLES`, `USER_STATUSES`, `COPY_STATUSES`, `LOAN_STATUSES`, `RETURN_CONDITIONS`, `FINE_TYPES`, `FINE_STATUSES`, `NOTIFICATION_TYPES` sebagai `as const` array + tipe union turunannya (`type Role = typeof ROLES[number]`). Nilai **identik** dengan enum Prisma (plan §6.1).
-- [ ] `audit.ts`: `AUDIT_ACTIONS` (daftar lengkap plan §8.10) + tipe `AuditAction`.
-- [ ] `limits.ts`: `PAGINATION`, `REVIEW_COMMENT_MAX = 1000`, `MAX_BULK_COPIES = 100`, `MAX_BORROW_PER_TX = 10`, `MAX_PRINT_LABELS = 240`, `CSV_MAX_ROWS = 50000`, `NOTIFICATION_POLL_MS = 60000`.
-- [ ] `settings.ts`: `SETTING_KEYS` (9 key snake_case PRD §4.12), `DEFAULT_SETTINGS` (nilai default), `SETTING_DESCRIPTIONS`, `PUBLIC_SETTING_KEYS` (`library_name`, `library_address`, `max_books_per_member`, `loan_duration_days`, `max_renewals`, `renewal_duration_days`, `late_fine_per_day`), dan mapping `SETTING_KEY_TO_FIELD` (snake_case → camelCase).
-- [ ] `labels.ts`: mapping label Indonesia: `ROLE_LABEL`, `USER_STATUS_LABEL` (`AKTIF`/`DITANGGUHKAN`), `COPY_STATUS_LABEL` (`Tersedia`, `Dipinjam`, `Rusak`, `Hilang`), `RETURN_CONDITION_LABEL` (`Baik`, `Rusak`, `Hilang`), `FINE_TYPE_LABEL`, `FINE_STATUS_LABEL` (`Belum Lunas`, `Lunas`, `Dibebaskan`), `NOTIFICATION_TYPE_LABEL`, `DAY_OF_WEEK_LABEL` (0=Minggu … 6=Sabtu).
+- [x] `qr.ts`: `QR_LENGTH = 5`, `QR_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'` (62 char, dicek di test), `QR_CODE_REGEX = /^[A-Za-z0-9]{5}$/`, `QR_MAX_RETRY = 10`.
+- [x] `enums.ts`: `ROLES`, `USER_STATUSES`, `COPY_STATUSES`, `LOAN_STATUSES`, `RETURN_CONDITIONS`, `FINE_TYPES`, `FINE_STATUSES`, `NOTIFICATION_TYPES` sebagai `as const` array + tipe union turunannya (`type Role = typeof ROLES[number]`). Nilai **identik** dengan enum Prisma (plan §6.1).
+- [x] `audit.ts`: `AUDIT_ACTIONS` (daftar lengkap plan §8.10) + tipe `AuditAction`.
+- [x] `limits.ts`: `PAGINATION`, `REVIEW_COMMENT_MAX = 1000`, `MAX_BULK_COPIES = 100`, `MAX_BORROW_PER_TX = 10`, `MAX_PRINT_LABELS = 240`, `CSV_MAX_ROWS = 50000`, `NOTIFICATION_POLL_MS = 60000`.
+- [x] `settings.ts`: `SETTING_KEYS` (9 key snake_case PRD §4.12), `DEFAULT_SETTINGS` (nilai default), `SETTING_DESCRIPTIONS`, `PUBLIC_SETTING_KEYS` (`library_name`, `library_address`, `max_books_per_member`, `loan_duration_days`, `max_renewals`, `renewal_duration_days`, `late_fine_per_day`), dan mapping `SETTING_KEY_TO_FIELD` (snake_case → camelCase).
+- [x] `labels.ts`: mapping label Indonesia: `ROLE_LABEL`, `USER_STATUS_LABEL` (`AKTIF`/`DITANGGUHKAN`), `COPY_STATUS_LABEL` (`Tersedia`, `Dipinjam`, `Rusak`, `Hilang`), `RETURN_CONDITION_LABEL` (`Baik`, `Rusak`, `Hilang`), `FINE_TYPE_LABEL`, `FINE_STATUS_LABEL` (`Belum Lunas`, `Lunas`, `Dibebaskan`), `NOTIFICATION_TYPE_LABEL`, `DAY_OF_WEEK_LABEL` (0=Minggu … 6=Sabtu).
 - **Verifikasi:** `pnpm --filter @perpus/shared typecheck` lulus.
 
 ### 2.3 Error codes (`src/errors/error-codes.ts`)
-- [ ] Definisikan `ERROR_CODES` sebagai objek `as const` `{ CODE: { status: number, message: string } }` berisi seluruh kode di plan §5.2 (minimal 30 kode) dengan pesan Indonesia persis PRD (mis. `QR_NOT_FOUND: "Kode QR tidak terdaftar"`).
-- [ ] Ekspor `type ErrorCode = keyof typeof ERROR_CODES`.
-- [ ] Ekspor tipe `ApiErrorBody = { success: false; error: { code: ErrorCode; message: string; details: unknown[] } }`.
+- [x] Definisikan `ERROR_CODES` sebagai objek `as const` `{ CODE: { status: number, message: string } }` berisi seluruh kode di plan §5.2 (minimal 30 kode) dengan pesan Indonesia persis PRD (mis. `QR_NOT_FOUND: "Kode QR tidak terdaftar"`).
+- [x] Ekspor `type ErrorCode = keyof typeof ERROR_CODES`.
+- [x] Ekspor tipe `ApiErrorBody = { success: false; error: { code: ErrorCode; message: string; details: unknown[] } }`.
 - **Verifikasi:** typecheck lulus; tidak ada kode duplikat (cek test kecil `Object.keys` unik).
 
 ### 2.4 Utilitas tanggal (`src/utils/date.ts`)
-- [ ] Definisikan `type DateString = string` + `isDateString(v)` (regex `^\d{4}-\d{2}-\d{2}$` **dan** tanggal valid, tolak `2026-02-30`).
-- [ ] `toLocalDateString(instant: Date, timeZone: string): DateString` memakai `Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' })`.
-- [ ] `dateStringToUtcDate(d): Date` → `new Date(`${d}T00:00:00.000Z`)`; `utcDateToDateString(date: Date): DateString` → `date.toISOString().slice(0, 10)`.
-- [ ] `addCalendarDays(d, n)` via `setUTCDate` pada objek UTC; `getDayOfWeek(d)` via `getUTCDay()`; `compareDateStrings(a, b)`; `diffCalendarDays(from, to)` (selisih hari UTC dibagi 86_400_000, dibulatkan).
-- [ ] `startOfMonthLocal(d)`, `endOfMonthLocal(d)` (dipakai KPI bulan berjalan).
+- [x] Definisikan `type DateString = string` + `isDateString(v)` (regex `^\d{4}-\d{2}-\d{2}$` **dan** tanggal valid, tolak `2026-02-30`).
+- [x] `toLocalDateString(instant: Date, timeZone: string): DateString` memakai `Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' })`.
+- [x] `dateStringToUtcDate(d): Date` → `new Date(`${d}T00:00:00.000Z`)`; `utcDateToDateString(date: Date): DateString` → `date.toISOString().slice(0, 10)`.
+- [x] `addCalendarDays(d, n)` via `setUTCDate` pada objek UTC; `getDayOfWeek(d)` via `getUTCDay()`; `compareDateStrings(a, b)`; `diffCalendarDays(from, to)` (selisih hari UTC dibagi 86_400_000, dibulatkan).
+- [x] `startOfMonthLocal(d)`, `endOfMonthLocal(d)` (dipakai KPI bulan berjalan).
 - **Verifikasi:** unit test di 2.10.
 
 ### 2.5 Utilitas hari operasional (`src/utils/operational-day.ts`)
-- [ ] `interface OperatingHourInput { dayOfWeek: number; isOpen: boolean; openTime: string; closeTime: string }`.
-- [ ] `interface OperatingCalendar { openDays: ReadonlySet<number>; holidays: ReadonlySet<DateString> }` + `buildOperatingCalendar(hours, holidayDates)`.
-- [ ] `isOperationalDay(date, cal)` → `cal.openDays.has(getDayOfWeek(date)) && !cal.holidays.has(date)`.
-- [ ] `nextOperationalDay(date, cal)` → loop maju maksimal `MAX_SCAN_DAYS = 366`; lempar `NoOperationalDayError` jika habis.
-- [ ] `addOperationalDays(start, days, cal)` → `nextOperationalDay(addCalendarDays(start, days), cal)` (keputusan **D1**). Validasi `days` integer ≥ 0.
-- [ ] `countOverdueOperationalDays(dueDate, until, cal)` → `0` jika `until <= dueDate`; selain itu iterasi `d` dari `dueDate+1` sampai `until` inklusif dan hitung yang `isOperationalDay`. Batasi iterasi maksimum 3660 hari (pengaman).
-- [ ] `getOperatingStatus(instant, timeZone, hours, holidays)` → `{ isOpenNow, today: { date, dayOfWeek, isOpen, openTime, closeTime, holidayName? }, nextOpenDate }` (bandingkan `HH:mm` lokal dengan `openTime`/`closeTime`).
+- [x] `interface OperatingHourInput { dayOfWeek: number; isOpen: boolean; openTime: string; closeTime: string }`.
+- [x] `interface OperatingCalendar { openDays: ReadonlySet<number>; holidays: ReadonlySet<DateString> }` + `buildOperatingCalendar(hours, holidayDates)`.
+- [x] `isOperationalDay(date, cal)` → `cal.openDays.has(getDayOfWeek(date)) && !cal.holidays.has(date)`.
+- [x] `nextOperationalDay(date, cal)` → loop maju maksimal `MAX_SCAN_DAYS = 366`; lempar `NoOperationalDayError` jika habis.
+- [x] `addOperationalDays(start, days, cal)` → `nextOperationalDay(addCalendarDays(start, days), cal)` (keputusan **D1**). Validasi `days` integer ≥ 0.
+- [x] `countOverdueOperationalDays(dueDate, until, cal)` → `0` jika `until <= dueDate`; selain itu iterasi `d` dari `dueDate+1` sampai `until` inklusif dan hitung yang `isOperationalDay`. Batasi iterasi maksimum 3660 hari (pengaman).
+- [x] `getOperatingStatus(instant, timeZone, hours, holidays)` → `{ isOpenNow, today: { date, dayOfWeek, isOpen, openTime, closeTime, holidayName? }, nextOpenDate }` (bandingkan `HH:mm` lokal dengan `openTime`/`closeTime`).
 - **Verifikasi:** unit test di 2.10.
 
 ### 2.6 Utilitas denda, QR, format, paginasi
-- [ ] `fine.ts`: `calculateLateFine(overdueDays, perDay)` (validasi non-negatif); `calculateReturnFines(input)` mengembalikan `{ lines: Array<{ type: FineType; amount: number; overdueDays: number }>, total }` — `GOOD` → hanya `LATE` bila >0; `DAMAGED`/`LOST` → tambah baris dengan `extraFineAmount ?? default`; baris bernilai 0 tidak dimasukkan. Gunakan mapping `RETURN_CONDITION_TO_FINE_TYPE` dan `RETURN_CONDITION_TO_COPY_STATUS` (bukan if/else berantai).
-- [ ] `qr.ts`: `isValidQrCode(code)` = `QR_CODE_REGEX.test(code)` tanpa trim/normalisasi.
-- [ ] `format.ts`: `formatRupiah(n)` → `Rp 10.000` (pakai `Intl.NumberFormat('id-ID')` + prefix `Rp ` agar spasi biasa, bukan NBSP); `formatDateId(dateString | Date)` → `14 Des 2026` (array nama bulan singkat Indonesia, bukan locale runtime); `buildDocumentNumber(prefix, date, seq)` → `LN-20261214-0001` (pad 4).
-- [ ] `pagination.ts`: `buildPaginationMeta(page, limit, total)` (`totalPages = max(1, ceil(total/limit))`), `toSkipTake(page, limit)`.
-- [ ] `slug.ts`: `slugify(text)` (normalisasi NFD, hapus diakritik, huruf kecil — boleh karena bukan QR, ganti non-alfanumerik → `-`).
+- [x] `fine.ts`: `calculateLateFine(overdueDays, perDay)` (validasi non-negatif); `calculateReturnFines(input)` mengembalikan `{ lines: Array<{ type: FineType; amount: number; overdueDays: number }>, total }` — `GOOD` → hanya `LATE` bila >0; `DAMAGED`/`LOST` → tambah baris dengan `extraFineAmount ?? default`; baris bernilai 0 tidak dimasukkan. Gunakan mapping `RETURN_CONDITION_TO_FINE_TYPE` dan `RETURN_CONDITION_TO_COPY_STATUS` (bukan if/else berantai).
+- [x] `qr.ts`: `isValidQrCode(code)` = `QR_CODE_REGEX.test(code)` tanpa trim/normalisasi.
+- [x] `format.ts`: `formatRupiah(n)` → `Rp 10.000` (pakai `Intl.NumberFormat('id-ID')` + prefix `Rp ` agar spasi biasa, bukan NBSP); `formatDateId(dateString | Date)` → `14 Des 2026` (array nama bulan singkat Indonesia, bukan locale runtime); `buildDocumentNumber(prefix, date, seq)` → `LN-20261214-0001` (pad 4).
+- [x] `pagination.ts`: `buildPaginationMeta(page, limit, total)` (`totalPages = max(1, ceil(total/limit))`), `toSkipTake(page, limit)`.
+- [x] `slug.ts`: `slugify(text)` (normalisasi NFD, hapus diakritik, huruf kecil — boleh karena bukan QR, ganti non-alfanumerik → `-`).
 - **Verifikasi:** unit test di 2.10.
 
 ### 2.7 Zod schemas (`src/schemas/`)
-- [ ] `common.ts`: `uuidSchema`, `qrCodeSchema = z.string().regex(QR_CODE_REGEX, 'Kode QR harus 5 karakter alfanumerik')` (**tanpa** `.trim()`/`.toLowerCase()`), `paginationQuerySchema` (`z.coerce.number().int().min(1).default(1)`, limit `min(1).max(100).default(20)`), `dateStringSchema`, `timeStringSchema` (`^([01]\d|2[0-3]):[0-5]\d$`), `dateRangeQuerySchema` (refine `from <= to`), `idParamSchema = z.object({ id: uuidSchema }).strict()`, `booleanQuerySchema` (`'true'|'false'` → boolean), `csvUuidArraySchema` (string CSV → uuid[]).
-- [ ] `auth.ts`: `registerSchema`, `loginSchema`, `updateProfileSchema`, `changePasswordSchema` (refine `newPassword !== currentPassword`, pesan Indonesia). Email: `z.string().trim().toLowerCase().email().max(150)` (normalisasi email boleh; ini bukan QR). Password `min(8).max(72)`.
-- [ ] `user.ts`: `listUsersQuerySchema` (`role?`, `status?`, `search?` ≤100, pagination), `createUserSchema` (+ `role`), `updateUserSchema` (partial, minimal 1 field), `updateUserStatusSchema` (`status`, `reason?`; refine: wajib ≥5 char bila `SUSPENDED`), `userIdParamSchema`.
-- [ ] `category.ts`, `rack.ts`: create (name/code wajib), update (partial), list query (search + pagination opsional).
-- [ ] `book.ts`: `bookCatalogQuerySchema` (plan §5.3; refine `yearFrom <= yearTo`), `createBookSchema` (`title` 1–255, `author` 1–150, `publisher?`, `publishYear?` 1000–tahun berjalan+1, `isbn?` regex `^[0-9Xx-]{10,17}$`, `synopsis?` ≤5000, `pages?` 1–10000, `language` default `Indonesia`, `rackId?` nullable, `categoryIds` uuid[] maks 10 unik, `initialCopies` 0–100 default 0), `updateBookSchema` (partial tanpa `initialCopies`).
-- [ ] `copy.ts`: `addCopiesSchema`, `updateCopySchema` (`status: z.enum(['AVAILABLE','DAMAGED','LOST'])`), `listCopiesQuerySchema`, `printLabelsSchema` (`copyIds` 1–240 unik), `copyIdParamSchema`.
-- [ ] `loan.ts`: `borrowSchema` (`memberId`, `bookCopyIds` 1–10, refine unik), `returnSchema` (`condition`, `notes?` ≤500, `extraFineAmount?` int 0–10_000_000, `payFinesNow` boolean default false), `listLoansQuerySchema`, `loanIdParamSchema`, `copyQrParamSchema = z.object({ copyQrCode: qrCodeSchema })`.
-- [ ] `fine.ts`: `listFinesQuerySchema` (`status?`, `type?`, `memberId?`, `search?`, date range, pagination), `waiveFineSchema` (`reason` 5–500).
-- [ ] `review.ts`: `upsertReviewSchema` (`rating: z.number().int().min(1).max(5)`, `comment?` trim ≤1000), `moderateReviewSchema` (`isHidden`, `reason?` wajib jika `isHidden=true`), `listReviewsQuerySchema` (`includeHidden?`), `listAdminReviewsQuerySchema` (`isHidden?`, `rating?`, `search?`, pagination).
-- [ ] `notification.ts`: `listNotificationsQuerySchema` (`unreadOnly?`, pagination).
-- [ ] `operating.ts`: `operatingHourItemSchema`, `updateOperatingHoursSchema` (`hours` length 7, `dayOfWeek` unik 0–6, refine `openTime < closeTime` bila `isOpen`, refine minimal 1 hari buka), `createHolidaySchema` (`date`, `name` 2–120, `description?`), `listHolidaysQuerySchema` (`year?` / `from?` / `to?`).
-- [ ] `settings.ts`: `systemSettingsSchema` (objek camelCase: `libraryName` 2–120, `libraryAddress` ≤255, `maxBooksPerMember` 1–20, `loanDurationDays` 1–60, `maxRenewals` 0–10, `renewalDurationDays` 1–60, `lateFinePerDay` 0–1_000_000, `damagedFineDefault` 0–10_000_000, `lostFineDefault` 0–10_000_000), `updateSettingsSchema = systemSettingsSchema.partial().strict()` + refine minimal 1 field.
-- [ ] `report.ts`: `dashboardQuerySchema` (`range` default `30d`), `loanReportQuerySchema` (`from`, `to`, `status?`, `staffId?`, `export?: 'csv'`, pagination), `fineReportQuerySchema` (`from`, `to`, `status?`, `type?`, `export?`), `auditLogQuerySchema` (`actorId?`, `action?`, `entityType?`, date range, pagination).
-- [ ] Pastikan **setiap** `z.object` diakhiri `.strict()` dan ekspor tipe input `z.infer`/`z.input` untuk tiap schema.
+- [x] `common.ts`: `uuidSchema`, `qrCodeSchema = z.string().regex(QR_CODE_REGEX, 'Kode QR harus 5 karakter alfanumerik')` (**tanpa** `.trim()`/`.toLowerCase()`), `paginationQuerySchema` (`z.coerce.number().int().min(1).default(1)`, limit `min(1).max(100).default(20)`), `dateStringSchema`, `timeStringSchema` (`^([01]\d|2[0-3]):[0-5]\d$`), `dateRangeQuerySchema` (refine `from <= to`), `idParamSchema = z.object({ id: uuidSchema }).strict()`, `booleanQuerySchema` (`'true'|'false'` → boolean), `csvUuidArraySchema` (string CSV → uuid[]).
+- [x] `auth.ts`: `registerSchema`, `loginSchema`, `updateProfileSchema`, `changePasswordSchema` (refine `newPassword !== currentPassword`, pesan Indonesia). Email: `z.string().trim().toLowerCase().email().max(150)` (normalisasi email boleh; ini bukan QR). Password `min(8).max(72)`.
+- [x] `user.ts`: `listUsersQuerySchema` (`role?`, `status?`, `search?` ≤100, pagination), `createUserSchema` (+ `role`), `updateUserSchema` (partial, minimal 1 field), `updateUserStatusSchema` (`status`, `reason?`; refine: wajib ≥5 char bila `SUSPENDED`), `userIdParamSchema`.
+- [x] `category.ts`, `rack.ts`: create (name/code wajib), update (partial), list query (search + pagination opsional).
+- [x] `book.ts`: `bookCatalogQuerySchema` (plan §5.3; refine `yearFrom <= yearTo`), `createBookSchema` (`title` 1–255, `author` 1–150, `publisher?`, `publishYear?` 1000–tahun berjalan+1, `isbn?` regex `^[0-9Xx-]{10,17}$`, `synopsis?` ≤5000, `pages?` 1–10000, `language` default `Indonesia`, `rackId?` nullable, `categoryIds` uuid[] maks 10 unik, `initialCopies` 0–100 default 0), `updateBookSchema` (partial tanpa `initialCopies`).
+- [x] `copy.ts`: `addCopiesSchema`, `updateCopySchema` (`status: z.enum(['AVAILABLE','DAMAGED','LOST'])`), `listCopiesQuerySchema`, `printLabelsSchema` (`copyIds` 1–240 unik), `copyIdParamSchema`.
+- [x] `loan.ts`: `borrowSchema` (`memberId`, `bookCopyIds` 1–10, refine unik), `returnSchema` (`condition`, `notes?` ≤500, `extraFineAmount?` int 0–10_000_000, `payFinesNow` boolean default false), `listLoansQuerySchema`, `loanIdParamSchema`, `copyQrParamSchema = z.object({ copyQrCode: qrCodeSchema })`.
+- [x] `fine.ts`: `listFinesQuerySchema` (`status?`, `type?`, `memberId?`, `search?`, date range, pagination), `waiveFineSchema` (`reason` 5–500).
+- [x] `review.ts`: `upsertReviewSchema` (`rating: z.number().int().min(1).max(5)`, `comment?` trim ≤1000), `moderateReviewSchema` (`isHidden`, `reason?` wajib jika `isHidden=true`), `listReviewsQuerySchema` (`includeHidden?`), `listAdminReviewsQuerySchema` (`isHidden?`, `rating?`, `search?`, pagination).
+- [x] `notification.ts`: `listNotificationsQuerySchema` (`unreadOnly?`, pagination).
+- [x] `operating.ts`: `operatingHourItemSchema`, `updateOperatingHoursSchema` (`hours` length 7, `dayOfWeek` unik 0–6, refine `openTime < closeTime` bila `isOpen`, refine minimal 1 hari buka), `createHolidaySchema` (`date`, `name` 2–120, `description?`), `listHolidaysQuerySchema` (`year?` / `from?` / `to?`).
+- [x] `settings.ts`: `systemSettingsSchema` (objek camelCase: `libraryName` 2–120, `libraryAddress` ≤255, `maxBooksPerMember` 1–20, `loanDurationDays` 1–60, `maxRenewals` 0–10, `renewalDurationDays` 1–60, `lateFinePerDay` 0–1_000_000, `damagedFineDefault` 0–10_000_000, `lostFineDefault` 0–10_000_000), `updateSettingsSchema = systemSettingsSchema.partial().strict()` + refine minimal 1 field.
+- [x] `report.ts`: `dashboardQuerySchema` (`range` default `30d`), `loanReportQuerySchema` (`from`, `to`, `status?`, `staffId?`, `export?: 'csv'`, pagination), `fineReportQuerySchema` (`from`, `to`, `status?`, `type?`, `export?`), `auditLogQuerySchema` (`actorId?`, `action?`, `entityType?`, date range, pagination).
+- [x] Pastikan **setiap** `z.object` diakhiri `.strict()` dan ekspor tipe input `z.infer`/`z.input` untuk tiap schema.
 - **Verifikasi:** unit test di 2.10.
 
 ### 2.8 DTO types (`src/types/`)
-- [ ] `api.ts`: `ApiSuccess<T>`, `PaginatedMeta`, `Paginated<T>`.
-- [ ] `user.ts`: `AuthUserDto` (id, name, email, role, status, memberQrCode, phone, address, createdAt), `MemberCardDto` (+ `activeLoansCount`, `maxBooksPerMember`, `joinedAt`), `UserListItemDto`, `UserDetailDto` (+ stats `activeLoans`, `totalLoans`, `unpaidFinesTotal`).
-- [ ] `catalog.ts`: `CategoryDto`, `RackDto`, `BookListItemDto` (id, title, author, coverUrl, publishYear, averageRating:number, reviewCount, totalCopies, availableCopies, categories[], rack), `BookDetailDto` (+ synopsis, isbn, publisher, pages, language, copiesSummary per status, recentReviews, similarBooks, `viewer?: { canReview: boolean; myReview: ReviewDto | null }`), `CopyDto` (+ `activeLoan?`), `PrintLabelDto`.
-- [ ] `circulation.ts`: `MemberEligibilityDto`, `QrLookupResult` (discriminated union `type`), `LoanDto` (dueDate `DateString`, `isOverdue`, `daysUntilDue`, `overdueDays`), `LoanDetailDto` (+ renewals, fines), `ReturnPreviewDto`, `ReturnResultDto`, `FineDto`, `FineReceiptDto`.
-- [ ] `engagement.ts`: `ReviewDto`, `RecommendationDto` (`book: BookListItemDto; score: number; reason: string`), `NotificationDto`.
-- [ ] `operations.ts`: `OperatingHourDto`, `HolidayDto`, `OperatingStatusDto`, `SystemSettingsDto`, `PublicSettingsDto`, `DashboardDto` (kpi, trend[], topBooks[], overdueLoans[]), `AuditLogDto`.
+- [x] `api.ts`: `ApiSuccess<T>`, `PaginatedMeta`, `Paginated<T>`.
+- [x] `user.ts`: `AuthUserDto` (id, name, email, role, status, memberQrCode, phone, address, createdAt), `MemberCardDto` (+ `activeLoansCount`, `maxBooksPerMember`, `joinedAt`), `UserListItemDto`, `UserDetailDto` (+ stats `activeLoans`, `totalLoans`, `unpaidFinesTotal`).
+- [x] `catalog.ts`: `CategoryDto`, `RackDto`, `BookListItemDto` (id, title, author, coverUrl, publishYear, averageRating:number, reviewCount, totalCopies, availableCopies, categories[], rack), `BookDetailDto` (+ synopsis, isbn, publisher, pages, language, copiesSummary per status, recentReviews, similarBooks, `viewer?: { canReview: boolean; myReview: ReviewDto | null }`), `CopyDto` (+ `activeLoan?`), `PrintLabelDto`.
+- [x] `circulation.ts`: `MemberEligibilityDto`, `QrLookupResult` (discriminated union `type`), `LoanDto` (dueDate `DateString`, `isOverdue`, `daysUntilDue`, `overdueDays`), `LoanDetailDto` (+ renewals, fines), `ReturnPreviewDto`, `ReturnResultDto`, `FineDto`, `FineReceiptDto`.
+- [x] `engagement.ts`: `ReviewDto`, `RecommendationDto` (`book: BookListItemDto; score: number; reason: string`), `NotificationDto`.
+- [x] `operations.ts`: `OperatingHourDto`, `HolidayDto`, `OperatingStatusDto`, `SystemSettingsDto`, `PublicSettingsDto`, `DashboardDto` (kpi, trend[], topBooks[], overdueLoans[]), `AuditLogDto`.
 - **Verifikasi:** `pnpm --filter @perpus/shared typecheck` lulus.
 
 ### 2.9 Barrel export
-- [ ] `src/index.ts` mengekspor seluruh constants, errors, schemas, types, utils (named exports, tanpa `export *` yang menimbulkan bentrok nama — cek konflik).
+- [x] `src/index.ts` mengekspor seluruh constants, errors, schemas, types, utils (named exports, tanpa `export *` yang menimbulkan bentrok nama — cek konflik).
 - **Verifikasi:** `pnpm --filter @perpus/shared build` lulus dan `dist/index.d.ts` memuat `addOperationalDays`, `borrowSchema`, `ERROR_CODES`.
 
 ### 2.10 Unit test shared (Vitest)
-- [ ] `date.test.ts`: `toLocalDateString(new Date('2026-12-14T17:30:00Z'), 'Asia/Jakarta') === '2026-12-15'` (00:30 WIB); `…T16:59:59Z` → `2026-12-14`; `addCalendarDays('2026-12-31', 1) === '2027-01-01'`; `addCalendarDays('2028-02-28', 1) === '2028-02-29'`; `getDayOfWeek('2026-12-13') === 0` (Minggu); `isDateString('2026-02-30') === false`.
-- [ ] `operational-day.test.ts` (kalender: Sen–Sab buka, Minggu tutup, libur `2026-12-25`):
+- [x] `date.test.ts`: `toLocalDateString(new Date('2026-12-14T17:30:00Z'), 'Asia/Jakarta') === '2026-12-15'` (00:30 WIB); `…T16:59:59Z` → `2026-12-14`; `addCalendarDays('2026-12-31', 1) === '2027-01-01'`; `addCalendarDays('2028-02-28', 1) === '2028-02-29'`; `getDayOfWeek('2026-12-13') === 0` (Minggu); `isDateString('2026-02-30') === false`.
+- [x] `operational-day.test.ts` (kalender: Sen–Sab buka, Minggu tutup, libur `2026-12-25`):
   - `addOperationalDays('2026-12-06', 7)` (Sabtu → Minggu 13 Des tutup) → `2026-12-14`.
   - Jatuh tempo kena libur 25 Des (Jumat) → geser ke `2026-12-26`.
   - Libur berurutan + Minggu → geser melewati semuanya.
@@ -174,10 +174,10 @@
   - `countOverdueOperationalDays(d, d) === 0` dan `until < due` → 0.
   - Kalender tanpa hari buka → `addOperationalDays` melempar `NoOperationalDayError`.
   - `getOperatingStatus`: Senin 07:59 WIB → tutup; 08:00 → buka; 17:00 → tutup; hari libur → tutup + `holidayName`.
-- [ ] `fine.test.ts`: GOOD tanpa telat → total 0, lines kosong; GOOD telat 3 × 2000 → 6000; DAMAGED telat 2 + default 25000 → 2 baris total 29000; LOST dengan `extraFineAmount` 50000 → pakai 50000; `extraFineAmount` diabaikan untuk GOOD.
-- [ ] `qr.test.ts`: `QR_ALPHABET.length === 62` & unik; `aB12c` valid; `aB12` / `aB12c3` / `aB-2c` / `aB12 ` invalid; `qrCodeSchema.parse('aB12c') === 'aB12c'` (case dipertahankan).
-- [ ] `format.test.ts`: `formatRupiah(10000) === 'Rp 10.000'`, `formatDateId('2026-12-14') === '14 Des 2026'`, `buildDocumentNumber('LN', '2026-12-14', 1) === 'LN-20261214-0001'`.
-- [ ] `schemas.test.ts`: field tak dikenal ditolak (`.strict()`), `borrowSchema` menolak duplikat id, `updateOperatingHoursSchema` menolak semua hari tutup, `updateUserStatusSchema` menolak suspend tanpa alasan, `bookCatalogQuerySchema` mengonversi `categoryIds=a,b`.
+- [x] `fine.test.ts`: GOOD tanpa telat → total 0, lines kosong; GOOD telat 3 × 2000 → 6000; DAMAGED telat 2 + default 25000 → 2 baris total 29000; LOST dengan `extraFineAmount` 50000 → pakai 50000; `extraFineAmount` diabaikan untuk GOOD.
+- [x] `qr.test.ts`: `QR_ALPHABET.length === 62` & unik; `aB12c` valid; `aB12` / `aB12c3` / `aB-2c` / `aB12 ` invalid; `qrCodeSchema.parse('aB12c') === 'aB12c'` (case dipertahankan).
+- [x] `format.test.ts`: `formatRupiah(10000) === 'Rp 10.000'`, `formatDateId('2026-12-14') === '14 Des 2026'`, `buildDocumentNumber('LN', '2026-12-14', 1) === 'LN-20261214-0001'`.
+- [x] `schemas.test.ts`: field tak dikenal ditolak (`.strict()`), `borrowSchema` menolak duplikat id, `updateOperatingHoursSchema` menolak semua hari tutup, `updateUserStatusSchema` menolak suspend tanpa alasan, `bookCatalogQuerySchema` mengonversi `categoryIds=a,b`.
 - **Gate Fase 2:** `pnpm --filter @perpus/shared test` hijau, `typecheck` & `lint` lulus, `build` menghasilkan `dist`.
 
 ---
