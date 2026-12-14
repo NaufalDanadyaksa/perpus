@@ -1,9 +1,10 @@
 # Dependencies
 node_modules/
 
-# Build outputs
+# Build outputs & generated code
 dist/
 .vite/
+apps/api/src/generated/
 
 # Environment variables
 .env

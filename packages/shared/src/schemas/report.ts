@@ -28,7 +28,7 @@ export const loanReportQuerySchema = z
   })
   .strict()
   .refine((data) => compareDateStrings(data.from, data.to) <= 0, {
-    message: 'Tanggal awal harus lebih kecil atau sama dengan tanggal akhir',
+    error: 'Tanggal awal harus lebih kecil atau sama dengan tanggal akhir',
     path: ['to'],
   });
 
@@ -49,7 +49,7 @@ export const fineReportQuerySchema = z
   })
   .strict()
   .refine((data) => compareDateStrings(data.from, data.to) <= 0, {
-    message: 'Tanggal awal harus lebih kecil atau sama dengan tanggal akhir',
+    error: 'Tanggal awal harus lebih kecil atau sama dengan tanggal akhir',
     path: ['to'],
   });
 
@@ -76,7 +76,7 @@ export const auditLogQuerySchema = z
       }
       return true;
     },
-    { message: 'Tanggal awal harus lebih kecil atau sama dengan tanggal akhir', path: ['to'] },
+    { error: 'Tanggal awal harus lebih kecil atau sama dengan tanggal akhir', path: ['to'] },
   );
 
 export type DashboardQuery = z.infer<typeof dashboardQuerySchema>;

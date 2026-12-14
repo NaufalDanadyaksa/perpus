@@ -23,7 +23,7 @@ export const moderateReviewSchema = z
       return true;
     },
     {
-      message: 'Alasan penyembunyian ulasan wajib diisi minimal 3 karakter',
+      error: 'Alasan penyembunyian ulasan wajib diisi minimal 3 karakter',
       path: ['reason'],
     },
   );

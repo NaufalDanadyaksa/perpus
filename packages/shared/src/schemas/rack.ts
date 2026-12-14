@@ -17,7 +17,7 @@ export const updateRackSchema = z
   })
   .strict()
   .refine((data) => Object.keys(data).length > 0, {
-    message: 'Minimal satu field rak harus diubah',
+    error: 'Minimal satu field rak harus diubah',
   });
 
 export const listRacksQuerySchema = z

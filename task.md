@@ -21,9 +21,9 @@
 ## Fase 0 — Persiapan Lingkungan Lokal (Tanpa Docker)
 
 ### 0.1 Verifikasi toolchain
-- [x] Jalankan `node -v` → harus `v20.x` atau lebih baru. Jika belum, instal via `brew install node@20` atau `nvm install 20`. *(Terverifikasi: `v25.9.0`)*
-- [x] Jalankan `corepack enable` lalu `corepack prepare pnpm@latest --activate`; cek `pnpm -v` (≥ 9). *(Terverifikasi: `pnpm 12.4.2` sudah terpasang di `/usr/local/bin`)*
-- [x] Jalankan `psql --version` → PostgreSQL 15+ (disarankan 16). Jika belum: `brew install postgresql@16` lalu `brew services start postgresql@16`. *(Terverifikasi: `psql (PostgreSQL) 18.4 (Postgres.app)`)*
+- [x] Jalankan `node -v` → harus `v22.x` LTS atau lebih baru. Jika belum, instal via `brew install node` atau `nvm install --lts`. *(Terverifikasi: `v25.9.0`)*
+- [x] Jalankan `corepack enable` lalu `corepack prepare pnpm@latest --activate`; cek `pnpm -v` (≥ 10). *(Terverifikasi: `pnpm 12.4.2` sudah terpasang di `/usr/local/bin`)*
+- [x] Jalankan `psql --version` → PostgreSQL 15+ (direkomendasikan **PostgreSQL 18**). Jika belum: gunakan `Postgres.app` v18 atau `brew install postgresql@18` lalu `brew services start postgresql@18`. *(Terverifikasi: `psql (PostgreSQL) 18.4 (Postgres.app)`)*
 - [x] Pastikan `git --version` tersedia. *(Terverifikasi: `git version 2.39.5`)*
 - **Verifikasi:** keempat perintah mencetak versi yang memenuhi syarat.
 
@@ -48,19 +48,19 @@
 ## Fase 1 — Fondasi Monorepo & Tooling
 
 ### 1.1 Workspace root
-- [x] Buat `package.json` root: `"name": "perpus"`, `"private": true`, `"type": "module"`, `"packageManager": "pnpm@<versi terpasang>"`, `"engines": { "node": ">=20" }`.
+- [x] Buat `package.json` root: `"name": "perpus"`, `"private": true`, `"type": "module"`, `"packageManager": "pnpm@<versi terpasang>"`, `"engines": { "node": ">=22" }`.
 - [x] Buat `pnpm-workspace.yaml` dengan `packages: ["apps/*", "packages/*"]`.
 - [x] Tambahkan script root sesuai plan §4.2: `dev`, `build`, `typecheck`, `lint`, `lint:fix`, `format`, `format:check`, `test`, `db:migrate`, `db:deploy`, `db:seed`, `db:reset`, `db:studio`, `job:reminders`.
-- [x] Tambahkan `pnpm.overrides` untuk mengunci satu major `zod` di seluruh workspace. *(Dipindahkan ke `overrides` di `pnpm-workspace.yaml` sesuai standar pnpm v12)*
+- [x] Tambahkan `overrides` di `pnpm-workspace.yaml` untuk mengunci `zod: "^4.6.7"` (Zod v4 terbaru) di seluruh workspace.
 - **Verifikasi:** `pnpm install` di root sukses tanpa error.
 
 ### 1.2 TypeScript dasar
 - [x] Buat `tsconfig.base.json`: `target: ES2022`, `module: ESNext`, `moduleResolution: Bundler`, `strict: true`, `noUncheckedIndexedAccess: true`, `noImplicitOverride: true`, `noFallthroughCasesInSwitch: true`, `forceConsistentCasingInFileNames: true`, `esModuleInterop: true`, `skipLibCheck: true`, `resolveJsonModule: true`, `isolatedModules: true`, `verbatimModuleSyntax: true`.
-- [x] Pasang dev dependency root: `typescript`, `@types/node`. *(Pin `typescript@^5` / `5.9.3` agar kompatibel dengan `typescript-eslint`)*
+- [x] Pasang dev dependency root: `typescript@~6.0.3` (versi tertinggi yang kompatibel penuh dengan `typescript-eslint@8.75.0` & `vue-tsc@3.4.1`), `@types/node@^26.6.12`.
 - **Verifikasi:** file valid JSON; dipakai oleh `extends` di setiap paket (langkah berikutnya).
 
 ### 1.3 Lint & format
-- [x] Pasang di root: `eslint`, `@eslint/js`, `typescript-eslint`, `eslint-plugin-vue`, `vue-eslint-parser`, `eslint-config-prettier`, `prettier`, `globals`.
+- [x] Pasang di root versi terbaru: `eslint@^10.17.0`, `@eslint/js@^10.0.1`, `typescript-eslint@^8.75.0`, `eslint-plugin-vue@^10.13.0`, `vue-eslint-parser@^10.5.1`, `eslint-config-prettier@^10.2.0`, `prettier@^3.10.3`, `globals@^17.15.0`.
 - [x] Buat `eslint.config.js` (flat config):
   - `ignores`: `**/dist/**`, `**/node_modules/**`, `apps/api/prisma/migrations/**`, `**/coverage/**`.
   - Preset `tseslint.configs.strictTypeChecked` untuk `**/*.ts`, `pluginVue.configs['flat/recommended']` untuk `**/*.vue` dengan parser TS.
@@ -184,14 +184,14 @@
 
 ## Fase 3 — Database: Prisma Schema, Migrasi & Seed
 
-### 3.1 Setup Prisma di `apps/api`
-- [ ] Pasang `@prisma/client@^6` (dependency) dan `prisma@^6` (dev) — keputusan **D18**.
-- [ ] Jalankan `pnpm --filter @perpus/api exec prisma init --datasource-provider postgresql` (hapus `.env` yang dibuat bila menimpa; gunakan `apps/api/.env` dari Fase 1).
-- [ ] Tambahkan di `apps/api/package.json`: `"prisma": { "seed": "tsx prisma/seed.ts" }` dan script `db:migrate`, `db:deploy`, `db:seed`, `db:reset`, `db:studio`, `db:generate`.
-- **Verifikasi:** `pnpm --filter @perpus/api exec prisma -v` menampilkan versi 6.x.
+### 3.1 Setup Prisma 7 di `apps/api`
+- [ ] Pasang `@prisma/client@^7.10.1`, `@prisma/adapter-pg@^7.10.1`, `pg@^8.23.1` (dependency) serta `prisma@^7.10.1`, `@types/pg`, `dotenv@^18.0.10`, `tsx@^4.23.16` (dev) — keputusan **D18** (pakai rilis stabil GA 7.10.x, hindari `8.0.0-rc`). Tambahkan `allowBuilds` Prisma bila diminta pnpm v12.
+- [ ] Buat `apps/api/prisma.config.ts` memakai `import 'dotenv/config'` dan `defineConfig` dari `prisma/config` (`schema: 'prisma/schema.prisma'`, `migrations: { path: 'prisma/migrations', seed: 'tsx prisma/seed.ts' }`, `datasource: { url: env('DATABASE_URL') }`).
+- [ ] Tambahkan di `apps/api/package.json` script `db:migrate`, `db:deploy`, `db:seed`, `db:reset`, `db:studio`, `db:generate`, `db:test:prepare`.
+- **Verifikasi:** `pnpm --filter @perpus/api exec prisma -v` menampilkan versi `7.10.x`.
 
 ### 3.2 Tulis `schema.prisma`
-- [ ] Salin draft plan §6.1 lalu lengkapi seluruh field yang ditulis singkat (`createdAt`/`updatedAt` dengan `@default(now()) @db.Timestamptz(6)` / `@updatedAt @db.Timestamptz(6)`, tipe `@db.Uuid`, `@db.VarChar(n)`).
+- [ ] Gunakan header Prisma 7: `generator client { provider = "prisma-client"  output = "../src/generated/prisma" }` dan `datasource db { provider = "postgresql" }` (tanpa `url` di `schema.prisma` karena dikelola `prisma.config.ts`). Salin draft plan §6.1 lalu lengkapi seluruh field yang ditulis singkat (`createdAt`/`updatedAt` dengan `@default(now()) @db.Timestamptz(6)` / `@updatedAt @db.Timestamptz(6)`, tipe `@db.Uuid`, `@db.VarChar(n)`).
 - [ ] Definisikan 8 enum: `Role`, `UserStatus`, `CopyStatus`, `LoanStatus`, `ReturnCondition`, `FineType`, `FineStatus`, `NotificationType`.
 - [ ] Definisikan 17 model: `User`, `RefreshToken`, `Category`, `Rack`, `Book`, `BookCategory`, `BookCopy`, `Loan`, `LoanRenewal`, `Fine`, `Review`, `Notification`, `OperatingHour`, `Holiday`, `SystemSetting`, `DocumentCounter`, `AuditLog`.
 - [ ] Pastikan semua relasi ganda ke `User` punya nama relasi eksplisit (`MemberLoans`, `BorrowStaff`, `ReturnStaff`, `MemberFines`, `FinePaidBy`, `FineWaivedBy`, `ReviewAuthor`, `ReviewModerator`).
@@ -212,8 +212,8 @@
 - **Verifikasi:** di `psql`: `\d loans` menampilkan partial unique index; `INSERT` review rating 6 ditolak CHECK; `SELECT 'aB12c' = 'Ab12c'` → `f`.
 
 ### 3.4 Prisma client singleton & helper DB
-- [ ] Buat `src/config/prisma.ts` mengekspor `prisma` (singleton; simpan di `globalThis` saat dev agar `tsx watch` tidak membuat banyak koneksi).
-- [ ] Buat `src/lib/db-types.ts` berisi alias `type Tx = Prisma.TransactionClient` dan `type Db = PrismaClient | Tx`.
+- [ ] Buat `src/config/prisma.ts` mengimpor `PrismaClient` dari `../generated/prisma/client.js` dan `PrismaPg` dari `@prisma/adapter-pg` (`new PrismaPg({ connectionString: process.env.DATABASE_URL })`), mengekspor `prisma` (singleton; simpan di `globalThis` saat dev agar `tsx watch` tidak membuat banyak koneksi).
+- [ ] Buat `src/lib/db-types.ts` berisi alias `type Tx = Prisma.TransactionClient` dan `type Db = PrismaClient | Tx` (diimpor dari `../generated/prisma/client.js`).
 - [ ] Buat `src/lib/selects.ts` berisi `userPublicSelect` (semua field **kecuali** `passwordHash`) dengan `satisfies Prisma.UserSelect`.
 - **Verifikasi:** typecheck api lulus.
 
@@ -251,8 +251,8 @@
 ## Fase 4 — Kerangka API, Middleware & Test Harness
 
 ### 4.1 Dependensi & script api
-- [ ] Pasang dependency: `express@^5`, `zod`, `bcryptjs`, `jsonwebtoken`, `cookie-parser`, `helmet`, `cors`, `express-rate-limit`, `multer@^2`, `node-cron`, `pino`, `pino-http`, `dotenv`.
-- [ ] Pasang dev: `tsx`, `tsup`, `vitest`, `supertest`, `pino-pretty`, `@types/express`, `@types/bcryptjs`, `@types/jsonwebtoken`, `@types/cookie-parser`, `@types/cors`, `@types/multer`, `@types/supertest`, `@types/node-cron`.
+- [ ] Pasang dependency versi terbaru: `express@^5.3.0`, `zod@^4.6.7`, `bcryptjs@^3.0.3`, `jsonwebtoken@^9.0.3`, `cookie-parser@^1.4.7`, `helmet@^9.0.0`, `cors@^2.8.6`, `express-rate-limit@^8.7.6`, `multer@^2.5.0`, `node-cron@^4.6.0`, `pino@^10.4.0`, `pino-http@^11.0.0`, `dotenv@^18.0.10`.
+- [ ] Pasang dev versi terbaru: `tsx@^4.23.16`, `tsup@^9.0.0`, `vitest@^5.1.2`, `supertest@^7.3.2`, `pino-pretty`, `@types/express`, `@types/jsonwebtoken`, `@types/cookie-parser`, `@types/cors`, `@types/multer`, `@types/supertest` (`bcryptjs@3` & `node-cron@4` sudah menyertakan tipe TS bawaan).
 - [ ] Script: `dev: tsx watch --env-file=.env src/server.ts`, `build: tsup src/server.ts --format esm --clean` (+ `noExternal: ['@perpus/shared']` opsional), `start: node --env-file=.env dist/server.js`, `typecheck: tsc --noEmit`, `test: vitest run`, `job:reminders: tsx --env-file=.env scripts/run-reminders.ts`.
 - **Verifikasi:** `pnpm --filter @perpus/api typecheck` lulus.
 
@@ -532,7 +532,7 @@
 
 ### 10.1 Scaffold Vite + Vue
 - [ ] Inisialisasi manual (atau `pnpm create vite` template `vue-ts` lalu rapikan) di `apps/web`: `index.html` (`lang="id"`, meta viewport, `theme-color #882C15`, title "Perpustakaan Digital"), `src/main.ts`, `src/App.vue`, `vite.config.ts`, `tsconfig.json` (+ `tsconfig.node.json`), `env.d.ts`.
-- [ ] Pasang dependency plan §3.4 dan dev: `vite`, `@vitejs/plugin-vue`, `vue-tsc`, `vitest`, `@vue/test-utils`, `jsdom`.
+- [ ] Pasang dependency terbaru plan §3.4 (`vue@^3.5.47`, `vue-router@^5.7.1`, `pinia@^4.1.0`, `axios@^1.22.0`, `tailwindcss@^4.3.5`, `@tailwindcss/vite@^4.3.5`, `lucide-vue-next@^1.0.0`, `html5-qrcode@^2.3.9`, `qrcode@^1.5.4`, `html-to-image@^1.11.13`, `chart.js@^4.6.3`, `vue-chartjs@^5.3.7`, `@vueuse/core@^15.1.0`, `@fontsource/*`) dan dev: `vite@^8.4.3`, `@vitejs/plugin-vue@^6.1.1`, `vue-tsc@^3.4.1`, `vitest@^5.1.2`, `@vue/test-utils`, `jsdom`, `@types/qrcode`.
 - [ ] `vite.config.ts`: plugin `vue()` + `tailwindcss()`; alias `@` → `src`; `server.port 5173`; `server.proxy`: `/api` & `/uploads` → `http://localhost:3000` (`changeOrigin: true`).
 - [ ] Script: `dev: vite`, `build: vue-tsc --noEmit && vite build`, `preview`, `typecheck: vue-tsc --noEmit`, `test: vitest run`.
 - **Verifikasi:** `pnpm --filter @perpus/web dev` menampilkan halaman kosong tanpa error console.
@@ -812,7 +812,7 @@
 ## Fase 17 — Dokumentasi & `walkthrough.md`
 
 ### 17.1 README
-- [ ] Prasyarat (Node 20+, pnpm 9+, PostgreSQL 16 via Homebrew).
+- [ ] Prasyarat (Node 22+ LTS, pnpm 10+/12+, PostgreSQL 18 lokal via `Postgres.app` atau Homebrew `postgresql@18`).
 - [ ] Langkah setup berurutan: clone → `pnpm install` → buat DB (perintah SQL Fase 0.2) → salin `.env` → `pnpm --filter @perpus/shared build` → `pnpm db:migrate` → `pnpm db:seed` → `pnpm dev` → buka `http://localhost:5173`.
 - [ ] Tabel akun seed & cara melihat kode QR seed (output seed / Prisma Studio).
 - [ ] Daftar script root, struktur folder singkat, cara menjalankan test (termasuk menyiapkan `perpus_test`), cara memicu cron manual (`pnpm job:reminders --date=2026-12-15`), tips kamera di HP (HTTPS/`--host`).

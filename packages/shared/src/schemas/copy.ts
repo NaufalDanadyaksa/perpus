@@ -19,7 +19,7 @@ export const updateCopySchema = z
   })
   .strict()
   .refine((data) => Object.keys(data).length > 0, {
-    message: 'Minimal satu field eksemplar harus diubah',
+    error: 'Minimal satu field eksemplar harus diubah',
   });
 
 export const listCopiesQuerySchema = z

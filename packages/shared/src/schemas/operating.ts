@@ -17,7 +17,7 @@ export const operatingHourItemSchema = z
       }
       return true;
     },
-    { message: 'Jam buka harus lebih awal daripada jam tutup', path: ['closeTime'] },
+    { error: 'Jam buka harus lebih awal daripada jam tutup', path: ['closeTime'] },
   );
 
 export const updateOperatingHoursSchema = z
@@ -58,7 +58,7 @@ export const listHolidaysQuerySchema = z
       }
       return true;
     },
-    { message: 'Tanggal awal harus lebih kecil atau sama dengan tanggal akhir', path: ['to'] },
+    { error: 'Tanggal awal harus lebih kecil atau sama dengan tanggal akhir', path: ['to'] },
   );
 
 export type OperatingHourItemInput = z.infer<typeof operatingHourItemSchema>;

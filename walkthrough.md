@@ -83,4 +83,21 @@ pnpm lint                            # 0 errors, 0 warnings
 pnpm format:check                    # All matched files use Prettier code style!
 ```
 
+---
+
+## Audit & Pembaruan Versi Terbaru (Seluruh Dokumen & Paket)
+
+### 1. Paket Terpasang yang Di-upgrade ke Versi Terbaru
+- `eslint`: `^9.39.5` → **`^10.17.0`** & `@eslint/js`: **`^10.0.1`** (menghilangkan deprecation warning ESLint 9).
+- `typescript`: `^5.9.3` → **`~6.0.3`** (`6.0.3`, versi tertinggi yang kompatibel dengan `typescript-eslint@8.75.0` `<6.1.0`).
+- `zod`: `^3.25.76` → **`^4.6.7`** (dikunci di `pnpm-workspace.yaml` `overrides`; seluruh skema `@perpus/shared` diperbarui ke API Zod v4 murni: `z.uuid()`, `z.email()`, `{ error }` tanpa pemanggilan deprecated).
+- `prettier`: `^3.10.2` → **`^3.10.3`**.
+- `tsup@^9.0.0`, `vitest@^5.1.2`, `@types/node@^26.6.12`, `typescript-eslint@^8.75.0`, `eslint-plugin-vue@^10.13.0` sudah pada versi terbaru.
+
+### 2. Sinkronisasi Dokumen (`PRD.md`, `implementation_plan.md`, `task.md`, `README.md`)
+- **Database & Runtime:** PostgreSQL 18 (`18.4` lokal via `Postgres.app`), Node.js >= 22 LTS (`v25.9.0`), pnpm v12 (`12.4.2`).
+- **ORM (Keputusan D18 & Fase 3):** Diperbarui dari Prisma 6 ke **Prisma 7 stabil terbaru** (`prisma@^7.10.1`, `@prisma/client@^7.10.1`, `@prisma/adapter-pg@^7.10.1`, `pg@^8.23.1`) lengkap dengan `prisma.config.ts` dan output `src/generated/prisma` (serta di-ignore di `.gitignore`, `.prettierignore`, `eslint.config.js`).
+- **Backend & Frontend (Fase 4 & Fase 10):** Diperbarui ke `express@^5.3.0`, `multer@^2.5.0`, `bcryptjs@^3.0.3`, `helmet@^9.0.0`, `pino@^10.4.0`, `vue@^3.5.47`, `vue-router@^5.7.1`, `pinia@^4.1.0`, `vite@^8.4.3`, `tailwindcss@^4.3.5`, `lucide-vue-next@^1.0.0`.
+
+
 

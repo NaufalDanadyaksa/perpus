@@ -52,27 +52,27 @@ PRD, `GEMINI.md`, dan `DESIGN.md` memiliki beberapa ketidakkonsistenan. Keputusa
 | D15 | Zona waktu | Tidak eksplisit | `APP_TIMEZONE=Asia/Jakarta`. Semua kalkulasi tanggal bisnis memakai **string tanggal lokal `YYYY-MM-DD`** (lihat §6.2). Kolom `DATE` disimpan sebagai tanggal murni. |
 | D16 | Definisi "overdue" | Implisit | Pinjaman overdue ⇔ `status = BORROWED` **dan** `todayLocal > dueDate`. Pada hari-H jatuh tempo **belum** overdue. |
 | D17 | Akses token di frontend | Tidak eksplisit | Access token disimpan **di memori (Pinia)**, bukan `localStorage`. Saat app dimuat → `POST /api/auth/refresh` untuk memulihkan sesi. Refresh token **dirotasi** setiap refresh + deteksi reuse (revoke semua token user). |
-| D18 | Versi Prisma | — | Pin **Prisma 6.x** (`prisma`, `@prisma/client` `^6`) agar tidak perlu driver adapter/`prisma.config.ts` Prisma 7. Upgrade di luar scope v1. |
+| D18 | Versi Prisma | — | Gunakan **Prisma 7 terbaru** (`prisma@^7.10.1`, `@prisma/client@^7.10.1`, `@prisma/adapter-pg@^7.10.1`, `pg@^8.23.1`) dengan `apps/api/prisma.config.ts` dan generator `prisma-client` (`output = "../src/generated/prisma"`). *(Hindari tag `8.0.0-rc` yang belum stabil GA.)* |
 
 ---
 
-## 3. Tech Stack & Dependensi
+## 3. Tech Stack & Dependensi (Versi Terbaru Terverifikasi Des 2026)
 
 ### 3.1 Runtime & Tooling
-- Node.js ≥ 20 LTS, pnpm ≥ 9, PostgreSQL 16 lokal (Homebrew `postgresql@16`).
-- TypeScript 5.x `strict: true` + `noUncheckedIndexedAccess: true` + `exactOptionalPropertyTypes: false`.
+- Node.js ≥ 22 LTS (lokal: `v25.9.0`), pnpm ≥ 10 / v12 (lokal: `12.4.2`), PostgreSQL 18 lokal (`PostgreSQL 18.4` via `Postgres.app` atau Homebrew `postgresql@18`).
+- TypeScript `~6.0.3` (`strict: true`, `noUncheckedIndexedAccess: true`; versi tertinggi yang kompatibel penuh dengan `typescript-eslint@8.75.0` & `vue-tsc@3.4.1`).
 - ESM di seluruh workspace (`"type": "module"`).
-- ESLint 9 flat config (`typescript-eslint` strict, `eslint-plugin-vue`), Prettier 3.
-- Vitest (shared, api, web), Supertest (api integration).
+- ESLint 10 flat config (`eslint@^10.17.0`, `@eslint/js@^10.0.1`, `typescript-eslint@^8.75.0` strictTypeChecked, `eslint-plugin-vue@^10.13.0`), Prettier `^3.10.3`.
+- Vitest `^5.1.2` (shared, api, web), Supertest `^7.3.2` (api integration).
 
 ### 3.2 `packages/shared` (`@perpus/shared`)
-`zod` (v3.23+/v4 — pilih satu & konsisten), build dengan `tsup` (ESM + `.d.ts`). **Tanpa** dependensi framework/DB.
+`zod@^4.6.7` (dikunci satu versi mayor via `overrides` di `pnpm-workspace.yaml`; memakai API Zod v4 murni: `z.uuid()`, `z.email()`, `{ error }`), build dengan `tsup@^9.0.0` (ESM + `.d.ts`). **Tanpa** dependensi framework/DB.
 
 ### 3.3 `apps/api` (`@perpus/api`)
-`express@5`, `@prisma/client@6`, `prisma@6` (dev), `zod`, `bcryptjs`, `jsonwebtoken`, `cookie-parser`, `helmet`, `cors`, `express-rate-limit`, `multer@2`, `node-cron`, `pino` + `pino-http`, `dotenv`. Dev: `tsx`, `tsup`, `vitest`, `supertest`, `@types/*`.
+`express@^5.3.0`, `@prisma/client@^7.10.1`, `@prisma/adapter-pg@^7.10.1`, `pg@^8.23.1`, `prisma@^7.10.1` (dev), `zod@^4.6.7`, `bcryptjs@^3.0.3` (sudah membawa tipe TS bawaan), `jsonwebtoken@^9.0.3`, `cookie-parser@^1.4.7`, `helmet@^9.0.0`, `cors@^2.8.6`, `express-rate-limit@^8.7.6`, `multer@^2.5.0`, `node-cron@^4.6.0`, `pino@^10.4.0` + `pino-http@^11.0.0`, `dotenv@^18.0.10`. Dev: `tsx@^4.23.16`, `tsup@^9.0.0`, `vitest@^5.1.2`, `supertest@^7.3.2`, `@types/pg`, `@types/express`, `@types/jsonwebtoken`, `@types/cookie-parser`, `@types/cors`, `@types/multer`, `@types/supertest`.
 
 ### 3.4 `apps/web` (`@perpus/web`)
-`vue@3.5`, `vue-router@4`, `pinia`, `axios`, `@tailwindcss/vite` + `tailwindcss@4`, `lucide-vue-next`, `html5-qrcode`, `qrcode` (generate gambar QR), `html-to-image` (unduh kartu PNG), `chart.js` + `vue-chartjs`, `@vueuse/core`, `@fontsource/instrument-serif`, `@fontsource/instrument-sans`, `@fontsource/jetbrains-mono`. Dev: `vite`, `@vitejs/plugin-vue`, `vue-tsc`, `vitest`, `@vue/test-utils`, `jsdom`.
+`vue@^3.5.47`, `vue-router@^5.7.1`, `pinia@^4.1.0`, `axios@^1.22.0`, `@tailwindcss/vite@^4.3.5` + `tailwindcss@^4.3.5`, `lucide-vue-next@^1.0.0`, `html5-qrcode@^2.3.9`, `qrcode@^1.5.4` (generate gambar QR), `html-to-image@^1.11.13` (unduh kartu PNG), `chart.js@^4.6.3` + `vue-chartjs@^5.3.7`, `@vueuse/core@^15.1.0`, `@fontsource/instrument-serif`, `@fontsource/instrument-sans`, `@fontsource/jetbrains-mono`. Dev: `vite@^8.4.3`, `@vitejs/plugin-vue@^6.1.1`, `vue-tsc@^3.4.1`, `vitest@^5.1.2`, `@vue/test-utils`, `jsdom`.
 
 ---
 
@@ -85,11 +85,12 @@ perpus/
 ├── package.json, pnpm-workspace.yaml, tsconfig.base.json, eslint.config.js, .prettierrc, .editorconfig, .gitignore, .env.example, README.md
 ├── packages/shared/src/{index.ts, constants/, types/, schemas/, utils/, errors/}
 ├── apps/api/
+│   ├── prisma.config.ts                  # konfigurasi Prisma 7 (schema, migrations, seed, datasource url)
 │   ├── prisma/{schema.prisma, migrations/, seed.ts, seed-data/}
 │   ├── uploads/covers/.gitkeep
 │   ├── scripts/run-reminders.ts          # trigger manual cron (testing)
 │   ├── tests/{setup.ts, helpers/, integration/}
-│   └── src/{server.ts, app.ts, config/, middlewares/, lib/, jobs/, modules/<16 domain + audit-logs>/, utils/}
+│   └── src/{server.ts, app.ts, generated/prisma/, config/, middlewares/, lib/, jobs/, modules/<16 domain + audit-logs>/, utils/}
 └── apps/web/src/{main.ts, App.vue, assets/, router/, stores/, services/, composables/, components/{ui,layout,qr,book,loan,charts}/, layouts/, views/{public,member,admin}/, utils/}
 ```
 
@@ -196,14 +197,17 @@ DTO response bersama: `ApiSuccess<T>`, `ApiError`, `PaginatedMeta`, `AuthUserDto
 
 ---
 
-## 6. Desain Database (Prisma 6 + PostgreSQL 16)
+## 6. Desain Database (Prisma 7 + PostgreSQL 18)
 
-### 6.1 Draft `schema.prisma`
-Konvensi: model PascalCase → tabel snake_case plural via `@@map`; kolom camelCase sesuai PRD §6.2; UUID `@db.Uuid`; timestamp `@db.Timestamptz(6)`; tanggal murni `@db.Date`.
+### 6.1 Draft `schema.prisma` & `prisma.config.ts`
+Konvensi: model PascalCase → tabel snake_case plural via `@@map`; kolom camelCase sesuai PRD §6.2; UUID `@db.Uuid`; timestamp `@db.Timestamptz(6)`; tanggal murni `@db.Date`. Pada Prisma 7, URL koneksi dikelola di `apps/api/prisma.config.ts` (`defineConfig({ schema, migrations: { path, seed }, datasource: { url: env('DATABASE_URL') } })`) dan runtime memakai driver adapter `@prisma/adapter-pg`.
 
 ```prisma
-generator client { provider = "prisma-client-js" }
-datasource db { provider = "postgresql"  url = env("DATABASE_URL") }
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+datasource db { provider = "postgresql" }
 
 enum Role { ADMIN STAFF MEMBER }
 enum UserStatus { ACTIVE SUSPENDED }
@@ -396,7 +400,7 @@ model AuditLog {
 | File | Tanggung Jawab |
 | :--- | :--- |
 | `config/env.ts` | Parse & validasi env (Zod), ekspor objek `env` bertipe |
-| `config/prisma.ts` | Singleton `PrismaClient` (log `warn/error`; `query` saat `DEBUG_SQL=true`) |
+| `config/prisma.ts` | Singleton `PrismaClient` (dari `../generated/prisma/client.js`) dengan `PrismaPg` (`@prisma/adapter-pg`), log `warn/error` (`query` saat `DEBUG_SQL=true`) |
 | `config/multer.ts` | `diskStorage` → `uploads/covers`, nama `crypto.randomUUID() + ext`, filter ekstensi **dan** mimetype whitelist, `limits.fileSize = 2MB`, `files = 1` |
 | `lib/app-error.ts` | `class AppError(code: ErrorCode, message?, details?)` → status dari `ERROR_CODES` |
 | `lib/response.ts` | `sendSuccess(res, data, { message, meta, status })` |
@@ -726,7 +730,7 @@ Alur Guest → registrasi → kartu digital; Staff counter pinjam (USB/kamera/ma
 | Drift tanggal UTC vs lokal | Jatuh tempo/denda salah 1 hari | String `YYYY-MM-DD` + `clock.ts` + unit test di batas tengah malam WIB (mis. 23:30 & 00:30 WIB) |
 | Kamera `html5-qrcode` butuh HTTPS | Scanner tidak jalan di HP via IP LAN | `localhost` dianggap secure context; untuk HP gunakan `vite --host` + sertifikat lokal (`@vitejs/plugin-basic-ssl`) opsional; fallback USB/manual |
 | Query rekomendasi lambat saat data besar | > 300ms | Index pada loans/book_categories, batasi kandidat dengan `LIMIT` per sinyal, ukur dengan `EXPLAIN ANALYZE` pada seed besar (opsional seed 5k loans) |
-| Perbedaan versi Zod v3/v4 API | Error kompilasi | Kunci satu major version di root `pnpm.overrides` |
+| Perbedaan versi Zod API | Error kompilasi | Kunci `zod: "^4.6.7"` di `pnpm-workspace.yaml` (`overrides`) |
 | Test integrasi saling ganggu | Flaky | `vitest --pool=forks --poolOptions.forks.singleFork` untuk api + truncate tabel per file |
 
 ---

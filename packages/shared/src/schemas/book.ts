@@ -29,7 +29,7 @@ export const bookCatalogQuerySchema = z
       }
       return true;
     },
-    { message: 'Tahun awal harus lebih kecil atau sama dengan tahun akhir', path: ['yearTo'] },
+    { error: 'Tahun awal harus lebih kecil atau sama dengan tahun akhir', path: ['yearTo'] },
   );
 
 const bookBaseFields = {
@@ -80,7 +80,7 @@ export const updateBookSchema = z
   })
   .strict()
   .refine((data) => Object.keys(data).length > 0, {
-    message: 'Minimal satu field buku harus diubah',
+    error: 'Minimal satu field buku harus diubah',
   });
 
 export type BookCatalogQueryInput = z.input<typeof bookCatalogQuerySchema>;

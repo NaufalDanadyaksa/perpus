@@ -114,6 +114,7 @@ export {
   csvUuidArraySchema,
   dateRangeQuerySchema,
   dateStringSchema,
+  emailSchema,
   idParamSchema,
   paginationQuerySchema,
   qrCodeSchema,

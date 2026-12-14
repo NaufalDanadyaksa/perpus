@@ -3,7 +3,14 @@ import { PAGINATION } from '../constants/limits.js';
 import { QR_CODE_REGEX } from '../constants/qr.js';
 import { compareDateStrings, isDateString } from '../utils/date.js';
 
-export const uuidSchema = z.string().uuid('Format UUID tidak valid');
+export const uuidSchema = z.uuid('Format UUID tidak valid');
+
+export const emailSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .max(150, 'Email maksimal 150 karakter')
+  .pipe(z.email('Format email tidak valid'));
 
 export const qrCodeSchema = z.string().regex(QR_CODE_REGEX, 'Kode QR harus 5 karakter alfanumerik');
 
@@ -40,7 +47,7 @@ export const dateRangeQuerySchema = z
       }
       return true;
     },
-    { message: 'Tanggal awal harus lebih kecil atau sama dengan tanggal akhir', path: ['to'] },
+    { error: 'Tanggal awal harus lebih kecil atau sama dengan tanggal akhir', path: ['to'] },
   );
 
 export const idParamSchema = z

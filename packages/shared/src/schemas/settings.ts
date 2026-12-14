@@ -18,7 +18,7 @@ export const updateSettingsSchema = systemSettingsSchema
   .partial()
   .strict()
   .refine((data) => Object.keys(data).length > 0, {
-    message: 'Minimal satu pengaturan harus diubah',
+    error: 'Minimal satu pengaturan harus diubah',
   });
 
 export type SystemSettingsInput = z.infer<typeof systemSettingsSchema>;

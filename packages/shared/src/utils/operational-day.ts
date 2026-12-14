@@ -159,7 +159,7 @@ export function getOperatingStatus(
     nowTime >= openTime &&
     nowTime < closeTime;
 
-  let nextOpenDate: DateString | null = null;
+  let nextOpenDate: DateString | null;
   try {
     if (isOpenNow || (scheduledOpen && openTime !== null && nowTime < openTime)) {
       nextOpenDate = todayDate;

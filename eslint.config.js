@@ -37,6 +37,7 @@ export default [
       '**/dist/**',
       '**/node_modules/**',
       'apps/api/prisma/migrations/**',
+      'apps/api/src/generated/**',
       '**/coverage/**',
     ],
   },

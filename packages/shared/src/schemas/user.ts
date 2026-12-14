@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { ROLES, USER_STATUSES } from '../constants/enums.js';
 import { PAGINATION } from '../constants/limits.js';
-import { uuidSchema } from './common.js';
+import { emailSchema, uuidSchema } from './common.js';
 
 export const listUsersQuerySchema = z
   .object({
@@ -21,7 +21,7 @@ export const listUsersQuerySchema = z
 export const createUserSchema = z
   .object({
     name: z.string().trim().min(2, 'Nama minimal 2 karakter').max(120),
-    email: z.string().trim().toLowerCase().email('Format email tidak valid').max(150),
+    email: emailSchema,
     password: z.string().min(8, 'Password minimal 8 karakter').max(72),
     role: z.enum(ROLES),
     phone: z.string().trim().max(30).optional(),
@@ -32,14 +32,14 @@ export const createUserSchema = z
 export const updateUserSchema = z
   .object({
     name: z.string().trim().min(2, 'Nama minimal 2 karakter').max(120).optional(),
-    email: z.string().trim().toLowerCase().email('Format email tidak valid').max(150).optional(),
+    email: emailSchema.optional(),
     role: z.enum(ROLES).optional(),
     phone: z.string().trim().max(30).nullable().optional(),
     address: z.string().trim().max(500).nullable().optional(),
   })
   .strict()
   .refine((data) => Object.keys(data).length > 0, {
-    message: 'Minimal satu field harus diubah',
+    error: 'Minimal satu field harus diubah',
   });
 
 export const updateUserStatusSchema = z
@@ -56,7 +56,7 @@ export const updateUserStatusSchema = z
       return true;
     },
     {
-      message: 'Alasan penangguhan wajib diisi minimal 5 karakter',
+      error: 'Alasan penangguhan wajib diisi minimal 5 karakter',
       path: ['reason'],
     },
   );

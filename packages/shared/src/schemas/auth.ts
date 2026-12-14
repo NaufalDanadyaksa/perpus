@@ -1,11 +1,5 @@
 import { z } from 'zod';
-
-const emailSchema = z
-  .string()
-  .trim()
-  .toLowerCase()
-  .email('Format email tidak valid')
-  .max(150, 'Email maksimal 150 karakter');
+import { emailSchema } from './common.js';
 
 const passwordSchema = z
   .string()
@@ -41,7 +35,7 @@ export const updateProfileSchema = z
   })
   .strict()
   .refine((data) => Object.keys(data).length > 0, {
-    message: 'Minimal satu field profil harus diubah',
+    error: 'Minimal satu field profil harus diubah',
   });
 
 export const changePasswordSchema = z
@@ -51,7 +45,7 @@ export const changePasswordSchema = z
   })
   .strict()
   .refine((data) => data.newPassword !== data.currentPassword, {
-    message: 'Password baru tidak boleh sama dengan password saat ini',
+    error: 'Password baru tidak boleh sama dengan password saat ini',
     path: ['newPassword'],
   });
 

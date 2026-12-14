@@ -15,7 +15,7 @@ export const updateCategorySchema = z
   })
   .strict()
   .refine((data) => Object.keys(data).length > 0, {
-    message: 'Minimal satu field kategori harus diubah',
+    error: 'Minimal satu field kategori harus diubah',
   });
 
 export const listCategoriesQuerySchema = z
