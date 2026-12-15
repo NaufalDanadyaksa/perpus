@@ -464,42 +464,42 @@
 ## Fase 8 — Ulasan, Rekomendasi, Notifikasi & Cron (Backend)
 
 ### 8.1 Modul `reviews`
-- [ ] `reviews.service.ts#recalculateBookRating(tx, bookId)` → `review.aggregate({ where: { bookId, isHidden: false }, _avg: { rating: true }, _count: true })` → `book.update({ averageRating: round2(avg ?? 0), reviewCount })`.
-- [ ] `GET /books/:bookId/reviews`: publik; `includeHidden=true` hanya untuk STAFF/ADMIN (pakai `optionalAuth`); include `user { id, name }`; paginasi; urut `createdAt desc`.
-- [ ] `GET /reviews` (STAFF/ADMIN): daftar semua ulasan lintas buku (filter `isHidden`, `rating`, `search` judul/komentar/nama member, paginasi, include `book { id, title }` & `user { id, name }`) untuk halaman moderasi tanpa N+1.
-- [ ] `POST /books/:bookId/reviews` (MEMBER): transaksi → cek buku ada → eligibility `loan.count({ where: { memberId, bookCopy: { bookId } } }) > 0` else `REVIEW_NOT_ELIGIBLE` → `upsert` by `bookId_userId` (status `isHidden` yang sudah dimoderasi tidak di-reset otomatis) → recalc → 201 (baru) / 200 (update).
-- [ ] `PATCH /reviews/:id/moderation` (STAFF/ADMIN): set `isHidden`, `hiddenReason`, `moderatedById` → recalc → audit `REVIEW_MODERATE`.
-- [ ] `DELETE /reviews/:id`: MEMBER hanya milik sendiri (selain itu 404), STAFF/ADMIN semua → recalc → audit bila oleh staff.
-- [ ] Test: member tanpa riwayat → 403; dengan riwayat RETURNED → sukses; review kedua = update (tetap 1 baris); rating 0/6 → 400; komentar 1001 char → 400; `averageRating` & `reviewCount` tepat setelah create/update/hide/delete (contoh 5 & 4 → 4.50).
+- [x] `reviews.service.ts#recalculateBookRating(tx, bookId)` → `review.aggregate({ where: { bookId, isHidden: false }, _avg: { rating: true }, _count: true })` → `book.update({ averageRating: round2(avg ?? 0), reviewCount })`.
+- [x] `GET /books/:bookId/reviews`: publik; `includeHidden=true` hanya untuk STAFF/ADMIN (pakai `optionalAuth`); include `user { id, name }`; paginasi; urut `createdAt desc`.
+- [x] `GET /reviews` (STAFF/ADMIN): daftar semua ulasan lintas buku (filter `isHidden`, `rating`, `search` judul/komentar/nama member, paginasi, include `book { id, title }` & `user { id, name }`) untuk halaman moderasi tanpa N+1.
+- [x] `POST /books/:bookId/reviews` (MEMBER): transaksi → cek buku ada → eligibility `loan.count({ where: { memberId, bookCopy: { bookId } } }) > 0` else `REVIEW_NOT_ELIGIBLE` → `upsert` by `bookId_userId` (status `isHidden` yang sudah dimoderasi tidak di-reset otomatis) → recalc → 201 (baru) / 200 (update).
+- [x] `PATCH /reviews/:id/moderation` (STAFF/ADMIN): set `isHidden`, `hiddenReason`, `moderatedById` → recalc → audit `REVIEW_MODERATE`.
+- [x] `DELETE /reviews/:id`: MEMBER hanya milik sendiri (selain itu 404), STAFF/ADMIN semua → recalc → audit bila oleh staff.
+- [x] Test: member tanpa riwayat → 403; dengan riwayat RETURNED → sukses; review kedua = update (tetap 1 baris); rating 0/6 → 400; komentar 1001 char → 400; `averageRating` & `reviewCount` tepat setelah create/update/hide/delete (contoh 5 & 4 → 4.50).
 
 ### 8.2 Modul `recommendations`
-- [ ] `recommendations.repository.ts#findPersonalized(userId, limit)` → satu raw SQL CTE sesuai plan §8.7 (pakai `Prisma.sql`, cast `::float8`/`::int`), mengembalikan `{ bookId, score, contentScore, collabScore, popularityScore, topCategoryName, topAuthor }`.
-- [ ] `findPopularFallback(excludeIds, limit)` → raw SQL cold-start (loans 30 hari + rating, hanya yang tersedia).
-- [ ] `recommendations.service.ts#get(viewer, limit)`:
+- [x] `recommendations.repository.ts#findPersonalized(userId, limit)` → satu raw SQL CTE sesuai plan §8.7 (pakai `Prisma.sql`, cast `::float8`/`::int`), mengembalikan `{ bookId, score, contentScore, collabScore, popularityScore, topCategoryName, topAuthor }`.
+- [x] `findPopularFallback(excludeIds, limit)` → raw SQL cold-start (loans 30 hari + rating, hanya yang tersedia).
+- [x] `recommendations.service.ts#getRecommendations(viewer, limit)`:
   - Guest / non-MEMBER / member tanpa riwayat → fallback.
   - Member → personal; jika `< limit` → tambah fallback dengan `excludeIds = hasil + buku yang pernah dipinjam`.
   - Ambil detail kartu buku 1 query (`bookListSelect` + groupBy availability) → urutkan sesuai skor.
   - `reason` via fungsi `pickReason(scores)` memakai tabel bobot (kontribusi = bobot × skor).
-- [ ] Route `GET /recommendations` (`optionalAuth`, `limit` 1–24).
-- [ ] Test: member dengan riwayat kategori Teknologi → hasil tidak memuat buku yang pernah dipinjam, ≥1 hasil berkategori Teknologi dengan reason berisi "Teknologi"; guest → reason "Buku terpopuler & rating tertinggi"; member baru → fallback; hasil tidak mengandung duplikat.
-- [ ] Ukur performa dengan seed: jalankan `EXPLAIN ANALYZE` query personal; catat waktu (< 100ms target pada seed).
+- [x] Route `GET /recommendations` (`optionalAuth`, `limit` 1–24).
+- [x] Test: member dengan riwayat kategori Teknologi → hasil tidak memuat buku yang pernah dipinjam, ≥1 hasil berkategori Teknologi dengan reason berisi "Teknologi"; guest → reason "Buku terpopuler & rating tertinggi"; member baru → fallback; hasil tidak mengandung duplikat.
+- [x] Ukur performa dengan seed: jalankan `EXPLAIN ANALYZE` query personal; catat waktu (`Execution Time: 45.87 ms` < 100ms target pada seed).
 
 ### 8.3 Modul `notifications`
-- [ ] `GET /notifications` (auth): paginasi, `unreadOnly`, urut `createdAt desc` (memakai index `(userId, isRead, createdAt)`), sertakan `unreadCount` (`count where isRead=false`).
-- [ ] `GET /notifications/unread-count`: hanya `{ unreadCount }`.
-- [ ] `PATCH /notifications/:id/read`: `updateMany({ where: { id, userId: req.user.id } })` → count 0 → 404.
-- [ ] `PATCH /notifications/read-all`: `updateMany where userId & isRead=false` → `{ updated }`.
-- [ ] Test: user A tidak bisa menandai notifikasi user B (404); `unreadCount` berkurang setelah read.
+- [x] `GET /notifications` (auth): paginasi, `unreadOnly`, urut `createdAt desc` (memakai index `(userId, isRead, createdAt)`), sertakan `unreadCount` (`count where isRead=false`).
+- [x] `GET /notifications/unread-count`: hanya `{ unreadCount }`.
+- [x] `PATCH /notifications/:id/read`: `updateMany({ where: { id, userId: req.user.id } })` → count 0 → 404.
+- [x] `PATCH /notifications/read-all`: `updateMany where userId & isRead=false` → `{ updated }`.
+- [x] Test: user A tidak bisa menandai notifikasi user B (404); `unreadCount` berkurang setelah read.
 
 ### 8.4 Cron job pengingat
-- [ ] `jobs/daily-reminders.ts#runDailyReminders(today = todayLocal())` sesuai plan §8.8:
+- [x] `jobs/daily-reminders.ts#runDailyReminders(today = todayLocal())` sesuai plan §8.8:
   - Ambil settings & kalender sekali.
   - Due reminder: `loan.findMany({ where: { status: 'BORROWED', dueDate: { in: [today, today+1] } }, select loan + member id + book title })` → bangun array notifikasi (judul "Pengingat jatuh tempo", pesan "Buku "{judul}" jatuh tempo {hari ini/besok}, {tanggal}.") → `notification.createMany({ data, skipDuplicates: true })`.
   - Overdue alert: hanya jika `isOperationalDay(today, cal)`; `dueDate < today` → hitung `overdueDays` & estimasi denda di memori → `createMany skipDuplicates`.
   - Return `{ dueReminders: created, overdueAlerts: created }` (dari `count` hasil `createMany`).
-- [ ] `jobs/scheduler.ts#startScheduler()` → `cron.schedule(env.CRON_SCHEDULE, wrapper, { timezone: env.APP_TIMEZONE })`; wrapper dengan flag `isRunning` + try/catch log; ekspor `stopScheduler()`; panggil dari `server.ts` bila `CRON_ENABLED`.
-- [ ] `scripts/run-reminders.ts`: parse argumen `--date=YYYY-MM-DD` (validasi `dateStringSchema`), jalankan, cetak ringkasan, disconnect.
-- [ ] Test `cron.test.ts`: jalankan 2× pada hari yang sama → jumlah notifikasi tidak bertambah di run kedua; hari Minggu (tutup) → tidak ada `OVERDUE_ALERT` tetapi `DUE_REMINDER` tetap; `referenceKey` format `DUE_REMINDER:<loanId>:<YYYY-MM-DD>`.
+- [x] `jobs/scheduler.ts#startScheduler()` → `cron.schedule(env.CRON_SCHEDULE, wrapper, { timezone: env.APP_TIMEZONE })`; wrapper dengan flag `isRunning` + try/catch log; ekspor `stopScheduler()`; panggil dari `server.ts` bila `CRON_ENABLED`.
+- [x] `scripts/run-reminders.ts`: parse argumen `--date=YYYY-MM-DD` (validasi `dateStringSchema`), jalankan, cetak ringkasan, disconnect.
+- [x] Test `cron.test.ts`: jalankan 2× pada hari yang sama → jumlah notifikasi tidak bertambah di run kedua; hari Minggu (tutup) → tidak ada `OVERDUE_ALERT` tetapi `DUE_REMINDER` tetap; `referenceKey` format `DUE_REMINDER:<loanId>:<YYYY-MM-DD>`.
 - **Gate Fase 8:** test hijau; PRD §11 nomor 6–7 tercakup.
 
 ---
@@ -507,24 +507,24 @@
 ## Fase 9 — Dashboard, Laporan, CSV & Audit (Backend)
 
 ### 9.1 Dashboard (`GET /reports/dashboard`)
-- [ ] `reports.repository.ts#getKpis(today)` → `Promise.all` berisi: `book.count`, `bookCopy.groupBy by status`, `loan.count aktif`, `loan.count overdue`, `user.count MEMBER ACTIVE`, `fine.aggregate PAID` dengan `paidAt` di rentang bulan berjalan (awal/akhir bulan lokal → instant UTC), `fine.aggregate UNPAID`.
-- [ ] `getTrend(range)` → raw SQL `generate_series` (harian untuk 7d/30d, bulanan untuk 12m) dengan `date_trunc` pada `("borrowedAt" AT TIME ZONE 'Asia/Jakarta')` dan `("returnedAt" AT TIME ZONE ...)` → `[{ bucket: 'YYYY-MM-DD' | 'YYYY-MM', borrowed, returned }]` tanpa celah tanggal.
-- [ ] `getTopBooks(limit 10, 90 hari)` dan `getOverdueList(limit 20)` (include member nama/telepon/email, judul, QR eksemplar, `overdueDays`, estimasi denda).
-- [ ] Service menyembunyikan `monthlyFineRevenue` untuk STAFF (D14).
-- [ ] Test: angka KPI sesuai data factory; tren 7d mengembalikan tepat 7 bucket; STAFF tidak menerima field pendapatan.
+- [x] `reports.repository.ts#getKpis(today)` → `Promise.all` berisi: `book.count`, `bookCopy.groupBy by status`, `loan.count aktif`, `loan.count overdue`, `user.count MEMBER ACTIVE`, `fine.aggregate PAID` dengan `paidAt` di rentang bulan berjalan (awal/akhir bulan lokal → instant UTC), `fine.aggregate UNPAID`.
+- [x] `getTrend(range)` → raw SQL `generate_series` (harian untuk 7d/30d, bulanan untuk 12m) dengan `date_trunc` pada `("borrowedAt" AT TIME ZONE 'Asia/Jakarta')` dan `("returnedAt" AT TIME ZONE ...)` → `[{ label: 'YYYY-MM-DD' | 'YYYY-MM', borrowed, returned }]` tanpa celah tanggal.
+- [x] `getTopBooks(limit 10, 90 hari)` dan `getOverdueList(limit 20)` (include member nama/telepon/email, judul, QR eksemplar, `overdueDays`, estimasi denda).
+- [x] Service menyembunyikan `monthlyFineRevenue` untuk STAFF (D14).
+- [x] Test: angka KPI sesuai data factory; tren 7d mengembalikan tepat 7 bucket; STAFF tidak menerima field pendapatan.
 
 ### 9.2 Laporan transaksi & denda
-- [ ] `GET /reports/loans`: filter `from`/`to` (wajib, maks rentang 366 hari), `status`, `staffId`; paginasi atau `export=csv`.
-- [ ] `GET /reports/fines`: filter `from`/`to`, `status`, `type`; sertakan `totals` per status (`groupBy`).
-- [ ] `utils/csv.ts`: `toCsv(columns: Array<{ header; value(row) }>, rows)` → escape `"` → `""`, bungkus tiap sel dengan kutip, sanitasi `^[=+\-@\t\r]` → prefix `'`, newline `\r\n`, awali BOM `\uFEFF`.
-- [ ] Controller CSV: `res.setHeader('Content-Type', 'text/csv; charset=utf-8')`, `Content-Disposition: attachment; filename="laporan-peminjaman-<from>_<to>.csv"`; ambil maksimum `CSV_MAX_ROWS` baris (`take`), jika terpotong tambahkan header `X-Truncated: true`.
-- [ ] Kolom CSV transaksi: Kode Pinjam, Tanggal Pinjam, Jatuh Tempo, Tanggal Kembali, Status, Member, Kode QR Member, Judul, Kode QR Eksemplar, Petugas Pinjam, Petugas Kembali, Kondisi, Perpanjangan. Kolom denda: No. Struk, Tanggal, Member, Judul, Tipe, Hari Telat, Nominal, Status, Dibayar Pada, Petugas, Alasan Pembebasan.
-- [ ] Test: unit `toCsv` (nilai `=SUM(A1)` menjadi `'=SUM(A1)`, koma & kutip ter-escape); integrasi `export=csv` mengembalikan header & BOM; MEMBER → 403.
+- [x] `GET /reports/loans`: filter `from`/`to` (wajib, maks rentang 366 hari), `status`, `staffId`; paginasi atau `export=csv`.
+- [x] `GET /reports/fines`: filter `from`/`to`, `status`, `type`; sertakan `totals` per status (`groupBy`).
+- [x] `utils/csv.ts`: `toCsv(columns: Array<{ header; value(row) }>, rows)` → escape `"` → `""`, bungkus tiap sel dengan kutip, sanitasi `^[=+\-@\t\r]` → prefix `'`, newline `\r\n`, awali BOM `\uFEFF`.
+- [x] Controller CSV: `res.setHeader('Content-Type', 'text/csv; charset=utf-8')`, `Content-Disposition: attachment; filename="laporan-peminjaman-<from>_<to>.csv"`; ambil maksimum `CSV_MAX_ROWS` baris (`take`), jika terpotong tambahkan header `X-Truncated: true`.
+- [x] Kolom CSV transaksi: Kode Pinjam, Tanggal Pinjam, Jatuh Tempo, Tanggal Kembali, Status, Member, Kode QR Member, Judul, Kode QR Eksemplar, Petugas Pinjam, Petugas Kembali, Kondisi, Perpanjangan. Kolom denda: No. Struk, Tanggal, Member, Judul, Tipe, Hari Telat, Nominal, Status, Dibayar Pada, Petugas, Alasan Pembebasan.
+- [x] Test: unit `toCsv` (nilai `=SUM(A1)` menjadi `'=SUM(A1)`, koma & kutip ter-escape); integrasi `export=csv` mengembalikan header & BOM; MEMBER → 403.
 
 ### 9.3 Review akhir backend
-- [ ] Jalankan `pnpm --filter @perpus/api typecheck && pnpm --filter @perpus/api lint && pnpm --filter @perpus/api test`.
-- [ ] Buat tabel cek RBAC (route × role) di komentar `tests/integration/rbac.test.ts` dan tulis test parametris untuk tiap route penting (guest/member/staff/admin → status yang diharapkan).
-- **Gate Fase 9:** seluruh test backend hijau; daftar endpoint plan §7.3 seluruhnya ter-implementasi (centang manual satu per satu).
+- [x] Jalankan `pnpm --filter @perpus/api typecheck && pnpm --filter @perpus/api lint && pnpm --filter @perpus/api test`.
+- [x] Buat tabel cek RBAC (route × role) di komentar `tests/integration/rbac.test.ts` dan tulis test parametris untuk tiap route penting (guest/member/staff/admin → status yang diharapkan).
+- **Gate Fase 9:** seluruh test backend hijau (113/113 di 26 file + 29/29 shared = 142/142); seluruh 66 endpoint plan §7.3 ter-implementasi.
 
 ---
 

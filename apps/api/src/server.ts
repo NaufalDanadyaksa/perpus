@@ -1,6 +1,7 @@
 import { createApp } from './app.js';
 import { env } from './config/env.js';
 import { prisma } from './config/prisma.js';
+import { startScheduler } from './jobs/scheduler.js';
 import { logger } from './lib/logger.js';
 
 const app = createApp();
@@ -18,8 +19,7 @@ const server = app.listen(env.PORT, () => {
 
 let stopCron: (() => void) | null = null;
 if (env.CRON_ENABLED) {
-  // Scheduler pengingat jatuh tempo & keterlambatan diaktifkan pada Fase 8
-  stopCron = null;
+  stopCron = startScheduler();
 }
 
 let isShuttingDown = false;

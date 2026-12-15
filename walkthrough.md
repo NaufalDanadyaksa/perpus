@@ -324,3 +324,73 @@ pnpm lint                            # 0 errors, 0 warnings
 pnpm format:check                    # All matched files use Prettier code style!
 pnpm test                            # @perpus/shared 29/29 + @perpus/api 78/78 (19 files) = 107/107 passed
 ```
+
+
+---
+
+## Fase 8 — Ulasan, Rekomendasi, Notifikasi & Cron (Backend)
+
+### 1. Perubahan Utama
+- **8.1 Modul `reviews` (`apps/api/src/modules/reviews/`, `books/books.routes.ts`):**
+  - `reviews.service.ts`: `recalculateBookRating(tx, bookId)` (rata-rata & count ulasan `isHidden=false` dibulatkan 2 desimal), `GET /api/books/:bookId/reviews` (`optionalAuth`, `includeHidden` khusus STAFF/ADMIN), `GET /api/reviews` (halaman moderasi lintas buku STAFF/ADMIN dengan filter `isHidden`/`rating`/`search` & `bookTitle` tanpa N+1), `POST /api/books/:bookId/reviews` (MEMBER saja, cek eligibility `REVIEW_NOT_ELIGIBLE`, upsert tanpa mereset status moderasi `isHidden`, 201 baru / 200 update), `PATCH /api/reviews/:id/moderation` (+ audit `REVIEW_MODERATE`), `DELETE /api/reviews/:id` (MEMBER hanya milik sendiri → 404, STAFF/ADMIN + audit `REVIEW_DELETE`).
+  - Integration test: `tests/integration/reviews.test.ts` (2 test case lengkap).
+- **8.2 Modul `recommendations` (`apps/api/src/modules/recommendations/`):**
+  - `recommendations.repository.ts`: `findPersonalized(userId, limit)` dengan 1 query raw SQL CTE terparameterisasi (`Prisma.sql`, semua angka di-cast `::float8`/`::int`, bobot 0.50 content [0.70 kategori + 0.30 penulis] + 0.35 collaborative + 0.15 popularity + 0.05 bonus tersedia) dan `findPopularFallback(excludeIds, limit)` cold-start.
+  - `recommendations.service.ts`: `pickReason` berbasis kontribusi bobot tertinggi, fallback untuk guest / non-member / member baru, hidrasi kartu buku 1 query `bookListSelect` + 1 `groupBy` ketersediaan.
+  - `GET /api/recommendations` (`optionalAuth`, `limit` 1–24 default 10).
+  - Integration test: `tests/integration/recommendations.test.ts` + benchmark `EXPLAIN ANALYZE` pada `perpus_db` seed (`Execution Time: 45.87 ms`, < 100 ms target).
+- **8.3 Modul `notifications` (`apps/api/src/modules/notifications/`):**
+  - `GET /api/notifications` (paginasi + `unreadOnly` + `unreadCount`), `GET /api/notifications/unread-count`, `PATCH /api/notifications/:id/read` (ownership `userId` → 404), `PATCH /api/notifications/read-all` (`{ updated }`).
+  - Integration test: `tests/integration/notifications.test.ts`.
+- **8.4 Cron Pengingat & CLI (`apps/api/src/jobs/`, `scripts/run-reminders.ts`, `src/server.ts`):**
+  - `jobs/daily-reminders.ts`: `runDailyReminders(today)` 1× fetch settings & kalender, `DUE_REMINDER:<loanId>:<YYYY-MM-DD>` (hari ini & besok), `OVERDUE_ALERT:<loanId>:<YYYY-MM-DD>` khusus hari operasional buka, idempoten via `createMany({ skipDuplicates: true })`.
+  - `jobs/scheduler.ts`: `startScheduler()` / `stopScheduler()` dengan `node-cron` timezone `APP_TIMEZONE` + guard `isRunning`, disambungkan ke `src/server.ts` saat `CRON_ENABLED=true` & graceful shutdown.
+  - `scripts/run-reminders.ts`: CLI `pnpm job:reminders -- --date=YYYY-MM-DD` (validasi `dateStringSchema`).
+  - Integration test: `tests/integration/cron.test.ts` (idempotensi 2× run + hari Minggu tutup skip `OVERDUE_ALERT`).
+
+### 2. Temuan & Perbaikan Audit (`perpus-bug-audit`)
+- **Edge case rekomendasi bila seluruh katalog sudah dipinjam (`recommendations.service.ts`):** sebelumnya jika member punya riwayat pinjam tetapi seluruh judul di katalog sudah pernah dipinjam (`entries.length === 0`), fallback tanpa `excludeIds` berpotensi merekomendasikan buku yang sudah pernah dipinjam. Diperbaiki dengan guard `hasBorrowHistory` sehingga buku yang pernah dipinjam tidak pernah muncul kembali.
+- **Verifikasi CLI `job:reminders` manual pada `perpus_db`:**
+  - Run 1 (`--date=2026-12-15`): `dueReminders: 1`, `overdueAlerts: 1`, `skippedDuplicates: 0`.
+  - Run 2 (`--date=2026-12-15`): `dueReminders: 0`, `overdueAlerts: 0`, `skippedDuplicates: 2` (terbukti idempoten).
+- **Benchmark SQL (`EXPLAIN ANALYZE` pada `perpus_db`):** `Execution Time: 45.867 ms` (< 100 ms).
+
+### 3. Verifikasi Otomatis (Gate Fase 8)
+```bash
+pnpm --filter @perpus/api build      # dist/server.js (290.02 KB) sukses
+pnpm typecheck                       # Lulus di @perpus/shared, @perpus/api, @perpus/web
+pnpm lint                            # 0 errors, 0 warnings
+pnpm format:check                    # All matched files use Prettier code style!
+pnpm test                            # @perpus/shared 29/29 + @perpus/api 84/84 (23 files) = 113/113 passed
+```
+
+
+---
+
+## Fase 9 — Dashboard, Laporan, CSV & Review Akhir Backend
+
+### 1. Perubahan Utama
+- **Pembaruan `@perpus/shared`:** melengkapi `DashboardOverdueLoanDto` di `src/types/operations.ts` dengan `copyQrCode`, `memberEmail`, dan `estimatedFine`, lalu build ulang `@perpus/shared`.
+- **Utilitas CSV (`apps/api/src/utils/csv.ts`):** `sanitizeCsvCell` (prefix `'` untuk pemicu formula `=`, `+`, `-`, `@`, `\t`, `\r`), `formatCsvField` (RFC 4180 quote escaping `""`), dan `toCsv` (UTF-8 BOM `\uFEFF`, `\r\n`). Unit test di `src/utils/__tests__/csv.test.ts` (2 test case).
+- **9.1 & 9.2 Modul `reports` (`apps/api/src/modules/reports/`):**
+  - `reports.repository.ts`: `getKpis` (7 query paralel `Promise.all` termasuk agregasi denda `PAID` bulan berjalan WIB), `getTrend` (SQL `generate_series` tanpa celah tanggal untuk `7d`, `30d`, dan `12m` `AT TIME ZONE 'Asia/Jakarta'`), `getTopBooks` (top 10 buku 90 hari), `getOverdueList` (20 teratas + `overdueDays` & `estimatedFine`).
+  - `reports.service.ts`: `getDashboard` (menyembunyikan `monthlyFineRevenue` untuk `STAFF` sesuai keputusan D14), `getLoanReport`/`exportLoanReportCsv` (maks rentang 366 hari, batas `CSV_MAX_ROWS = 50_000` + header `X-Truncated: true`, 13 kolom Bahasa Indonesia), `getFineReport`/`exportFineReportCsv` (+ `totals` per status via `groupBy`, 11 kolom Bahasa Indonesia).
+  - `reports.controller.ts` & `reports.routes.ts` (`GET /api/reports/dashboard`, `GET /api/reports/loans`, `GET /api/reports/fines`; STAFF/ADMIN), ter-mount di `src/routes.ts`.
+  - Integration test: `tests/integration/reports.test.ts` (2 test case lengkap).
+- **9.3 Matriks RBAC & Review Akhir Backend:**
+  - `tests/integration/rbac.test.ts`: tabel matriks RBAC (25 route × 4 role = 100 pengecekan parametris untuk `guest`, `MEMBER`, `STAFF`, `ADMIN`).
+  - Seluruh **66 endpoint backend** di `implementation_plan.md` §7.3 (17 modul domain + `/api/health`) terverifikasi telah ter-implementasi dan ter-mount di `src/routes.ts`.
+
+### 2. Temuan & Perbaikan Audit (`perpus-bug-audit`)
+- Memperbarui assertion `totals` pada test kedua `reports.test.ts` agar memverifikasi agregasi lintas status (`PAID` + `UNPAID` sekaligus) dari seluruh transaksi dalam satu file test.
+- Audit keamanan & query: 0 `$queryRawUnsafe`, 0 query N+1, formula CSV tersanitasi, nama file `Content-Disposition` menggunakan `from`/`to` tervalidasi `dateStringSchema` (anti header injection), dan `monthlyFineRevenue` tersembunyi untuk `STAFF`.
+
+### 3. Verifikasi Otomatis (Gate Fase 9 — Backend Selesai 100%)
+```bash
+pnpm --filter @perpus/shared build   # dist/index.js + dist/index.d.ts sukses
+pnpm --filter @perpus/api build      # dist/server.js (308.24 KB) sukses
+pnpm typecheck                       # Lulus di @perpus/shared, @perpus/api, @perpus/web
+pnpm lint                            # 0 errors, 0 warnings
+pnpm format:check                    # All matched files use Prettier code style!
+pnpm test                            # @perpus/shared 29/29 (6 files) + @perpus/api 113/113 (26 files) = 142/142 passed
+```

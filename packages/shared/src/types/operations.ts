@@ -61,10 +61,13 @@ export interface DashboardOverdueLoanDto {
   loanId: string;
   loanCode: string;
   bookTitle: string;
+  copyQrCode: string;
   memberName: string;
+  memberEmail: string;
   memberPhone: string | null;
   dueDate: DateString;
   overdueDays: number;
+  estimatedFine: number;
 }
 
 export interface DashboardDto {
