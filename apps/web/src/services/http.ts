@@ -88,7 +88,7 @@ export function createHttpClient(baseURL?: string): {
     async (error: AxiosError<ErrorResponseBody>) => {
       const originalConfig = error.config as RetryableRequestConfig | undefined;
       const status = error.response?.status;
-      const errorCode = error.response?.data?.error?.code;
+      const errorCode = error.response?.data.error?.code;
 
       const isTokenError =
         errorCode === 'TOKEN_EXPIRED' ||

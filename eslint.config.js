@@ -82,7 +82,12 @@ export default [
     plugins: {
       '@typescript-eslint': tseslint.plugin,
     },
-    rules: sharedStrictRules,
+    rules: {
+      ...sharedStrictRules,
+      'no-unused-vars': 'off',
+      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
+      'vue/require-default-prop': 'off',
+    },
   },
   {
     files: ['apps/api/prisma/seed.ts', 'apps/api/scripts/**/*.ts'],

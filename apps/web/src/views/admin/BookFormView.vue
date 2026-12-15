@@ -122,7 +122,7 @@ async function handleSubmit(): Promise<void> {
     categoryIds: selectedCategoryIds.value,
   };
 
-  let savedBookId = editId.value;
+  let savedBookId: string | null;
   saving.value = true;
 
   try {

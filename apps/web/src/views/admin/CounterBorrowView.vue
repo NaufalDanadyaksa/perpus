@@ -104,6 +104,11 @@ function isEditableElement(target: EventTarget | null): boolean {
 }
 
 function handleGlobalKeydown(event: KeyboardEvent): void {
+  // Jangan tangkap shortcut bila ada dialog/modal kamera yang sedang terbuka
+  if (typeof document !== 'undefined' && document.querySelector('[role="dialog"]')) {
+    return;
+  }
+
   if (event.key === 'F2') {
     event.preventDefault();
     memberScanRef.value?.focus();

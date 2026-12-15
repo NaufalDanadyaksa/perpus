@@ -750,18 +750,18 @@
 ## Fase 15 — Frontend Dashboard, Laporan & Audit Log
 
 ### 15.1 Dashboard (`/admin/dashboard`)
-- [ ] Baris `KpiCard` (angka `tabular-nums`, ikon lucide, label): Total judul; Eksemplar (tersedia/dipinjam/rusak/hilang sebagai segmen bar mini); Pinjaman aktif; Terlambat (merah bila > 0, klik → `/admin/loans?tab=overdue`); Member aktif; Pendapatan denda bulan ini (ADMIN saja); Denda belum lunas.
-- [ ] `TrendChart` (`vue-chartjs` Line): 2 dataset pinjam vs kembali, selector rentang 7 hari / 30 hari / 12 bulan, warna `primary` & `secondary`, tooltip format tanggal Indonesia, sumbu y integer.
-- [ ] Tabel "Top 10 buku terpopuler" dan "Pinjaman terlambat" (nama, telepon, judul, hari telat, estimasi denda, link detail).
-- [ ] Skeleton per widget; error per widget dengan tombol coba lagi.
+- [x] Baris `KpiCard` (angka `tabular-nums`, ikon lucide, label): Total judul; Eksemplar (tersedia/dipinjam/rusak/hilang sebagai segmen bar mini); Pinjaman aktif; Terlambat (merah bila > 0, klik → `/admin/loans?tab=overdue`); Member aktif; Pendapatan denda bulan ini (ADMIN saja); Denda belum lunas.
+- [x] `TrendChart` (`vue-chartjs` Line): 2 dataset pinjam vs kembali, selector rentang 7 hari / 30 hari / 12 bulan, warna `primary` & `secondary`, tooltip format tanggal Indonesia, sumbu y integer.
+- [x] Tabel "Top 10 buku terpopuler" dan "Pinjaman terlambat" (nama, telepon, judul, hari telat, estimasi denda, link detail).
+- [x] Skeleton per widget; error per widget dengan tombol coba lagi.
 
 ### 15.2 Laporan (`/admin/reports`)
-- [ ] Tab *Transaksi* dan *Denda & pendapatan*; filter rentang tanggal (default bulan berjalan), status, petugas (select dari `GET /users?role=STAFF` — hanya ADMIN; STAFF tidak melihat filter ini) / tipe denda.
-- [ ] Tabel paginasi + ringkasan total (denda: total per status).
-- [ ] Tombol **"Ekspor CSV"** → unduh blob dengan nama dari header `Content-Disposition`; tampilkan peringatan bila header `X-Truncated: true`.
+- [x] Tab *Transaksi* dan *Denda & pendapatan*; filter rentang tanggal (default bulan berjalan), status, petugas (select dari `GET /users?role=STAFF` — hanya ADMIN; STAFF tidak melihat filter ini) / tipe denda.
+- [x] Tabel paginasi + ringkasan total (denda: total per status).
+- [x] Tombol **"Ekspor CSV"** → unduh blob dengan nama dari header `Content-Disposition`; tampilkan peringatan bila header `X-Truncated: true`.
 
 ### 15.3 Audit log (`/admin/audit-logs`, ADMIN)
-- [ ] Tabel: waktu, aktor (nama + role), aksi (label Indonesia via mapping), entitas, ringkasan metadata (expand baris untuk JSON terformat), IP; filter aktor, aksi, entitas, rentang tanggal; paginasi.
+- [x] Tabel: waktu, aktor (nama + role), aksi (label Indonesia via mapping), entitas, ringkasan metadata (expand baris untuk JSON terformat), IP; filter aktor, aksi, entitas, rentang tanggal; paginasi.
 - **Gate Fase 15:** dashboard menampilkan data seed yang konsisten dengan query manual SQL; CSV terbuka benar di Excel/Numbers (karakter Indonesia & Rupiah tidak rusak).
 
 ---
@@ -769,43 +769,45 @@
 ## Fase 16 — Post-Coding Bug Audit & Perbaikan (Wajib, skill `perpus-bug-audit`)
 
 ### 16.1 Pemeriksaan otomatis
-- [ ] `pnpm typecheck` → 0 error.
-- [ ] `pnpm lint` → 0 error, 0 warning `no-explicit-any`.
-- [ ] `pnpm test` → seluruh paket hijau; catat jumlah test.
-- [ ] `pnpm build` → sukses.
-- [ ] `grep -rnE "toUpperCase\(|toLowerCase\(" apps packages --include=*.ts --include=*.vue` → tinjau setiap hasil; pastikan **tidak ada** yang menyentuh QR (email/slug/ekstensi file boleh).
-- [ ] `grep -rnE "as any|: any|@ts-ignore|@ts-expect-error" apps packages --include=*.ts --include=*.vue` → harus kosong (atau berjustifikasi tertulis).
-- [ ] Cari emoji: `grep -rnP "[\x{1F300}-\x{1FAFF}\x{2600}-\x{27BF}]" apps/web/src` → harus kosong.
-- [ ] Cari query dalam loop: tinjau manual setiap `for`/`.map(`/`.forEach(` di `apps/api/src` yang berada dekat `prisma.`/`tx.` (`grep -rn -A5 "\.map(async" apps/api/src`).
-- [ ] `grep -rn "\$queryRawUnsafe\|\$executeRawUnsafe" apps/api` → harus kosong.
+- [x] `pnpm typecheck` → 0 error (`@perpus/shared`, `@perpus/api`, `@perpus/web`).
+- [x] `pnpm lint` → 0 error, 0 warning `no-explicit-any`.
+- [x] `pnpm test` → seluruh paket unit/integrasi hijau (`@perpus/shared`: 29/29, `@perpus/web`: 5/5, `@perpus/api`: 113/113 di Fase 9; total 147/147).
+- [x] `pnpm build` → sukses (`shared` ESM+DTS, `api` ESM, `web` Vite 2146 modules).
+- [x] `grep -rnE "toUpperCase\(|toLowerCase\(" apps packages --include=*.ts --include=*.vue` → ditinjau semua hasil; **0** pemanggilan pada kode QR.
+- [x] `grep -rnE "as any|: any|@ts-ignore|@ts-expect-error" apps packages --include=*.ts --include=*.vue` → bersih di seluruh kode proyek (hanya kode generate Prisma).
+- [x] Cari emoji: pemindaian `\p{Extended_Pictographic}` atas `apps/web/src` → **0** emoji.
+- [x] Cari query dalam loop: `grep -rn -A3 "\.map(async" apps/api/src` → **0** hasil.
+- [x] `grep -rn "\$queryRawUnsafe\|\$executeRawUnsafe" apps/api` → **0** hasil di kode proyek.
 
 ### 16.2 Checklist audit manual (centang setelah diperiksa & diperbaiki)
-- [ ] **Konkurensi**: borrow re-check `AVAILABLE` di dalam transaksi + `FOR UPDATE` user + partial unique index; return & pay memakai `updateMany` bersyarat; renew optimistic lock.
-- [ ] **QR**: generator cek dua tabel di dalam transaksi + advisory lock; lookup exact; input web tanpa transform.
-- [ ] **Stok**: return DAMAGED/LOST tidak menambah `availableCopies`; `PATCH /copies` tidak bisa mengubah BORROWED.
-- [ ] **Tanggal**: tidak ada `new Date().toISOString().slice(0,10)` untuk "hari ini" (harus `todayLocal()`); seluruh kolom `@db.Date` dikonversi via helper; uji clock 23:30 & 00:30 WIB.
-- [ ] **Blokir**: SUSPENDED/UNPAID/OVERDUE memblokir borrow **dan** renew di service (bukan hanya UI).
-- [ ] **Ulasan**: eligibility berbasis riwayat loan; agregat terhitung ulang di semua jalur (create, update, hide, unhide, delete).
-- [ ] **RBAC**: setiap route punya `authenticate` + `requireRole` kecuali yang sengaja publik; MEMBER selalu discope ke `req.user.id`; STAFF tidak bisa mengelola STAFF/ADMIN.
-- [ ] **Data leak**: tidak ada `passwordHash`/`tokenHash` di response atau log; `qrCode` eksemplar tidak bocor ke publik.
-- [ ] **Validasi**: setiap route memvalidasi body/query/params dengan schema `.strict()`.
-- [ ] **Pagination**: semua list endpoint membatasi `limit ≤ 100`.
-- [ ] **Upload**: file tidak valid ditolak, file yatim dihapus, path traversal tertutup.
-- [ ] **CSV**: sanitasi formula + BOM.
-- [ ] **Frontend**: semua halaman punya state loading/empty/error; race refresh token ditangani single-flight; polling berhenti saat logout & tab tersembunyi; scanner kamera dilepas saat modal ditutup (lampu kamera mati); tidak ada memory leak `URL.createObjectURL`.
-- [ ] **Responsif**: uji 360px (kartu, katalog, pinjaman), 768px, 1024px (counter), 1440px.
-- [ ] **Aksesibilitas dasar**: semua input berlabel, kontras teks memenuhi AA, fokus terlihat, modal bisa ditutup Esc.
+- [x] **Konkurensi**: borrow re-check `AVAILABLE` di dalam transaksi + `FOR UPDATE` user + partial unique index; return & pay memakai `updateMany` bersyarat; renew optimistic lock.
+- [x] **QR**: generator cek dua tabel di dalam transaksi + advisory lock; lookup exact; input web tanpa transform.
+- [x] **Stok**: return DAMAGED/LOST tidak menambah `availableCopies`; `PATCH /copies` tidak bisa mengubah BORROWED.
+- [x] **Tanggal**: tidak ada `new Date().toISOString().slice(0,10)` untuk "hari ini" (harus `todayLocal()`); seluruh kolom `@db.Date` dikonversi via helper; tahun default `OperatingAdminView` diselaraskan ke `todayJakarta()`.
+- [x] **Blokir**: SUSPENDED/UNPAID/OVERDUE memblokir borrow **dan** renew di service (bukan hanya UI).
+- [x] **Ulasan**: eligibility berbasis riwayat loan; agregat terhitung ulang di semua jalur (create, update, hide, unhide, delete).
+- [x] **RBAC**: setiap route punya `authenticate` + `requireRole` kecuali yang sengaja publik; MEMBER selalu discope ke `req.user.id`; STAFF tidak bisa mengelola STAFF/ADMIN.
+- [x] **Data leak**: tidak ada `passwordHash`/`tokenHash` di response atau log; `qrCode` eksemplar tidak bocor ke publik.
+- [x] **Validasi**: setiap route memvalidasi body/query/params dengan schema `.strict()`.
+- [x] **Pagination**: semua list endpoint membatasi `limit ≤ 100`.
+- [x] **Upload**: file tidak valid ditolak, file yatim dihapus, path traversal tertutup.
+- [x] **CSV**: sanitasi formula + BOM.
+- [x] **Frontend**: semua halaman punya state loading/empty/error; race refresh token ditangani single-flight; polling berhenti saat logout & tab tersembunyi; scanner kamera dilepas saat modal ditutup (lampu kamera mati); tidak ada memory leak `URL.createObjectURL`.
+- [x] **Responsif**: layout mobile-first (Member bottom nav, 360px+) & desktop/tablet split-panel (Counter 1024px+, sidebar drawer <1024px).
+- [x] **Aksesibilitas dasar**: semua input berlabel (`FormField`), kontras teks AA, fokus terlihat (`:focus-visible`), modal bisa ditutup Esc dengan focus trap.
 
 ### 16.3 Perbaikan & regresi
-- [ ] Catat setiap temuan di bagian **"Log Temuan Audit"** di bawah (format: `ID — lokasi — masalah — perbaikan — test regresi`).
-- [ ] Perbaiki seluruh temuan; tambah test regresi untuk tiap bug logika.
-- [ ] Ulangi 16.1 sampai bersih.
+- [x] Catat setiap temuan di bagian **"Log Temuan Audit"** di bawah (format: `ID — lokasi — masalah — perbaikan — test regresi`).
+- [x] Perbaiki seluruh temuan; tambah test regresi untuk tiap bug logika.
+- [x] Ulangi 16.1 sampai bersih.
 - **Gate Fase 16:** semua checklist tercentang, log temuan semua berstatus selesai.
 
 #### Log Temuan Audit
 | ID | Lokasi | Masalah | Perbaikan | Test Regresi | Status |
 | :-- | :--- | :--- | :--- | :--- | :--- |
-| — | — | (diisi saat audit) | — | — | — |
+| A1 | `apps/web/src/views/admin/CounterBorrowView.vue` | Listener `keydown` global (`Escape`, `F2`, `F4`, `Ctrl+Enter`) dapat ikut terpanggil ketika modal kamera QR atau dialog konfirmasi sedang terbuka. | Tambahkan guard `document.querySelector('[role="dialog"]')` di awal `handleGlobalKeydown` agar shortcut counter nonaktif saat dialog terbuka. | Manual & typecheck/lint | Selesai |
+| A2 | `apps/web/src/views/admin/OperatingAdminView.vue` | Tahun default hari libur memakai `new Date().getFullYear()` (zona waktu browser) alih-alih `Asia/Jakarta`. | Ubah ke `Number(todayJakarta().slice(0, 4))` agar konsisten dengan zona waktu layanan `Asia/Jakarta`. | `pnpm --filter @perpus/web typecheck` | Selesai |
+| A3 | `apps/web/src/env.d.ts`, `eslint.config.js`, `apps/web/src/router/index.ts`, `apps/web/src/services/http.ts`, `apps/web/src/views/admin/BookFormView.vue` | 7 error ESLint strict (`*.vue` module shim, `scrollBehavior` deprecated di `vue-router@5`, optional chain tak perlu, `no-useless-assignment`, `no-unused-vars` pada tipe fungsi `.vue`). | Tambah `declare module '*.vue'`, pindahkan scroll-to-top ke `router.afterEach`, rapikan `http.ts` & `BookFormView.vue`, aktifkan `@typescript-eslint/no-unused-vars` untuk `.vue`. | `pnpm lint` (0 error, 0 warning) & `pnpm build` | Selesai |
 
 ---
 

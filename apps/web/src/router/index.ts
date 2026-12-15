@@ -285,11 +285,11 @@ const routes: RouteRecordRaw[] = [
     },
   },
 
-  // Rute Admin Fase 15 (placeholder sementara sampai Fase 15 dikerjakan)
+  // Dashboard, Laporan & Audit Log (Fase 15)
   {
     path: '/admin/dashboard',
     name: 'admin-dashboard',
-    component: () => import('@/views/admin/PhasePlaceholderView.vue'),
+    component: () => import('@/views/admin/DashboardView.vue'),
     meta: {
       layout: 'staffAdmin',
       title: 'Dashboard Statistik',
@@ -300,7 +300,7 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/admin/reports',
     name: 'admin-reports',
-    component: () => import('@/views/admin/PhasePlaceholderView.vue'),
+    component: () => import('@/views/admin/ReportsView.vue'),
     meta: {
       layout: 'staffAdmin',
       title: 'Laporan & Ekspor CSV',
@@ -311,7 +311,7 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/admin/audit-logs',
     name: 'admin-audit-logs',
-    component: () => import('@/views/admin/PhasePlaceholderView.vue'),
+    component: () => import('@/views/admin/AuditLogsView.vue'),
     meta: {
       layout: 'staffAdmin',
       title: 'Audit Log',
@@ -347,12 +347,6 @@ if (import.meta.env.DEV) {
 export const router = createRouter({
   history: createWebHistory(),
   routes,
-  scrollBehavior(_to, _from, savedPosition) {
-    if (savedPosition) {
-      return savedPosition;
-    }
-    return { top: 0 };
-  },
 });
 
 router.beforeEach(async (to) => {
@@ -381,4 +375,7 @@ router.afterEach((to) => {
   const settings = useSettingsStore();
   const pageTitle = to.meta.title || 'Perpustakaan Digital';
   document.title = `${pageTitle} · ${settings.libraryName}`;
+  if (typeof window !== 'undefined') {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
 });

@@ -23,6 +23,7 @@ import { operatingApi } from '@/services/operating.api';
 import { useOperatingStore } from '@/stores/operating';
 import { useToastStore } from '@/stores/toast';
 import { extractApiError, zodIssuesToFieldErrors } from '@/utils/api-error';
+import { todayJakarta } from '@/utils/date-display';
 
 interface EditableHourRow {
   dayOfWeek: DayOfWeek;
@@ -39,7 +40,7 @@ const loadingHours = ref(true);
 const hoursError = ref<string | null>(null);
 const savingHours = ref(false);
 
-const currentYear = new Date().getFullYear();
+const currentYear = Number(todayJakarta().slice(0, 4));
 const selectedYear = ref(String(currentYear));
 const holidays = ref<HolidayDto[]>([]);
 const loadingHolidays = ref(true);
