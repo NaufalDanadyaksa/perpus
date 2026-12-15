@@ -404,23 +404,23 @@
 ## Fase 7 — Transaksi Inti: QR Lookup, Pinjam, Kembali, Perpanjang & Denda (Backend)
 
 ### 7.1 Service kelayakan member (`modules/loans/member-eligibility.service.ts`)
-- [ ] `evaluateMemberEligibility(db, memberId, ctx: { today, settings, calendar })` → jalankan paralel: `user.findUnique (select id,name,role,status,memberQrCode,suspendedReason)`, `loan.count aktif`, `fine.aggregate UNPAID _sum.amount`, `loan.count where BORROWED & dueDate < today`.
-- [ ] Bangun `blockReasons` berurutan sesuai PRD §4.3 langkah 4 menggunakan **array aturan** (`[{ code, test, message }]`), bukan if/else berantai: `NOT_A_MEMBER` → `MEMBER_SUSPENDED` → `MEMBER_HAS_UNPAID_FINES` (pesan `Member memiliki tunggakan denda ${formatRupiah(total)} yang belum dilunasi`) → `MEMBER_HAS_OVERDUE_LOANS` → `BORROW_QUOTA_EXCEEDED`.
-- [ ] Return `MemberEligibilityDto` + `estimatedDueDate = addOperationalDays(today, settings.loanDurationDays, calendar)`.
-- [ ] Varian `assertCanBorrow(...)` melempar `AppError` dari alasan pertama.
+- [x] `evaluateMemberEligibility(db, memberId, ctx: { today, settings, calendar })` → jalankan paralel: `user.findUnique (select id,name,role,status,memberQrCode,suspendedReason)`, `loan.count aktif`, `fine.aggregate UNPAID _sum.amount`, `loan.count where BORROWED & dueDate < today`.
+- [x] Bangun `blockReasons` berurutan sesuai PRD §4.3 langkah 4 menggunakan **array aturan** (`[{ code, test, message }]`), bukan if/else berantai: `NOT_A_MEMBER` → `MEMBER_SUSPENDED` → `MEMBER_HAS_UNPAID_FINES` (pesan `Member memiliki tunggakan denda ${formatRupiah(total)} yang belum dilunasi`) → `MEMBER_HAS_OVERDUE_LOANS` → `BORROW_QUOTA_EXCEEDED`.
+- [x] Return `MemberEligibilityDto` + `estimatedDueDate = addOperationalDays(today, settings.loanDurationDays, calendar)`.
+- [x] Varian `assertCanBorrow(...)` melempar `AppError` dari alasan pertama.
 
 ### 7.2 Modul `qr` — Smart lookup
-- [ ] Route `GET /qr/:code` (STAFF/ADMIN) + `validate({ params: z.object({ code: qrCodeSchema }).strict() })`.
-- [ ] Service: `Promise.all([user.findUnique({ where: { memberQrCode: code } }), bookCopy.findUnique({ where: { qrCode: code }, include book+rack+loans aktif+member })])`; member → `{ type: 'MEMBER', data: eligibility }`; copy → `{ type: 'BOOK_COPY', data }`; keduanya null → `QR_NOT_FOUND`.
-- [ ] Test: `aB12c` terdaftar, `GET /qr/Ab12c` → 404, `GET /qr/AB12C` → 404, `GET /qr/aB12c` → 200; `GET /qr/aB1` → 400; MEMBER mengakses → 403; member overdue → `canBorrow=false` dengan reason `MEMBER_HAS_OVERDUE_LOANS`.
+- [x] Route `GET /qr/:code` (STAFF/ADMIN) + `validate({ params: z.object({ code: qrCodeSchema }).strict() })`.
+- [x] Service: `Promise.all([user.findUnique({ where: { memberQrCode: code } }), bookCopy.findUnique({ where: { qrCode: code }, include book+rack+loans aktif+member })])`; member → `{ type: 'MEMBER', ... }`; copy → `{ type: 'BOOK_COPY', ... }`; keduanya null → `QR_NOT_FOUND`.
+- [x] Test: `aB12c` terdaftar, `GET /qr/Ab12c` → 404, `GET /qr/AB12C` → 404, `GET /qr/aB12c` → 200; `GET /qr/aB1` → 400; MEMBER mengakses → 403; member overdue → `canBorrow=false` dengan reason `MEMBER_HAS_OVERDUE_LOANS`.
 
 ### 7.3 Peminjaman (`POST /loans/borrow`)
-- [ ] Implementasi `loans.service.ts#borrow(actor, input, ip)` persis plan §8.3 langkah 1–9 (settings & kalender diambil **sebelum** transaksi; `today` dari `clock`).
-- [ ] Pesan per status eksemplar via mapping `COPY_UNAVAILABLE_MESSAGE = { BORROWED: 'sedang dipinjam', DAMAGED: 'dalam kondisi rusak', LOST: 'berstatus hilang' }` → `Eksemplar ${qr} ${msg}`; sertakan daftar eksemplar bermasalah di `details`.
-- [ ] Tangkap `P2002` dari partial unique index → ubah menjadi `COPY_NOT_AVAILABLE`.
-- [ ] Notifikasi `LOAN_CREATED`: judul "Peminjaman berhasil", pesan memuat judul buku & `formatDateId(dueDate)`, metadata `{ loanIds, bookIds }`.
-- [ ] Test `borrow.test.ts`:
-  - Sukses 2 eksemplar → 2 loan, copy `BORROWED`, `availableCopies` berkurang, `dueDate` sesuai `addOperationalDays` (clock dimock Sabtu → bergeser dari Minggu).
+- [x] Implementasi `loans.service.ts#borrowLoans(actor, input, ip)` persis plan §8.3 langkah 1–9 (settings & kalender diambil **sebelum** transaksi; `today` dari `clock`).
+- [x] Pesan per status eksemplar via mapping `COPY_UNAVAILABLE_MESSAGE = { BORROWED: 'sedang dipinjam', DAMAGED: 'dalam kondisi rusak', LOST: 'berstatus hilang' }` → `Eksemplar ${qr} ${msg}`; sertakan daftar eksemplar bermasalah di `details`.
+- [x] Tangkap `P2002` dari partial unique index → ubah menjadi `COPY_NOT_AVAILABLE`.
+- [x] Notifikasi `LOAN_CREATED`: judul "Peminjaman berhasil", pesan memuat judul buku & `formatDateId(dueDate)`, metadata `{ loanIds, bookIds }`.
+- [x] Test `borrow.test.ts`:
+  - Sukses 2 eksemplar → 2 loan, copy `BORROWED`, `availableCopies` berkurang, `dueDate` sesuai `addOperationalDays` (clock dimock Minggu → bergeser dari Minggu).
   - Member SUSPENDED / denda UNPAID / overdue / kuota penuh → 422 dengan `code` spesifik masing-masing.
   - Eksemplar DAMAGED → 409 dengan pesan rusak.
   - 2 eksemplar dari judul sama dalam 1 request → 422 `DUPLICATE_TITLE_LOAN`; judul yang sedang dipinjam → 422.
@@ -430,10 +430,10 @@
   - Audit `LOAN_BORROW` tercatat dengan `actorId` staff.
 
 ### 7.4 Pengembalian
-- [ ] `GET /loans/return-preview/:copyQrCode` → plan §8.4 (preview tanpa mutasi); copy tidak ditemukan → `QR_NOT_FOUND`; tanpa loan aktif → 404 `NO_ACTIVE_LOAN` "Eksemplar ini tidak sedang dipinjam".
-- [ ] `POST /loans/:loanId/return` → plan §8.4 langkah 1–6; mapping `RETURN_CONDITION_TO_COPY_STATUS` dari shared; receipt `RC-…` dibuat per denda PAID dalam 1 panggilan `nextDocumentNumbers(tx, 'RC', today, n)`.
-- [ ] Notifikasi via `notifyMany`: `LOAN_RETURNED` + (`FINE_PAID` "Denda Rp X telah dilunasi" atau `FINE_ISSUED` "Kamu memiliki denda Rp X").
-- [ ] Test `return.test.ts`:
+- [x] `GET /loans/return-preview/:copyQrCode` → plan §8.4 (preview tanpa mutasi); copy tidak ditemukan → `QR_NOT_FOUND`; tanpa loan aktif → 404 `NO_ACTIVE_LOAN` "Eksemplar ini tidak sedang dipinjam".
+- [x] `POST /loans/:loanId/return` → plan §8.4 langkah 1–6; mapping `RETURN_CONDITION_TO_COPY_STATUS` dari shared; receipt `RC-…` dibuat per denda PAID dalam 1 panggilan `nextDocumentNumbers(tx, 'RC', today, n)`.
+- [x] Notifikasi via `notifyMany`: `LOAN_RETURNED` + (`FINE_PAID` "Denda Rp X telah dilunasi" atau `FINE_ISSUED` "Kamu memiliki denda Rp X").
+- [x] Test `return.test.ts`:
   - Tepat waktu GOOD → tanpa fine, copy AVAILABLE, `availableCopies` +1.
   - Terlambat lintas Minggu + libur (clock dimock) → `overdueDays` hanya hari buka, `amount = days × lateFinePerDay`.
   - DAMAGED tanpa `extraFineAmount` → pakai default 25000; LOST dengan 50000 → pakai 50000; copy status DAMAGED/LOST dan `availableCopies` tidak bertambah.
@@ -442,21 +442,21 @@
   - Nominal denda dihitung server (klien tidak bisa mengirim `lateFine`).
 
 ### 7.5 Perpanjangan (`POST /loans/:loanId/renew`)
-- [ ] Route: `authenticate` + `requireRole('MEMBER','STAFF','ADMIN')`; service mengecek kepemilikan untuk MEMBER (bukan pemilik → 404).
-- [ ] Implementasi plan §8.5 dengan array aturan berurutan; `renewedByUserId = actor.id`.
-- [ ] Test `renew.test.ts`: member renew milik sendiri sukses (`dueDate` baru = `addOperationalDays(oldDue, 7)`, `renewalCount=1`, `LoanRenewal` tercatat, notifikasi `LOAN_RENEWED`); renew ke-2 saat `maxRenewals=1` → `RENEWAL_LIMIT_REACHED`; renew setelah jatuh tempo → `LOAN_OVERDUE_CANNOT_RENEW`; renew pada hari-H jatuh tempo → **sukses**; punya denda UNPAID → ditolak; punya loan lain overdue → ditolak; SUSPENDED → ditolak; member lain → 404; STAFF renew milik member → sukses.
+- [x] Route: `authenticate` + `requireRole('MEMBER','STAFF','ADMIN')`; service mengecek kepemilikan untuk MEMBER (bukan pemilik → 404).
+- [x] Implementasi plan §8.5 dengan array aturan berurutan; `renewedByUserId = actor.id`.
+- [x] Test `renew.test.ts`: member renew milik sendiri sukses (`dueDate` baru = `addOperationalDays(oldDue, 7)`, `renewalCount=1`, `LoanRenewal` tercatat, notifikasi `LOAN_RENEWED`); renew ke-2 saat `maxRenewals=1` → `RENEWAL_LIMIT_REACHED`; renew setelah jatuh tempo → `LOAN_OVERDUE_CANNOT_RENEW`; renew pada hari-H jatuh tempo → **sukses**; punya denda UNPAID → ditolak; punya loan lain overdue → ditolak; SUSPENDED → ditolak; member lain → 404; STAFF renew milik member → sukses.
 
 ### 7.6 Daftar & detail pinjaman
-- [ ] `GET /loans`: filter `status`, `overdue=true` (`status BORROWED & dueDate < today`), `memberId` (dipaksa untuk MEMBER), `search` (loanCode exact/prefix, nama member, judul buku, QR eksemplar exact), rentang `borrowedAt` (konversi rentang tanggal lokal → instant UTC awal/akhir hari WIB); `select` ringkas + member + copy + book; urut `borrowedAt desc`; mapper menambahkan `isOverdue`, `daysUntilDue`, `overdueDays` (kalender diambil sekali per request).
-- [ ] `GET /loans/:loanId`: include renewals (+ nama pemroses), fines, staff peminjam/pengembali; MEMBER bukan pemilik → 404.
-- [ ] Test: MEMBER hanya melihat miliknya meskipun mengirim `memberId` lain; filter overdue akurat.
+- [x] `GET /loans`: filter `status`, `overdue=true` (`status BORROWED & dueDate < today`), `memberId` (dipaksa untuk MEMBER), `search` (loanCode exact/prefix, nama member, judul buku, QR eksemplar exact), rentang `borrowedAt` (konversi rentang tanggal lokal → instant UTC awal/akhir hari WIB); `select` ringkas + member + copy + book; urut `borrowedAt desc`; mapper menambahkan `isOverdue`, `daysUntilDue`, `overdueDays` (kalender diambil sekali per request).
+- [x] `GET /loans/:loanId`: include renewals (+ nama pemroses), fines, staff peminjam/pengembali; MEMBER bukan pemilik → 404.
+- [x] Test: MEMBER hanya melihat miliknya meskipun mengirim `memberId` lain; filter overdue akurat.
 
 ### 7.7 Modul `fines`
-- [ ] `GET /fines`: filter plan; MEMBER dipaksa miliknya; include loan (loanCode, judul buku) & member; `summary.unpaidTotal` via `aggregate` dengan filter yang sama.
-- [ ] `POST /fines/:id/pay` (STAFF/ADMIN): transaksi → `fine.updateMany({ where: { id, status: 'UNPAID' }, data: { status: 'PAID', paidAt, paidByStaffId, receiptNumber } })` → count 0 → cek eksistensi (404 vs `FINE_NOT_UNPAID`) → notifikasi `FINE_PAID` → audit `FINE_PAY`.
-- [ ] `POST /fines/:id/waive` (ADMIN): sama dengan kondisi UNPAID → `WAIVED`, `waivedByAdminId`, `waivedAt`, `waiveReason`; notifikasi; audit `FINE_WAIVE`.
-- [ ] `GET /fines/:id/receipt`: hanya fine PAID; MEMBER hanya miliknya; data: receipt number, tanggal, member, buku, tipe, hari telat, nominal, petugas, nama & alamat perpustakaan.
-- [ ] Test: bayar 2× paralel → 1 sukses; STAFF waive → 403; waive tanpa alasan → 400; setelah semua denda lunas member kembali `canBorrow=true`.
+- [x] `GET /fines`: filter plan; MEMBER dipaksa miliknya; include loan (loanCode, judul buku) & member; `summary.unpaidTotal` via `aggregate` dengan filter yang sama.
+- [x] `POST /fines/:id/pay` (STAFF/ADMIN): transaksi → `fine.updateMany({ where: { id, status: 'UNPAID' }, data: { status: 'PAID', paidAt, paidByStaffId, receiptNumber } })` → count 0 → cek eksistensi (404 vs `FINE_NOT_UNPAID`) → notifikasi `FINE_PAID` → audit `FINE_PAY`.
+- [x] `POST /fines/:id/waive` (ADMIN): sama dengan kondisi UNPAID → `WAIVED`, `waivedByAdminId`, `waivedAt`, `waiveReason`; notifikasi; audit `FINE_WAIVE`.
+- [x] `GET /fines/:id/receipt`: hanya fine PAID; MEMBER hanya miliknya; data: receipt number, tanggal, member, buku, tipe, hari telat, nominal, petugas, nama & alamat perpustakaan.
+- [x] Test: bayar 2× paralel → 1 sukses; STAFF waive → 403; waive tanpa alasan → 400; setelah semua denda lunas member kembali `canBorrow=true`.
 - **Gate Fase 7:** seluruh skenario PRD §11 nomor 1–5 tercakup test integrasi hijau.
 
 ---

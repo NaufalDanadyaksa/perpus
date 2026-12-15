@@ -15,7 +15,7 @@ export interface OperatingCalendarRange {
   to?: DateString;
 }
 
-const DEFAULT_LOOKBACK_DAYS = 30;
+const DEFAULT_LOOKBACK_DAYS = 366;
 const DEFAULT_LOOKAHEAD_DAYS = 400;
 
 export async function getOperatingCalendar(

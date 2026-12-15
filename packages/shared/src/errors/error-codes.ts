@@ -20,6 +20,7 @@ export const ERROR_CODES = {
   },
   NOT_FOUND: { status: 404, message: 'Data tidak ditemukan' },
   QR_NOT_FOUND: { status: 404, message: 'Kode QR tidak terdaftar' },
+  NO_ACTIVE_LOAN: { status: 404, message: 'Eksemplar ini tidak sedang dipinjam' },
   EMAIL_TAKEN: { status: 409, message: 'Email sudah terdaftar' },
   ISBN_TAKEN: { status: 409, message: 'ISBN sudah terdaftar pada buku lain' },
   HOLIDAY_EXISTS: { status: 409, message: 'Tanggal hari libur sudah terdaftar' },
@@ -32,7 +33,15 @@ export const ERROR_CODES = {
     message: 'Eksemplar sedang dipinjam; proses melalui pengembalian',
   },
   LOAN_ALREADY_RETURNED: { status: 409, message: 'Peminjaman ini sudah dikembalikan' },
+  RENEWAL_CONFLICT: {
+    status: 409,
+    message: 'Peminjaman sedang diperbarui oleh permintaan lain, silakan coba lagi',
+  },
   FINE_NOT_UNPAID: { status: 409, message: 'Denda sudah lunas atau dibebaskan' },
+  FINE_NOT_PAID: {
+    status: 409,
+    message: 'Bukti pembayaran hanya tersedia untuk denda yang sudah lunas',
+  },
   BOOK_HAS_ACTIVE_LOANS: {
     status: 409,
     message: 'Buku tidak dapat dihapus karena masih ada eksemplar yang dipinjam',

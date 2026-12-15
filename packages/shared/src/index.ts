@@ -274,6 +274,7 @@ export type {
 } from './types/catalog.js';
 
 export type {
+  EligibilityBlockReason,
   FineDto,
   FineReceiptDto,
   LoanDetailDto,

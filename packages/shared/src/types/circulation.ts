@@ -6,18 +6,27 @@ import type {
   ReturnCondition,
   UserStatus,
 } from '../constants/enums.js';
+import type { ErrorCode } from '../errors/error-codes.js';
 import type { DateString } from '../utils/date.js';
 import type { FineLine } from '../utils/fine.js';
 
+export interface EligibilityBlockReason {
+  code: ErrorCode;
+  message: string;
+}
+
 export interface MemberEligibilityDto {
   eligible: boolean;
+  canBorrow: boolean;
   reasons: string[];
+  blockReasons: EligibilityBlockReason[];
   activeLoansCount: number;
   maxBooksPerMember: number;
   remainingQuota: number;
   unpaidFinesCount: number;
   unpaidFinesTotal: number;
   overdueLoansCount: number;
+  hasOverdueLoans: boolean;
 }
 
 export interface QrMemberLookupDto {
@@ -120,6 +129,7 @@ export interface ReturnPreviewDto {
   lateFineAmount: number;
   damagedFineDefault: number;
   lostFineDefault: number;
+  memberOtherUnpaidFinesTotal: number;
 }
 
 export interface ReturnResultDto {

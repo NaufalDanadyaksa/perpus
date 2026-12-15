@@ -286,3 +286,41 @@ pnpm lint                            # 0 errors, 0 warnings
 pnpm format:check                    # All matched files use Prettier code style!
 pnpm test                            # @perpus/shared 29/29 + @perpus/api 63/63 (14 files) = 92/92 passed
 ```
+
+
+---
+
+## Fase 7 — Transaksi Inti: QR Lookup, Pinjam, Kembali, Perpanjang & Denda (Backend)
+
+### 1. Perubahan Utama
+- **Pembaruan `@perpus/shared`:** menambahkan error code `NO_ACTIVE_LOAN` (`404`), `RENEWAL_CONFLICT` (`409`), `FINE_NOT_PAID` (`409`), menambah `blockReasons`, `canBorrow`, `hasOverdueLoans` pada `MemberEligibilityDto`, serta `memberOtherUnpaidFinesTotal` pada `ReturnPreviewDto`, lalu build ulang `@perpus/shared`.
+- **7.1 Kelayakan Member & Mapper (`apps/api/src/modules/loans/`):**
+  - `loans.mapper.ts` (`loanListInclude`, `fineListInclude`, `loanDetailInclude`, `toLoanDto`, `toFineDto`, `toLoanDetailDto` menghitung `isOverdue`, `daysUntilDue`, `overdueDays` deterministik).
+  - `member-eligibility.service.ts` (`evaluateMemberEligibility` 4 query paralel + array aturan berurutan `NOT_A_MEMBER → MEMBER_SUSPENDED → MEMBER_HAS_UNPAID_FINES → MEMBER_HAS_OVERDUE_LOANS → BORROW_QUOTA_EXCEEDED`, `estimatedDueDate`, dan `assertCanBorrow`).
+- **7.2 Modul `qr` (`apps/api/src/modules/qr/`):**
+  - `qr.service.ts`, `qr.controller.ts`, `qr.routes.ts` (`GET /api/qr/:code`, STAFF/ADMIN, `qrCodeSchema` strict case-sensitive lintas `users` & `book_copies` secara paralel).
+  - Integration test: `tests/integration/qr-lookup.test.ts` (2 test case).
+- **7.3–7.6 Modul `loans` (`apps/api/src/modules/loans/`):**
+  - `POST /api/loans/borrow`: transaksi atomik dengan `SELECT ... FOR UPDATE` pada `users`, validasi eligibility/kuota/status eksemplar/duplikat judul, `bookCopy.updateMany` kondisional (`AVAILABLE → BORROWED`), guard `P2002` partial unique index, nomor `LN-YYYYMMDD-NNNN` atomik, notifikasi `LOAN_CREATED`, dan audit `LOAN_BORROW`.
+  - `GET /api/loans/return-preview/:copyQrCode` & `POST /api/loans/:loanId/return`: preview tanpa mutasi, `loan.updateMany` kondisional anti double-return, kalkulasi denda murni di server (`calculateReturnFines`), mapping kondisi ke status eksemplar (`RETURN_CONDITION_TO_COPY_STATUS`), struk `RC-YYYYMMDD-NNNN` saat `payFinesNow=true`, notifikasi batch `notifyMany`, audit `LOAN_RETURN`.
+  - `POST /api/loans/:loanId/renew`: `MEMBER` (own, non-owner → 404) / `STAFF` / `ADMIN`, `FOR UPDATE` member, 6 aturan berurutan (memperbolehkan perpanjangan pada hari-H jatuh tempo), optimistic lock `renewalCount`, `LoanRenewal`, notifikasi `LOAN_RENEWED`, audit `LOAN_RENEW`.
+  - `GET /api/loans` & `GET /api/loans/:loanId`: scoping `MEMBER`, filter `status`, `overdue`, `search` (termasuk QR exact case-sensitive), rentang WIB `from`/`to`, dan detail lengkap (`renewals`, `fines`, nama petugas).
+  - Integration tests: `borrow.test.ts` (4 test termasuk 2 uji konkurensi paralel), `return.test.ts` (4 test termasuk PRD §11.4 & double return paralel), `renew.test.ts` (3 test).
+- **7.7 Modul `fines` (`apps/api/src/modules/fines/`):**
+  - `GET /api/fines` (`items`, `summary.unpaidTotal`, `meta`), `POST /api/fines/:id/pay` (STAFF/ADMIN, atomic `updateMany status=UNPAID` + `RC-...` + `FINE_PAID` notif + `FINE_PAY` audit), `POST /api/fines/:id/waive` (ADMIN, alasan wajib 5–500 char + notif + `FINE_WAIVE` audit), `GET /api/fines/:id/receipt` (khusus `PAID`, scoping `MEMBER` → 404).
+  - Integration test: `tests/integration/fines.test.ts` (2 test termasuk double pay paralel & pemulihan `canBorrow=true`).
+
+### 2. Temuan & Perbaikan Audit (`perpus-bug-audit`)
+- **Jendela hari libur lampau (`calendar.service.ts`):** `DEFAULT_LOOKBACK_DAYS` sebelumnya `30` hari, yang berpotensi melewatkan hari libur saat menghitung denda pengembalian pinjaman yang terlambat > 30 hari. Diperlebar ke `366` hari agar perhitungan denda keterlambatan hingga 1 tahun penuh selalu akurat mengecualikan hari libur.
+- **Konkurensi & integritas:** double-borrow paralel, kuota paralel (`FOR UPDATE`), double-return paralel, dan double-pay paralel seluruhnya terverifikasi 1 sukses + 1 ditolak dengan kode error spesifik tanpa celah urutan nomor dokumen atau inkonsistensi stok.
+- **Audit QR & N+1:** 0 `.toUpperCase()`/`.toLowerCase()` pada kode QR; 0 query di dalam loop; 0 `any`/`@ts-ignore`/`$queryRawUnsafe`.
+
+### 3. Verifikasi Otomatis (Gate Fase 7)
+```bash
+pnpm --filter @perpus/shared build   # dist/index.js + dist/index.d.ts sukses
+pnpm --filter @perpus/api build      # dist/server.js (263.35 KB) sukses
+pnpm typecheck                       # Lulus di @perpus/shared, @perpus/api, @perpus/web
+pnpm lint                            # 0 errors, 0 warnings
+pnpm format:check                    # All matched files use Prettier code style!
+pnpm test                            # @perpus/shared 29/29 + @perpus/api 78/78 (19 files) = 107/107 passed
+```
