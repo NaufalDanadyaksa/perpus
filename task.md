@@ -531,59 +531,59 @@
 ## Fase 10 — Fondasi Frontend (`apps/web`)
 
 ### 10.1 Scaffold Vite + Vue
-- [ ] Inisialisasi manual (atau `pnpm create vite` template `vue-ts` lalu rapikan) di `apps/web`: `index.html` (`lang="id"`, meta viewport, `theme-color #882C15`, title "Perpustakaan Digital"), `src/main.ts`, `src/App.vue`, `vite.config.ts`, `tsconfig.json` (+ `tsconfig.node.json`), `env.d.ts`.
-- [ ] Pasang dependency terbaru plan §3.4 (`vue@^3.5.47`, `vue-router@^5.7.1`, `pinia@^4.1.0`, `axios@^1.22.0`, `tailwindcss@^4.3.5`, `@tailwindcss/vite@^4.3.5`, `lucide-vue-next@^1.0.0`, `html5-qrcode@^2.3.9`, `qrcode@^1.5.4`, `html-to-image@^1.11.13`, `chart.js@^4.6.3`, `vue-chartjs@^5.3.7`, `@vueuse/core@^15.1.0`, `@fontsource/*`) dan dev: `vite@^8.4.3`, `@vitejs/plugin-vue@^6.1.1`, `vue-tsc@^3.4.1`, `vitest@^5.1.2`, `@vue/test-utils`, `jsdom`, `@types/qrcode`.
-- [ ] `vite.config.ts`: plugin `vue()` + `tailwindcss()`; alias `@` → `src`; `server.port 5173`; `server.proxy`: `/api` & `/uploads` → `http://localhost:3000` (`changeOrigin: true`).
-- [ ] Script: `dev: vite`, `build: vue-tsc --noEmit && vite build`, `preview`, `typecheck: vue-tsc --noEmit`, `test: vitest run`.
+- [x] Inisialisasi manual (atau `pnpm create vite` template `vue-ts` lalu rapikan) di `apps/web`: `index.html` (`lang="id"`, meta viewport, `theme-color #882C15`, title "Perpustakaan Digital"), `src/main.ts`, `src/App.vue`, `vite.config.ts`, `tsconfig.json` (+ `tsconfig.node.json`), `env.d.ts`.
+- [x] Pasang dependency terbaru plan §3.4 (`vue@^3.5.47`, `vue-router@^5.7.1`, `pinia@^4.1.0`, `axios@^1.22.0`, `tailwindcss@^4.3.5`, `@tailwindcss/vite@^4.3.5`, `lucide-vue-next@^1.0.0`, `html5-qrcode@^2.3.9`, `qrcode@^1.5.4`, `html-to-image@^1.11.13`, `chart.js@^4.6.3`, `vue-chartjs@^5.3.7`, `@vueuse/core@^15.1.0`, `@fontsource/*`) dan dev: `vite@^8.4.3`, `@vitejs/plugin-vue@^6.1.1`, `vue-tsc@^3.4.1`, `vitest@^5.1.2`, `@vue/test-utils`, `jsdom`, `@types/qrcode`.
+- [x] `vite.config.ts`: plugin `vue()` + `tailwindcss()`; alias `@` → `src`; `server.port 5173`; `server.proxy`: `/api` & `/uploads` → `http://localhost:3000` (`changeOrigin: true`).
+- [x] Script: `dev: vite`, `build: vue-tsc --noEmit && vite build`, `preview`, `typecheck: vue-tsc --noEmit`, `test: vitest run`.
 - **Verifikasi:** `pnpm --filter @perpus/web dev` menampilkan halaman kosong tanpa error console.
 
 ### 10.2 Design system (Tailwind v4)
-- [ ] `src/assets/main.css`: `@import "tailwindcss";` + import font `@fontsource/instrument-serif/400.css`, `@fontsource/instrument-sans/{400,500,600}.css`, `@fontsource/jetbrains-mono/{400,500,600}.css`.
-- [ ] Blok `@theme`: seluruh warna light dari `DESIGN.md` (`--color-primary`, `--color-on-primary`, `--color-primary-container`, `--color-secondary*`, `--color-tertiary*`, `--color-error*`, `--color-success*`, `--color-warning*`, `--color-background`, `--color-surface*` (lowest/low/container/high/highest/dim/bright), `--color-on-surface`, `--color-on-surface-variant`, `--color-outline`, `--color-outline-variant`, `--color-inverse-*`), font (`--font-serif`, `--font-sans`, `--font-mono`), radius (D13), easing & durasi motion.
-- [ ] `@utility` tipografi: `text-display-lg` (+ varian mobile via responsive), `text-display-md`, `text-headline-lg`, `text-headline-md`, `text-headline-sm`, `text-title-lg`, `text-title-md`, `text-body-lg`, `text-body-md`, `text-body-sm`, `text-label-lg`, `text-label-md`, `text-label-sm`, `text-mono-md`, `text-mono-sm` sesuai nilai `DESIGN.md`.
-- [ ] Base layer: `body` = `bg-background text-on-surface font-sans antialiased`; `:focus-visible` ring `outline-2 outline-primary outline-offset-2`; `.tabular` = `font-variant-numeric: tabular-nums`; `@media (prefers-reduced-motion: reduce)` mematikan transisi.
-- [ ] Buat halaman sementara `/_styleguide` (hanya dev, `import.meta.env.DEV`) untuk memeriksa palet, tipografi, tombol.
+- [x] `src/assets/main.css`: `@import "tailwindcss";` + import font `@fontsource/instrument-serif/400.css`, `@fontsource/instrument-sans/{400,500,600}.css`, `@fontsource/jetbrains-mono/{400,500,600}.css`.
+- [x] Blok `@theme`: seluruh warna light dari `DESIGN.md` (`--color-primary`, `--color-on-primary`, `--color-primary-container`, `--color-secondary*`, `--color-tertiary*`, `--color-error*`, `--color-success*`, `--color-warning*`, `--color-background`, `--color-surface*` (lowest/low/container/high/highest/dim/bright), `--color-on-surface`, `--color-on-surface-variant`, `--color-outline`, `--color-outline-variant`, `--color-inverse-*`), font (`--font-serif`, `--font-sans`, `--font-mono`), radius (D13), easing & durasi motion.
+- [x] `@utility` tipografi: `text-display-lg` (+ varian mobile via responsive), `text-display-md`, `text-headline-lg`, `text-headline-md`, `text-headline-sm`, `text-title-lg`, `text-title-md`, `text-body-lg`, `text-body-md`, `text-body-sm`, `text-label-lg`, `text-label-md`, `text-label-sm`, `text-mono-md`, `text-mono-sm` sesuai nilai `DESIGN.md`.
+- [x] Base layer: `body` = `bg-background text-on-surface font-sans antialiased`; `:focus-visible` ring `outline-2 outline-primary outline-offset-2`; `.tabular` = `font-variant-numeric: tabular-nums`; `@media (prefers-reduced-motion: reduce)` mematikan transisi.
+- [x] Buat halaman sementara `/_styleguide` (hanya dev, `import.meta.env.DEV`) untuk memeriksa palet, tipografi, tombol.
 - **Verifikasi:** styleguide tampil sesuai palet krem/terakota; teks QR contoh `0O1lI` jelas berbeda di JetBrains Mono.
 
 ### 10.3 Lapisan service & error
-- [ ] `src/services/http.ts`: instance Axios (`baseURL: import.meta.env.VITE_API_BASE_URL`, `withCredentials: true`, `timeout: 15000`).
+- [x] `src/services/http.ts`: instance Axios (`baseURL: import.meta.env.VITE_API_BASE_URL`, `withCredentials: true`, `timeout: 15000`).
   - Interceptor request: sisipkan `Authorization` dari `useAuthStore().accessToken` (akses store secara lazy untuk hindari circular import).
   - Interceptor response: status 401 dengan code `TOKEN_EXPIRED`/`UNAUTHENTICATED`, request belum di-retry (`config._retry`), dan URL bukan `/auth/login|register|refresh` → `refreshPromise ??= authApi.refresh().finally(() => refreshPromise = null)` → set token baru → ulangi request; gagal → `auth.clearSession()` + `router.push({ name: 'login', query: { redirect } })`.
-- [ ] `src/utils/api-error.ts`: `extractApiError(e: unknown): { code: string; message: string; details: unknown[]; status?: number }` (fallback "Terjadi kesalahan jaringan. Coba lagi.").
-- [ ] Buat file service per domain: `auth.api.ts`, `users.api.ts`, `categories.api.ts`, `racks.api.ts`, `books.api.ts`, `copies.api.ts`, `qr.api.ts`, `loans.api.ts`, `fines.api.ts`, `reviews.api.ts`, `recommendations.api.ts`, `notifications.api.ts`, `operating.api.ts`, `holidays.api.ts`, `settings.api.ts`, `reports.api.ts`, `auditLogs.api.ts`. Setiap fungsi bertipe input dari shared (`z.input<typeof schema>`) & output DTO; untuk CSV gunakan `responseType: 'blob'` + helper `downloadBlob(blob, filename)`.
-- [ ] Unit test `http.test.ts` (mock adapter): 3 request 401 bersamaan → `refresh` hanya dipanggil **sekali**, ketiganya di-retry.
+- [x] `src/utils/api-error.ts`: `extractApiError(e: unknown): { code: string; message: string; details: unknown[]; status?: number }` (fallback "Terjadi kesalahan jaringan. Coba lagi.").
+- [x] Buat file service per domain: `auth.api.ts`, `users.api.ts`, `categories.api.ts`, `racks.api.ts`, `books.api.ts`, `copies.api.ts`, `qr.api.ts`, `loans.api.ts`, `fines.api.ts`, `reviews.api.ts`, `recommendations.api.ts`, `notifications.api.ts`, `operating.api.ts`, `holidays.api.ts`, `settings.api.ts`, `reports.api.ts`, `auditLogs.api.ts`. Setiap fungsi bertipe input dari shared (`z.input<typeof schema>`) & output DTO; untuk CSV gunakan `responseType: 'blob'` + helper `downloadBlob(blob, filename)`.
+- [x] Unit test `http.test.ts` (mock adapter): 3 request 401 bersamaan → `refresh` hanya dipanggil **sekali**, ketiganya di-retry.
 
 ### 10.4 Stores Pinia
-- [ ] `stores/auth.ts`: state `user`, `accessToken`, `bootstrapped`; getter `isAuthenticated`, `role`, `isMember`, `isStaffOrAdmin`, `isAdmin`; aksi `bootstrap()` (sekali: panggil refresh, tangkap 401 secara diam), `login()`, `register()`, `logout()` (panggil API lalu bersihkan + hentikan polling notifikasi), `setSession()`, `clearSession()`, `refreshMe()`.
-- [ ] `stores/notifications.ts`: `unreadCount`, `latest` (5 item), `startPolling()` (`useIntervalFn` 60 dtk + `useDocumentVisibility` → pause saat hidden, fetch segera saat kembali visible), `stopPolling()`, `markRead(id)` (optimistic + rollback), `markAllRead()`.
-- [ ] `stores/settings.ts`: `publicSettings` dimuat sekali saat app start; getter `libraryName`.
-- [ ] `stores/operating.ts`: `status`, `hours`, `upcomingHolidays`, `load()` (refresh tiap 5 menit di layout publik).
-- [ ] `stores/toast.ts`: `push({ type: 'success'|'error'|'warning'|'info', title, message?, timeout = 4000 })`, `dismiss(id)`.
+- [x] `stores/auth.ts`: state `user`, `accessToken`, `bootstrapped`; getter `isAuthenticated`, `role`, `isMember`, `isStaffOrAdmin`, `isAdmin`; aksi `bootstrap()` (sekali: panggil refresh, tangkap 401 secara diam), `login()`, `register()`, `logout()` (panggil API lalu bersihkan + hentikan polling notifikasi), `setSession()`, `clearSession()`, `refreshMe()`.
+- [x] `stores/notifications.ts`: `unreadCount`, `latest` (5 item), `startPolling()` (`useIntervalFn` 60 dtk + `useDocumentVisibility` → pause saat hidden, fetch segera saat kembali visible), `stopPolling()`, `markRead(id)` (optimistic + rollback), `markAllRead()`.
+- [x] `stores/settings.ts`: `publicSettings` dimuat sekali saat app start; getter `libraryName`.
+- [x] `stores/operating.ts`: `status`, `hours`, `upcomingHolidays`, `load()` (refresh tiap 5 menit di layout publik).
+- [x] `stores/toast.ts`: `push({ type: 'success'|'error'|'warning'|'info', title, message?, timeout = 4000 })`, `dismiss(id)`.
 - **Verifikasi:** typecheck lulus.
 
 ### 10.5 Router & guard
-- [ ] `router/index.ts` dengan seluruh rute plan §9.2 (lazy `() => import(...)`), `meta: { layout, requiresAuth?, roles?, guestOnly?, title }`.
-- [ ] Global `beforeEach`: `await auth.bootstrap()` (sekali) → `requiresAuth` & belum login → `/login?redirect=…`; `guestOnly` & sudah login → redirect sesuai role (MEMBER → `/member/card`, STAFF/ADMIN → `/admin/dashboard`); `roles` tidak cocok → `/403`.
-- [ ] `afterEach`: `document.title = `${meta.title} · ${libraryName}``.
-- [ ] `scrollBehavior`: kembali ke atas kecuali ada `savedPosition`.
-- [ ] `App.vue`: pilih layout dinamis dari `route.meta.layout` (`PublicLayout`, `MemberLayout`, `StaffAdminLayout`, `AuthLayout`, `PrintLayout`) + `ToastContainer` global.
+- [x] `router/index.ts` dengan seluruh rute plan §9.2 (lazy `() => import(...)`), `meta: { layout, requiresAuth?, roles?, guestOnly?, title }`.
+- [x] Global `beforeEach`: `await auth.bootstrap()` (sekali) → `requiresAuth` & belum login → `/login?redirect=…`; `guestOnly` & sudah login → redirect sesuai role (MEMBER → `/member/card`, STAFF/ADMIN → `/admin/dashboard`); `roles` tidak cocok → `/403`.
+- [x] `afterEach`: `document.title = `${meta.title} · ${libraryName}``.
+- [x] `scrollBehavior`: kembali ke atas kecuali ada `savedPosition`.
+- [x] `App.vue`: pilih layout dinamis dari `route.meta.layout` (`PublicLayout`, `MemberLayout`, `StaffAdminLayout`, `AuthLayout`, `PrintLayout`) + `ToastContainer` global.
 
 ### 10.6 UI kit dasar (`components/ui/`)
-- [ ] Buat komponen plan §9.3 bagian "UI dasar" dengan props bertipe, `v-model` di input, atribut ARIA (label terhubung `id`, `aria-invalid`, `aria-describedby` untuk error), dukungan keyboard (Modal: Esc menutup, fokus kembali ke pemicu, focus trap).
-- [ ] `StatusBadge`: prop `kind: 'copy'|'loan'|'fine'|'user'` + `value`; mapping tabel → `{ label, classes, icon }` (contoh `AVAILABLE` → success-container + `CircleCheck`; `BORROWED` → secondary-container + `BookUp`; `DAMAGED` → warning-container + `TriangleAlert`; `LOST` → error-container + `CircleX`; overdue → error-container + `Clock`).
-- [ ] `DataTable`: props `columns`, `rows`, `loading`, `error`, `emptyTitle`, `emptyDescription`; slot per kolom `#cell-<key>`; skeleton 5 baris saat loading; `ErrorState` dengan tombol "Coba lagi" (emit `retry`).
-- [ ] `PaginationBar`: tampil "Menampilkan 1–20 dari 135", tombol sebelumnya/berikutnya, pilihan limit 10/20/50.
-- [ ] `MoneyText`: memakai `formatRupiah` dengan font sans + `tabular-nums` (font monospaced dikhususkan untuk kode QR); `DateText`: memakai `formatDateId`.
-- [ ] Composable `usePagedQuery(fetcher, initialFilters)` → state `items`, `meta`, `loading`, `error`, `filters` sinkron dengan query string URL (`router.replace`), debounce pencarian 300ms, `reload()`.
-- [ ] Composable `useAsyncAction()` → `run(fn)` dengan state `pending` + toast error otomatis via `extractApiError`.
-- [ ] Unit test: `StatusBadge` mapping semua nilai enum; `PaginationBar` teks rentang benar.
+- [x] Buat komponen plan §9.3 bagian "UI dasar" dengan props bertipe, `v-model` di input, atribut ARIA (label terhubung `id`, `aria-invalid`, `aria-describedby` untuk error), dukungan keyboard (Modal: Esc menutup, fokus kembali ke pemicu, focus trap).
+- [x] `StatusBadge`: prop `kind: 'copy'|'loan'|'fine'|'user'` + `value`; mapping tabel → `{ label, classes, icon }` (contoh `AVAILABLE` → success-container + `CircleCheck`; `BORROWED` → secondary-container + `BookUp`; `DAMAGED` → warning-container + `TriangleAlert`; `LOST` → error-container + `CircleX`; overdue → error-container + `Clock`).
+- [x] `DataTable`: props `columns`, `rows`, `loading`, `error`, `emptyTitle`, `emptyDescription`; slot per kolom `#cell-<key>`; skeleton 5 baris saat loading; `ErrorState` dengan tombol "Coba lagi" (emit `retry`).
+- [x] `PaginationBar`: tampil "Menampilkan 1–20 dari 135", tombol sebelumnya/berikutnya, pilihan limit 10/20/50.
+- [x] `MoneyText`: memakai `formatRupiah` dengan font sans + `tabular-nums` (font monospaced dikhususkan untuk kode QR); `DateText`: memakai `formatDateId`.
+- [x] Composable `usePagedQuery(fetcher, initialFilters)` → state `items`, `meta`, `loading`, `error`, `filters` sinkron dengan query string URL (`router.replace`), debounce pencarian 300ms, `reload()`.
+- [x] Composable `useAsyncAction()` → `run(fn)` dengan state `pending` + toast error otomatis via `extractApiError`.
+- [x] Unit test: `StatusBadge` mapping semua nilai enum; `PaginationBar` teks rentang benar.
 
 ### 10.7 Layouts
-- [ ] `PublicLayout`: header (logo teks serif + `libraryName`, link Katalog & Jam Operasional, `OperatingStatusBadge`, tombol Masuk/Daftar atau menu akun + `NotificationBell`), `<main>` max-w 1280px, footer (alamat, jam ringkas). Mobile: menu hamburger (sheet).
-- [ ] `MemberLayout`: sama dengan publik di desktop; di mobile (< 768px) bottom navigation 5 item (Beranda, Katalog, Kartu, Pinjaman, Profil) dengan ikon lucide + label, area aman `env(safe-area-inset-bottom)`.
-- [ ] `StaffAdminLayout`: sidebar 240px `surface-container-low` dengan grup menu: *Sirkulasi* (Dashboard, Counter Pinjam, Counter Kembali, Transaksi, Denda), *Katalog* (Buku, Kategori, Rak), *Pengguna* (User, Moderasi Ulasan), *Laporan* (Laporan, Audit Log — admin), *Sistem* (Jam Operasional — admin, Pengaturan); item difilter berdasarkan role (mapping tabel); topbar berisi judul halaman, lonceng, menu akun; sidebar menjadi drawer di < 1024px.
-- [ ] `AuthLayout` (kartu tengah, latar `surface-container-low`) & `PrintLayout` (tanpa chrome).
-- [ ] `NotificationBell`: badge angka (`99+`), dropdown 5 notifikasi terbaru (ikon per tipe via mapping), "Tandai semua dibaca", link "Lihat semua" → `/notifications`.
+- [x] `PublicLayout`: header (logo teks serif + `libraryName`, link Katalog & Jam Operasional, `OperatingStatusBadge`, tombol Masuk/Daftar atau menu akun + `NotificationBell`), `<main>` max-w 1280px, footer (alamat, jam ringkas). Mobile: menu hamburger (sheet).
+- [x] `MemberLayout`: sama dengan publik di desktop; di mobile (< 768px) bottom navigation 5 item (Beranda, Katalog, Kartu, Pinjaman, Profil) dengan ikon lucide + label, area aman `env(safe-area-inset-bottom)`.
+- [x] `StaffAdminLayout`: sidebar 240px `surface-container-low` dengan grup menu: *Sirkulasi* (Dashboard, Counter Pinjam, Counter Kembali, Transaksi, Denda), *Katalog* (Buku, Kategori, Rak), *Pengguna* (User, Moderasi Ulasan), *Laporan* (Laporan, Audit Log — admin), *Sistem* (Jam Operasional — admin, Pengaturan); item difilter berdasarkan role (mapping tabel); topbar berisi judul halaman, lonceng, menu akun; sidebar menjadi drawer di < 1024px.
+- [x] `AuthLayout` (kartu tengah, latar `surface-container-low`) & `PrintLayout` (tanpa chrome).
+- [x] `NotificationBell`: badge angka (`99+`), dropdown 5 notifikasi terbaru (ikon per tipe via mapping), "Tandai semua dibaca", link "Lihat semua" → `/notifications`.
 - **Gate Fase 10:** navigasi antar layout berjalan, guard role berfungsi (uji manual dengan akun seed), test web hijau, `typecheck` lulus.
 
 ---
@@ -591,31 +591,31 @@
 ## Fase 11 — Frontend Publik & Autentikasi
 
 ### 11.1 Login & Registrasi
-- [ ] `LoginView`: email + password (toggle tampil password dengan ikon `Eye/EyeOff`), validasi `loginSchema` sebelum submit, tombol loading, error server di atas form, link ke registrasi; sukses → redirect `route.query.redirect` (validasi harus path internal diawali `/`) atau sesuai role.
-- [ ] `RegisterView`: name, email, password, konfirmasi password, phone, address; validasi `registerSchema` + kecocokan konfirmasi; error per field dari `details`; sukses → toast "Pendaftaran berhasil. Kartu perpustakaanmu sudah aktif." → `/member/card`.
-- [ ] Penanganan 429: tampilkan "Terlalu banyak percobaan. Coba lagi dalam beberapa menit."
+- [x] `LoginView`: email + password (toggle tampil password dengan ikon `Eye/EyeOff`), validasi `loginSchema` sebelum submit, tombol loading, error server di atas form, link ke registrasi; sukses → redirect `route.query.redirect` (validasi harus path internal diawali `/`) atau sesuai role.
+- [x] `RegisterView`: name, email, password, konfirmasi password, phone, address; validasi `registerSchema` + kecocokan konfirmasi; error per field dari `details`; sukses → toast "Pendaftaran berhasil. Kartu perpustakaanmu sudah aktif." → `/member/card`.
+- [x] Penanganan 429: tampilkan "Terlalu banyak percobaan. Coba lagi dalam beberapa menit."
 
 ### 11.2 Beranda (`/`)
-- [ ] Hero: judul serif `display-lg` (mobile `display-lg-mobile`), deskripsi singkat, search bar besar → submit ke `/books?search=…`; `OperatingStatusBadge` + jam hari ini.
-- [ ] Section "Rekomendasi untukmu" (member) / "Populer di perpustakaan" (guest) memakai `GET /recommendations?limit=8`, setiap kartu menampilkan `reason` kecil di bawah judul.
-- [ ] Section "Baru ditambahkan" (`/books?sort=newest&limit=8`) dan "Jelajahi kategori" (chip kategori dengan `bookCount`).
-- [ ] State: skeleton kartu saat loading, `ErrorState` per section (tidak menjatuhkan seluruh halaman), empty state bila katalog kosong.
+- [x] Hero: judul serif `display-lg` (mobile `display-lg-mobile`), deskripsi singkat, search bar besar → submit ke `/books?search=…`; `OperatingStatusBadge` + jam hari ini.
+- [x] Section "Rekomendasi untukmu" (member) / "Populer di perpustakaan" (guest) memakai `GET /recommendations?limit=8`, setiap kartu menampilkan `reason` kecil di bawah judul.
+- [x] Section "Baru ditambahkan" (`/books?sort=newest&limit=8`) dan "Jelajahi kategori" (chip kategori dengan `bookCount`).
+- [x] State: skeleton kartu saat loading, `ErrorState` per section (tidak menjatuhkan seluruh halaman), empty state bila katalog kosong.
 
 ### 11.3 Katalog (`/books`)
-- [ ] `FilterPanel` (sidebar desktop, sheet di mobile): kategori multi-select (checkbox), rak (select), toggle "Tersedia sekarang", rentang tahun (2 input angka), tombol reset.
-- [ ] Toolbar: input pencarian (debounce 300ms), dropdown sort (Terbaru, Judul A–Z, Rating tertinggi, Terpopuler), jumlah hasil.
-- [ ] Grid `BookCard` responsif (2 kolom @360px, 3 @768px, 4–5 @1280px): cover rasio 2:3 (`BookCover` fallback ikon), judul (maks 2 baris), penulis, `StarRating` kecil + jumlah ulasan, `StockBadge` (`Tersedia 3` / `Stok habis`).
-- [ ] Seluruh filter tersinkron ke query string (bisa dibagikan/refresh); `PaginationBar`.
-- [ ] Empty state "Tidak ada buku yang cocok" + tombol reset filter.
+- [x] `FilterPanel` (sidebar desktop, sheet di mobile): kategori multi-select (checkbox), rak (select), toggle "Tersedia sekarang", rentang tahun (2 input angka), tombol reset.
+- [x] Toolbar: input pencarian (debounce 300ms), dropdown sort (Terbaru, Judul A–Z, Rating tertinggi, Terpopuler), jumlah hasil.
+- [x] Grid `BookCard` responsif (2 kolom @360px, 3 @768px, 4–5 @1280px): cover rasio 2:3 (`BookCover` fallback ikon), judul (maks 2 baris), penulis, `StarRating` kecil + jumlah ulasan, `StockBadge` (`Tersedia 3` / `Stok habis`).
+- [x] Seluruh filter tersinkron ke query string (bisa dibagikan/refresh); `PaginationBar`.
+- [x] Empty state "Tidak ada buku yang cocok" + tombol reset filter.
 
 ### 11.4 Detail buku (`/books/:id`)
-- [ ] Layout 2 kolom (cover kiri, info kanan; stack di mobile): judul serif, penulis, kategori chip, rating, info bibliografi (penerbit, tahun, ISBN, halaman, bahasa) dalam definition list, lokasi rak (kode + nama + lokasi), ringkasan ketersediaan per status, sinopsis (expand/collapse bila panjang).
-- [ ] Section ulasan: daftar paginasi + form tulis/edit (komponen `ReviewForm` dengan `StarRating` input) yang tampil jika `viewer.canReview`; jika login MEMBER tapi belum pernah pinjam → teks "Ulasan dapat ditulis setelah kamu meminjam buku ini."; guest → ajakan masuk; tombol hapus ulasan sendiri dengan `ConfirmDialog`.
-- [ ] Section "Buku serupa" (grid kecil).
-- [ ] 404 → `NotFoundView` khusus "Buku tidak ditemukan".
+- [x] Layout 2 kolom (cover kiri, info kanan; stack di mobile): judul serif, penulis, kategori chip, rating, info bibliografi (penerbit, tahun, ISBN, halaman, bahasa) dalam definition list, lokasi rak (kode + nama + lokasi), ringkasan ketersediaan per status, sinopsis (expand/collapse bila panjang).
+- [x] Section ulasan: daftar paginasi + form tulis/edit (komponen `ReviewForm` dengan `StarRating` input) yang tampil jika `viewer.canReview`; jika login MEMBER tapi belum pernah pinjam → teks "Ulasan dapat ditulis setelah kamu meminjam buku ini."; guest → ajakan masuk; tombol hapus ulasan sendiri dengan `ConfirmDialog`.
+- [x] Section "Buku serupa" (grid kecil).
+- [x] 404 → `NotFoundView` khusus "Buku tidak ditemukan".
 
 ### 11.5 Jam operasional (`/operating-hours`)
-- [ ] Kartu status besar (Buka sekarang / Tutup, berikutnya buka pada …), tabel Senin–Minggu (hari ini disorot), daftar hari libur mendatang (tanggal `formatDateId` + nama).
+- [x] Kartu status besar (Buka sekarang / Tutup, berikutnya buka pada …), tabel Senin–Minggu (hari ini disorot), daftar hari libur mendatang (tanggal `formatDateId` + nama).
 - **Gate Fase 11:** alur guest → cari → detail → daftar → masuk berjalan di 360px dan 1280px tanpa layout rusak; tidak ada emoji.
 
 ---
@@ -623,23 +623,23 @@
 ## Fase 12 — Frontend Portal Member
 
 ### 12.1 Kartu Perpus Digital (`/member/card`)
-- [ ] Komponen `DigitalLibraryCard` (mobile-first, lebar maks 420px, tengah): header nama perpustakaan (serif) + ikon `Library`; avatar inisial; nama lengkap; `QrImage` ukuran ≥ 240px (hitam di atas putih dengan padding quiet zone); `QrCodeText` besar (≥ 28px, letter-spacing lebar) di bawah QR; badge `AKTIF`/`DITANGGUHKAN`; "Bergabung sejak 14 Des 2026"; kuota "2 dari 3 buku sedang dipinjam".
-- [ ] Banner peringatan bila `SUSPENDED` (tampilkan `suspendedReason`) dan bila ada denda/overdue (link ke tab denda).
-- [ ] Tombol "Unduh kartu (PNG)" → `html-to-image` `toPng(node, { pixelRatio: 3 })` → unduh `kartu-perpus-<nama>.png`; tombol "Tingkatkan kecerahan layar" hanya berupa tips teks (tanpa API).
-- [ ] Pastikan QR dirender dari string **persis** `memberQrCode` (tanpa transform).
+- [x] Komponen `DigitalLibraryCard` (mobile-first, lebar maks 420px, tengah): header nama perpustakaan (serif) + ikon `Library`; avatar inisial; nama lengkap; `QrImage` ukuran ≥ 240px (hitam di atas putih dengan padding quiet zone); `QrCodeText` besar (≥ 28px, letter-spacing lebar) di bawah QR; badge `AKTIF`/`DITANGGUHKAN`; "Bergabung sejak 14 Des 2026"; kuota "2 dari 3 buku sedang dipinjam".
+- [x] Banner peringatan bila `SUSPENDED` (tampilkan `suspendedReason`) dan bila ada denda/overdue (link ke tab denda).
+- [x] Tombol "Unduh kartu (PNG)" → `html-to-image` `toPng(node, { pixelRatio: 3 })` → unduh `kartu-perpus-<nama>.png`; tombol "Tingkatkan kecerahan layar" hanya berupa tips teks (tanpa API).
+- [x] Pastikan QR dirender dari string **persis** `memberQrCode` (tanpa transform).
 - **Verifikasi:** scan QR di layar dengan kamera HP/aplikasi scanner menghasilkan 5 karakter identik.
 
 ### 12.2 Pinjaman & denda (`/member/loans`)
-- [ ] `TabNav` 3 tab (query `?tab=`): *Sedang dipinjam*, *Riwayat*, *Denda saya*.
-- [ ] Tab aktif: kartu per pinjaman (cover kecil, judul, QR eksemplar, tanggal pinjam, jatuh tempo, sisa hari "Jatuh tempo 3 hari lagi" / "Jatuh tempo hari ini" / "Terlambat 2 hari" berwarna sesuai status, jumlah perpanjangan `1/1`), tombol **Perpanjang** → `ConfirmDialog` (menampilkan jatuh tempo baru perkiraan tidak tersedia di klien → tampilkan pesan umum "+7 hari, menyesuaikan hari operasional") → panggil API → toast sukses dengan tanggal baru dari respons / toast error dengan pesan spesifik server; tombol disabled + tooltip alasan bila `renewalCount >= maxRenewals` atau overdue.
-- [ ] Tab riwayat: tabel/daftar paginasi (judul, tanggal pinjam, tanggal kembali, kondisi, status).
-- [ ] Tab denda: ringkasan total belum lunas (kartu `error-container` bila > 0), daftar denda dengan tipe, hari telat, nominal, status badge; denda PAID → tombol "Lihat bukti" membuka modal `FineReceipt` (bisa dicetak).
-- [ ] State loading/empty ("Belum ada pinjaman aktif. Jelajahi katalog") /error untuk setiap tab.
+- [x] `TabNav` 3 tab (query `?tab=`): *Sedang dipinjam*, *Riwayat*, *Denda saya*.
+- [x] Tab aktif: kartu per pinjaman (cover kecil, judul, QR eksemplar, tanggal pinjam, jatuh tempo, sisa hari "Jatuh tempo 3 hari lagi" / "Jatuh tempo hari ini" / "Terlambat 2 hari" berwarna sesuai status, jumlah perpanjangan `1/1`), tombol **Perpanjang** → `ConfirmDialog` (menampilkan jatuh tempo baru perkiraan tidak tersedia di klien → tampilkan pesan umum "+7 hari, menyesuaikan hari operasional") → panggil API → toast sukses dengan tanggal baru dari respons / toast error dengan pesan spesifik server; tombol disabled + tooltip alasan bila `renewalCount >= maxRenewals` atau overdue.
+- [x] Tab riwayat: tabel/daftar paginasi (judul, tanggal pinjam, tanggal kembali, kondisi, status).
+- [x] Tab denda: ringkasan total belum lunas (kartu `error-container` bila > 0), daftar denda dengan tipe, hari telat, nominal, status badge; denda PAID → tombol "Lihat bukti" membuka modal `FineReceipt` (bisa dicetak).
+- [x] State loading/empty ("Belum ada pinjaman aktif. Jelajahi katalog") /error untuk setiap tab.
 
 ### 12.3 Notifikasi & profil
-- [ ] `NotificationsView`: daftar paginasi, filter "Belum dibaca", item dengan ikon tipe, judul, pesan, waktu relatif ("2 jam lalu") + tanggal; klik → tandai dibaca + navigasi kontekstual (metadata `loanId` → `/member/loans`, `fineId` → tab denda; untuk staff → `/admin/loans/:id`).
-- [ ] `ProfileView`: form ubah nama/telepon/alamat (`updateProfileSchema`), form ganti password terpisah (`changePasswordSchema`), info read-only email, role, QR (member).
-- [ ] Mulai polling notifikasi setelah login/bootstrap sukses; hentikan saat logout.
+- [x] `NotificationsView`: daftar paginasi, filter "Belum dibaca", item dengan ikon tipe, judul, pesan, waktu relatif ("2 jam lalu") + tanggal; klik → tandai dibaca + navigasi kontekstual (metadata `loanId` → `/member/loans`, `fineId` → tab denda; untuk staff → `/admin/loans/:id`).
+- [x] `ProfileView`: form ubah nama/telepon/alamat (`updateProfileSchema`), form ganti password terpisah (`changePasswordSchema`), info read-only email, role, QR (member).
+- [x] Mulai polling notifikasi setelah login/bootstrap sukses; hentikan saat logout.
 - **Gate Fase 12:** member seed dapat melihat kartu, memperpanjang pinjaman yang eligible, ditolak dengan pesan spesifik untuk yang tidak eligible, melihat denda, dan menerima notifikasi.
 
 ---
@@ -647,54 +647,54 @@
 ## Fase 13 — Frontend Counter Petugas (QR: Kamera, USB HID, Manual)
 
 ### 13.1 Komponen input QR
-- [ ] `QrScanInput.vue`:
+- [x] `QrScanInput.vue`:
   - Props: `label`, `placeholder`, `disabled`, `autofocus` (default true); emit `submit(code: string)`.
   - Atribut input: `inputmode="text"`, `autocomplete="off"`, `autocapitalize="off"`, `autocorrect="off"`, `spellcheck="false"`, `maxlength="5"`, kelas `font-mono text-2xl tracking-[0.3em]`.
   - Pada `keydown.enter`: `const code = value.trim()` (trim spasi saja, **tanpa** ubah case) → jika tidak cocok `QR_CODE_REGEX` tampilkan error inline "Kode QR harus 5 karakter (A–Z, a–z, 0–9)"; jika cocok emit + kosongkan input.
   - Ekspos method `focus()`; re-focus otomatis setelah setiap submit dan saat modal ditutup (kecuali fokus sedang berada di input lain yang sengaja dipilih petugas).
   - Tombol ikon `Camera` di sisi kanan untuk membuka `QrScannerModal`.
-- [ ] `QrScannerModal.vue`:
+- [x] `QrScannerModal.vue`:
   - Gunakan `Html5Qrcode` (bukan `Html5QrcodeScanner` bawaan UI) agar tampilan sesuai design system.
   - Saat dibuka: `Html5Qrcode.getCameras()` → pilih kamera dengan label mengandung `back`/`belakang`/`environment` bila ada; dropdown ganti kamera; `start(cameraId, { fps: 10, qrbox: { width: 250, height: 250 } }, onSuccess)`.
   - `onSuccess(decoded)`: validasi regex; abaikan kode identik dalam 1.5 dtk (debounce); bunyi beep (`AudioContext` oscillator 880Hz 120ms) + border hijau berkedip 300ms; emit `detected(code)`; prop `continuous` (true untuk scan buku beruntun, false untuk member → tutup otomatis).
   - Error izin ditolak / tidak ada kamera → pesan "Kamera tidak dapat diakses. Izinkan akses kamera atau gunakan input manual." + tombol tutup.
   - Saat ditutup/unmount: `await scanner.stop()` lalu `scanner.clear()` (bungkus try/catch).
-- [ ] `MemberAutocomplete.vue`: input pencarian (debounce 300ms) → `GET /users?role=MEMBER&search=` → daftar (nama, email, QR mono, badge status) navigable dengan panah atas/bawah + Enter; emit `select(member)`.
-- [ ] `BookCopyPicker.vue`: cari judul → pilih buku → tampil eksemplar `AVAILABLE` (`GET /books/:id/copies?status=AVAILABLE`) → emit `select(copyQr)`.
-- [ ] Unit test `QrScanInput`: input `aB12c` + Enter → emit `aB12c` persis; `ab12C` tetap `ab12C`; `aB12` → tidak emit & error tampil; input dikosongkan setelah emit.
+- [x] `MemberAutocomplete.vue`: input pencarian (debounce 300ms) → `GET /users?role=MEMBER&search=` → daftar (nama, email, QR mono, badge status) navigable dengan panah atas/bawah + Enter; emit `select(member)`.
+- [x] `BookCopyPicker.vue`: cari judul → pilih buku → tampil eksemplar `AVAILABLE` (`GET /books/:id/copies?status=AVAILABLE`) → emit `select(copyQr)`.
+- [x] Unit test `QrScanInput`: input `aB12c` + Enter → emit `aB12c` persis; `ab12C` tetap `ab12C`; `aB12` → tidak emit & error tampil; input dikosongkan setelah emit.
 
 ### 13.2 Store counter pinjam (`stores/counterBorrow.ts`)
-- [ ] State: `member: MemberEligibilityDto | null`, `cart: Array<{ copyId, qrCode, title, author, coverUrl }>`, `lookupPending`, `submitting`, `lastResult`.
-- [ ] Aksi `handleScan(code)`: panggil `qr.lookup(code)`:
+- [x] State: `member: MemberEligibilityDto | null`, `cart: Array<{ copyId, qrCode, title, author, coverUrl }>`, `lookupPending`, `submitting`, `lastResult`.
+- [x] Aksi `handleScan(code)`: panggil `qr.lookup(code)`:
   - `MEMBER` → set member (ganti member mengosongkan keranjang setelah konfirmasi bila keranjang tidak kosong).
   - `BOOK_COPY` tanpa member terpilih → toast warning "Pindai kartu member terlebih dahulu".
   - `BOOK_COPY` → validasi klien: status `AVAILABLE` (selain itu toast error dengan label status), belum ada di keranjang (copyId sama), tidak ada judul sama di keranjang, `cart.length < member.remainingQuota` → tambahkan.
   - 404 → toast "Kode QR tidak terdaftar".
-- [ ] Aksi `removeFromCart(copyId)`, `reset()`, `confirmBorrow()` → `POST /loans/borrow` → sukses: simpan hasil (daftar loanCode + jatuh tempo), toast sukses, reset form dan fokus kembali ke input; gagal → tampilkan pesan server (keranjang tidak dihapus).
+- [x] Aksi `removeFromCart(copyId)`, `reset()`, `confirmBorrow()` → `POST /loans/borrow` → sukses: simpan hasil (daftar loanCode + jatuh tempo), toast sukses, reset form dan fokus kembali ke input; gagal → tampilkan pesan server (keranjang tidak dihapus).
 
 ### 13.3 Halaman Counter Peminjaman (`/admin/counter/borrow`)
-- [ ] Layout split 2 panel (≥ 1024px; stack di tablet portrait):
+- [x] Layout split 2 panel (≥ 1024px; stack di tablet portrait):
   - **Panel kiri — Member**: `QrScanInput` (label "Pindai kartu member"), `MemberAutocomplete` sebagai fallback (toggle "Cari manual"), kartu profil member (nama, QR mono, status, pinjaman aktif X/Y, sisa kuota, estimasi jatuh tempo), daftar `blockReasons` dalam alert `error-container` mencolok bila `canBorrow=false` (dan panel buku dinonaktifkan).
   - **Panel kanan — Buku**: `QrScanInput` (label "Pindai eksemplar buku"; aktif hanya bila member eligible), `BookCopyPicker` fallback, tabel keranjang (cover, judul, QR mono, tanggal pinjam hari ini, estimasi jatuh tempo, tombol hapus), penghitung "2 dari 3 kuota", tombol utama **Konfirmasi Peminjaman** (disabled bila keranjang kosong / submitting).
-- [ ] Satu input global yang menerima scan: bila fokus tidak berada di field apa pun, scan USB (karakter cepat + Enter) diarahkan ke input yang relevan (member dulu, lalu buku) — implementasi: listener `keydown` di window yang memfokuskan input aktif saat menerima karakter alfanumerik dan tidak ada elemen editable yang fokus.
-- [ ] Shortcut keyboard: `F2` fokus input member, `F4` fokus input buku, `Ctrl+Enter` konfirmasi, `Esc` reset (dengan konfirmasi bila keranjang berisi). Tampilkan legenda shortcut kecil di footer panel.
-- [ ] Ringkasan sukses: panel hasil berisi loanCode, judul, jatuh tempo; tombol "Transaksi baru".
+- [x] Satu input global yang menerima scan: bila fokus tidak berada di field apa pun, scan USB (karakter cepat + Enter) diarahkan ke input yang relevan (member dulu, lalu buku) — implementasi: listener `keydown` di window yang memfokuskan input aktif saat menerima karakter alfanumerik dan tidak ada elemen editable yang fokus.
+- [x] Shortcut keyboard: `F2` fokus input member, `F4` fokus input buku, `Ctrl+Enter` konfirmasi, `Esc` reset (dengan konfirmasi bila keranjang berisi). Tampilkan legenda shortcut kecil di footer panel.
+- [x] Ringkasan sukses: panel hasil berisi loanCode, judul, jatuh tempo; tombol "Transaksi baru".
 - **Verifikasi:** dengan keyboard saja (tanpa mouse) petugas bisa: ketik QR member + Enter → ketik QR buku + Enter (2×) → Ctrl+Enter → sukses.
 
 ### 13.4 Halaman Counter Pengembalian (`/admin/counter/return`)
-- [ ] `QrScanInput` menerima QR **eksemplar atau member**:
+- [x] `QrScanInput` menerima QR **eksemplar atau member**:
   - QR eksemplar → `GET /loans/return-preview/:code` → tampilkan detail.
   - QR member (lookup `type: 'MEMBER'`) → tampilkan daftar pinjaman aktif member (`GET /loans?memberId&status=BORROWED`) → klik/scan salah satu untuk preview.
-- [ ] Panel detail pinjaman: cover, judul, QR eksemplar, peminjam (nama + QR), tanggal pinjam, jatuh tempo, perpanjangan, indikator status (tepat waktu / terlambat N hari operasional).
-- [ ] `ReturnConditionSelector`: 3 opsi radio besar (Baik / Rusak / Hilang) dengan ikon; Rusak/Hilang memunculkan input nominal (prefill dari default settings, `MoneyInput` dengan format ribuan) + textarea catatan (wajib untuk Rusak/Hilang di sisi UI).
-- [ ] `FineSummaryPanel`: bila total > 0 tampil alert mencolok `warning`/`error` berisi rincian: hari telat × tarif = denda telat; denda kondisi; **Total**; info denda belum lunas lain milik member.
-- [ ] Dua tombol aksi bila ada denda: **"Konfirmasi & tandai lunas (bayar tunai sekarang)"** (primary) dan **"Konfirmasi (denda belum dibayar)"** (secondary); tanpa denda: satu tombol **"Konfirmasi pengembalian"**. Gunakan `ConfirmDialog` ringkas untuk kondisi Hilang.
-- [ ] Setelah sukses: kartu hasil (status eksemplar baru, denda + nomor struk bila lunas, tombol "Cetak bukti" membuka modal `FineReceipt`), reset dan fokus kembali ke input.
+- [x] Panel detail pinjaman: cover, judul, QR eksemplar, peminjam (nama + QR), tanggal pinjam, jatuh tempo, perpanjangan, indikator status (tepat waktu / terlambat N hari operasional).
+- [x] `ReturnConditionSelector`: 3 opsi radio besar (Baik / Rusak / Hilang) dengan ikon; Rusak/Hilang memunculkan input nominal (prefill dari default settings, `MoneyInput` dengan format ribuan) + textarea catatan (wajib untuk Rusak/Hilang di sisi UI).
+- [x] `FineSummaryPanel`: bila total > 0 tampil alert mencolok `warning`/`error` berisi rincian: hari telat × tarif = denda telat; denda kondisi; **Total**; info denda belum lunas lain milik member.
+- [x] Dua tombol aksi bila ada denda: **"Konfirmasi & tandai lunas (bayar tunai sekarang)"** (primary) dan **"Konfirmasi (denda belum dibayar)"** (secondary); tanpa denda: satu tombol **"Konfirmasi pengembalian"**. Gunakan `ConfirmDialog` ringkas untuk kondisi Hilang.
+- [x] Setelah sukses: kartu hasil (status eksemplar baru, denda + nomor struk bila lunas, tombol "Cetak bukti" membuka modal `FineReceipt`), reset dan fokus kembali ke input.
 - **Verifikasi:** skenario seed member3 (overdue) menampilkan peringatan denda dengan jumlah hari sesuai kalender operasional.
 
 ### 13.5 Detail & daftar transaksi (`/admin/loans`, `/admin/loans/:id`)
-- [ ] `LoansListView`: filter tab (Aktif, Terlambat, Selesai, Semua), pencarian (kode pinjam/nama/judul/QR), rentang tanggal; tabel kolom: Kode, Member, Judul, QR eksemplar, Tgl pinjam, Jatuh tempo, Status (badge + "Terlambat N hari"), Aksi (Perpanjang, Detail).
-- [ ] `LoanDetailView`: info lengkap, riwayat perpanjangan (tanggal lama → baru, oleh siapa), denda terkait (+ tombol bayar), staff pinjam/kembali, tombol Perpanjang (STAFF) dengan pesan error server bila ditolak.
+- [x] `LoansListView`: filter tab (Aktif, Terlambat, Selesai, Semua), pencarian (kode pinjam/nama/judul/QR), rentang tanggal; tabel kolom: Kode, Member, Judul, QR eksemplar, Tgl pinjam, Jatuh tempo, Status (badge + "Terlambat N hari"), Aksi (Perpanjang, Detail).
+- [x] `LoanDetailView`: info lengkap, riwayat perpanjangan (tanggal lama → baru, oleh siapa), denda terkait (+ tombol bayar), staff pinjam/kembali, tombol Perpanjang (STAFF) dengan pesan error server bila ditolak.
 - **Gate Fase 13:** ketiga metode input (USB HID — disimulasikan dengan mengetik cepat + Enter, kamera laptop/HP, manual/autocomplete) bekerja untuk pinjam & kembali; tidak ada `.toUpperCase()/.toLowerCase()` pada QR di `apps/web`.
 
 ---

@@ -2,7 +2,7 @@
 
 | Atribut | Detail |
 | :--- | :--- |
-| **Sumber Kebutuhan** | `PRD.md` v1.0.0 (Baseline), `GEMINI.md` (Engineering Rules), `DESIGN.md` (Pustaka Aksara Design System) |
+| **Sumber Kebutuhan** | `PRD.md` v1.0.0 (Baseline), `GEMINI.md` (Engineering Rules), `DESIGN.md` & Stitch MCP project **"Perpus"** (`projects/17771122183570387992` — Pustaka Aksara Design System) |
 | **Jenis Pekerjaan** | Greenfield build — seluruh 20 fitur (14 inti + 6 tambahan) |
 | **Arsitektur** | Monorepo TypeScript pnpm workspaces: `packages/shared`, `apps/api`, `apps/web` |
 | **Rincian Eksekusi** | Lihat `task.md` (fase & langkah granular) |
@@ -626,8 +626,10 @@ Upsert dalam transaksi: cek eligibility (`loan.count where memberId & bookCopy.b
 - **Domain**: `BookCard`, `BookCover` (fallback ikon `BookOpen`), `StockBadge`, `FilterPanel`, `DigitalLibraryCard`, `LoanStatusPill`, `OverdueAlert`, `FineSummaryPanel`, `ReturnConditionSelector`, `OperatingStatusBadge`, `NotificationBell` (dropdown), `KpiCard`, `TrendChart`, `PrintLabelGrid`.
 - **Layouts**: `PublicLayout` (navbar: logo/nama perpus, Katalog, Jam Operasional, status buka, login/akun, lonceng), `MemberLayout` (mobile: bottom nav Beranda/Katalog/Kartu/Pinjaman/Profil), `StaffAdminLayout` (sidebar 240px dengan grup menu per role, topbar + lonceng, collapse di tablet), `PrintLayout`.
 
-### 9.4 Design System (Tailwind v4 `@theme` di `src/assets/main.css`)
-- Warna: seluruh token light `DESIGN.md` → `--color-primary`, `--color-on-primary`, `--color-surface-container-low`, `--color-success-container`, dst.
+### 9.4 Design System (Tailwind v4 `@theme` di `src/assets/main.css` — Sinkron Stitch MCP `"Perpus"`)
+- Sumber kanonik: Stitch MCP project **"Perpus"** (`projects/17771122183570387992`, Design System `assets/canvas_node_node_16368209039723465107` + screen *Beranda & Katalog Buku Publik*, *Dashboard Statistik Admin*, dan *Halaman Login*).
+- Warna: seluruh token light `DESIGN.md` → `--color-primary` (`#882C15`), `--color-primary-container` (`#A8432A`), `--color-secondary` (`#346573`), `--color-tertiary` (`#005361`), `--color-background` (`#FDF9F4`), `--color-surface-container-lowest` (`#FFFFFF`), `--color-surface-container-low` (`#F7F3EE`), `--color-surface-container` (`#F1EDE8`), `--color-surface-container-high` (`#EBE8E3`), `--color-surface-container-highest` (`#E6E2DD`), `--color-outline` (`#8A726C`), `--color-outline-variant` (`#DDC0B9`), `--color-success*` (`#1E6F4E` / `#D9F0E5`), `--color-warning*` (`#9A5B13` / `#FDEBD3`), `--color-error*` (`#BA1A1A` / `#FFDAD6`), dst.
+- Komponen kanonik Stitch: KPI Card (`font-serif text-display-md tabular-nums` di atas `bg-surface-container-lowest p-6 rounded`), Book Catalog Card (`aspect-[2/3] bg-surface-container rounded-sm`, hover `bg-surface-container-low`), DataTable (`thead bg-surface-container-low border-b border-outline-variant`, `divide-y divide-outline-variant/50`, sub-baris QR `font-mono text-mono-sm`), Input & Search Field (`border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary`), dan Semantic Badge (dot hijau pada status aktif/buka).
 - Font: `--font-serif: "Instrument Serif"`, `--font-sans: "Instrument Sans"`, `--font-mono: "JetBrains Mono"`; utilitas teks `display-lg`, `headline-*`, `title-*`, `body-*`, `label-*` via `@utility`.
 - Radius: `--radius-sm: 6px`, `--radius: 10px`, `--radius-md: 12px`, `--radius-lg: 16px`.
 - Motion: `--ease-standard`, durasi 120/220/150ms; `prefers-reduced-motion` → nonaktif.

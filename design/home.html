@@ -1,0 +1,681 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pustaka Aksara — Beranda &amp; Katalog Buku</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#1E6F4E',
+        'on-success': '#FFFFFF',
+        'success-container': '#D9F0E5',
+        'on-success-container': '#0E3D2A',
+        'warning': '#9A5B13',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FDEBD3',
+        'on-warning-container': '#5C3304',
+        'light-primary': '#882C15',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#A8432A',
+        'light-on-primary-container': '#FFD8CE',
+        'light-secondary': '#346573',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#B6E8F8',
+        'light-on-secondary-container': '#386977',
+        'light-tertiary': '#005361',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#006D7F',
+        'light-on-tertiary-container': '#A1EBFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FDF9F4',
+        'light-on-background': '#1C1C19',
+        'light-surface': '#FDF9F4',
+        'light-surface-dim': '#DDD9D5',
+        'light-surface-bright': '#FDF9F4',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F7F3EE',
+        'light-surface-container': '#F1EDE8',
+        'light-surface-container-high': '#EBE8E3',
+        'light-surface-container-highest': '#E6E2DD',
+        'light-on-surface': '#1C1C19',
+        'light-surface-variant': '#FBDCD5',
+        'light-on-surface-variant': '#57423D',
+        'light-outline': '#8A726C',
+        'light-outline-variant': '#DDC0B9',
+        'light-inverse-surface': '#31302D',
+        'light-inverse-on-surface': '#F4F0EB',
+        'light-inverse-primary': '#FFB4A2',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#FFB4A2',
+        'dark-on-primary': '#621100',
+        'dark-primary-container': '#A8432A',
+        'dark-on-primary-container': '#FFD8CE',
+        'dark-secondary': '#9DCEDE',
+        'dark-on-secondary': '#003641',
+        'dark-secondary-container': '#184D5B',
+        'dark-on-secondary-container': '#8CBDCD',
+        'dark-tertiary': '#83D2E6',
+        'dark-on-tertiary': '#003640',
+        'dark-tertiary-container': '#006D7F',
+        'dark-on-tertiary-container': '#A1EBFF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#141311',
+        'dark-on-background': '#E6E2DD',
+        'dark-surface': '#141311',
+        'dark-surface-dim': '#141311',
+        'dark-surface-bright': '#3A3936',
+        'dark-surface-container-lowest': '#0F0E0C',
+        'dark-surface-container-low': '#1C1C19',
+        'dark-surface-container': '#20201D',
+        'dark-surface-container-high': '#2B2A27',
+        'dark-surface-container-highest': '#363532',
+        'dark-on-surface': '#E6E2DD',
+        'dark-surface-variant': '#57423D',
+        'dark-on-surface-variant': '#DDC0B9',
+        'dark-outline': '#A58B85',
+        'dark-outline-variant': '#57423D',
+        'dark-inverse-surface': '#E6E2DD',
+        'dark-inverse-on-surface': '#31302D',
+        'dark-inverse-primary': '#A23E26',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Instrument Serif"', 'sans-serif'],
+        'headline': ['"Instrument Sans"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '56px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'display-md': ['40px', { lineHeight: '44px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.2px', fontWeight: '400' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.2px', fontWeight: '400' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '400' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0.4px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap;
+      direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeUp 420ms cubic-bezier(0.2, 0, 0, 1) both;
+    }
+    .delay-100 { animation-delay: 90ms; }
+    .delay-200 { animation-delay: 180ms; }
+    @media (prefers-reduced-motion: reduce) {
+      .animate-fade-up { animation: none; }
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-30 bg-light-surface border-b border-light-outline-variant/60">
+    <div class="max-w-7xl mx-auto px-page-margin h-16 flex items-center justify-between gap-6">
+      <div class="flex items-center gap-8">
+        <a href="#beranda" class="flex items-center gap-2.5 text-light-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary rounded">
+          <span class="w-8 h-8 rounded bg-light-primary text-light-on-primary inline-flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">local_library</span>
+          </span>
+          <span data-design-text-token="title-lg" class="font-title text-title-lg tracking-tight text-light-on-surface">Pustaka Aksara</span>
+        </a>
+
+        <nav aria-label="Navigasi Utama" class="hidden md:flex items-center gap-6">
+          <a href="#beranda" class="font-label text-label-lg text-light-primary border-b-2 border-light-primary py-5">
+            <span data-design-text-token="label-lg">Beranda</span>
+          </a>
+          <a href="#katalog" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface py-5 transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Katalog Buku</span>
+          </a>
+          <a href="#jam-operasional" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface py-5 transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Jam Operasional</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <!-- COMPONENT: badge-success -->
+        <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded bg-success-container text-on-success-container tabular-nums">
+          <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+          <span data-design-text-token="label-md" class="font-label text-label-md">Buka Sekarang · 08:00–17:00</span>
+        </span>
+
+        <!-- COMPONENT: button-secondary -->
+        <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container-low focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary transition-colors duration-state-change ease-state-change">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Masuk</span>
+        </button>
+
+        <!-- COMPONENT: button-primary -->
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary transition-colors duration-state-change ease-state-change">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Daftar Member</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1">
+    <!-- Editorial Search Hero -->
+    <section id="beranda" class="bg-light-surface-container-low border-b border-light-outline-variant/60">
+      <div class="max-w-7xl mx-auto px-page-margin py-12 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <div class="lg:col-span-6 flex flex-col gap-5 animate-fade-up">
+          <div class="flex items-center gap-2 text-light-on-surface-variant">
+            <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">auto_stories</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Perpustakaan Digital &amp; Sirkulasi Fisik · 1.248 Judul Terkatalog</span>
+          </div>
+
+          <h1 data-design-text-token="display-lg" class="font-display text-display-lg text-light-on-surface text-balance">
+            Temukan bacaan berikutnya, cek stok rak secara langsung.
+          </h1>
+
+          <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface-variant max-w-prose text-pretty">
+            Telusuri koleksi buku berdasarkan judul, penulis, ISBN, atau lokasi rak, lalu pinjam langsung di counter dengan kartu digital QR Anda.
+          </p>
+
+          <!-- Search Bar -->
+          <form id="hero-search-form" class="mt-1 flex flex-col sm:flex-row gap-3" onsubmit="return false;">
+            <!-- COMPONENT: input-field-icon -->
+            <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex-1 flex flex-col">
+              <span data-design-text-token="label-md" class="font-label text-label-md sr-only">Cari Katalog Buku</span>
+              <div class="relative flex items-center">
+                <span class="material-symbols-outlined absolute left-3.5 text-title-lg text-light-on-surface-variant pointer-events-none" aria-hidden="true">search</span>
+                <input id="catalog-search-input" type="search" placeholder="Cari judul buku, penulis, ISBN, atau penerbit..." class="w-full pl-11 pr-4 py-3 rounded bg-light-surface-container-lowest text-light-on-surface placeholder:text-light-on-surface-variant/70 border border-light-outline-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary font-body text-body-md transition-colors duration-state-change">
+              </div>
+            </label>
+
+            <!-- COMPONENT: button-primary -->
+            <button id="hero-search-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary transition-[transform,background-color] duration-state-change ease-state-change shrink-0">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Cari Katalog</span>
+            </button>
+          </form>
+
+          <!-- Compact Library Hours Strip -->
+          <div id="jam-operasional" class="flex flex-wrap items-center gap-x-6 gap-y-2 pt-3 border-t border-light-outline-variant/60 text-light-on-surface-variant">
+            <span class="inline-flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-title-md text-light-secondary" aria-hidden="true">schedule</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface tabular-nums">Senin, 08:00–17:00 WIB</span>
+            </span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm tabular-nums">Durasi pinjam 7 hari</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm tabular-nums">Maks. 3 buku</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-primary tabular-nums">Libur: 25 Des</span>
+          </div>
+        </div>
+
+        <!-- Isometric Library Illustration -->
+        <div class="lg:col-span-6 flex items-center justify-center animate-fade-up delay-100">
+          <div class="w-full max-w-xl rounded-lg overflow-hidden">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBkD1Cub_J_VjDrhr5Wl-DuryixymYroJ0gZ6LapCLBKKaXIDc4k7w-WCOV0jXgU-yIPqZhe5wuS64enMOHZ5Iqle9jQR8eGcbE73xke31pZ3Cmd31mZ2B4_OnYoL0PIIQfR9q_VpgzhhmRQvxeh6Xua9oQ8pXq6tvYglgG5gAiH_SWZf-xkJkQVNB_BnWbjpxD_UiwBK_jOFUjFmh-Jga2RFS5gHkLC34LdItiGip8NUkv6Pgl94vmbVWDbiU6WO5N" alt="Ilustrasi isometrik ruang baca dan layanan sirkulasi Perpustakaan Pustaka Aksara" class="w-full h-auto object-contain mix-blend-multiply">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Rekomendasi Populer Section -->
+    <section class="max-w-7xl mx-auto px-page-margin py-10 border-b border-light-outline-variant/60 animate-fade-up delay-200">
+      <div class="flex items-center justify-between gap-4 mb-6">
+        <div>
+          <h2 data-design-text-token="headline-lg" class="font-display text-headline-lg text-light-on-surface">Rekomendasi Populer</h2>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Dipilih berdasarkan frekuensi peminjaman 30 hari terakhir dan ulasan pembaca.</p>
+        </div>
+        <a href="#katalog" class="inline-flex items-center gap-1 text-light-primary hover:underline font-label text-label-lg shrink-0">
+          <span data-design-text-token="label-lg">Lihat semua katalog</span>
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+        <!-- Featured Recommendation 1 -->
+        <a href="#buku-1" class="group bg-light-surface-container-lowest p-5 rounded flex gap-4 hover:bg-light-surface-container-low hover:-translate-y-1 transition-[transform,background-color] duration-surface-enter ease-surface-enter">
+          <div class="w-24 h-36 overflow-hidden rounded-sm shrink-0 bg-light-surface-container">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBOE4AdgFpw7s005y7BrB6O31uJeZyh7UmSJx9U5BqSta9aphlSY7Xvf5UnQ6jumacMnAVfl0BAKdt-j9tFFdYJV3os00PBGLMNiHTrFznALtdp6jvMtpBk0GDXXiSw_nRU6HcVtuf5jpv3NLlroREJMmbypS9sFzFdaKgPZuWXwO0_1EN9EZHCGVa9Czoe_djzDPifZujtw3iPHpJyP6mec_hZgFZqV9QdQpaYHQ-WmWYEKjkE_E3g8QCBkfhp0Q" alt="Sampul buku Laut Bercerita" class="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-surface-enter ease-surface-enter">
+          </div>
+          <div class="flex flex-col justify-between gap-2 min-w-0 flex-1">
+            <div class="flex flex-col gap-1">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary">Terpopuler 30 hari terakhir</span>
+              <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface group-hover:text-light-primary transition-colors">Laut Bercerita</h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Leila S. Chudori · 2017</p>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-2">
+              <span data-design-text-token="label-md" class="font-label text-label-md bg-success-container text-on-success-container px-2 py-0.5 rounded-sm tabular-nums">Tersedia 3</span>
+              <span class="inline-flex items-center gap-1 tabular-nums">
+                <span class="material-symbols-outlined text-body-md text-warning" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">4.9</span>
+              </span>
+            </div>
+          </div>
+        </a>
+
+        <!-- Featured Recommendation 2 -->
+        <a href="#buku-2" class="group bg-light-surface-container-lowest p-5 rounded flex gap-4 hover:bg-light-surface-container-low hover:-translate-y-1 transition-[transform,background-color] duration-surface-enter ease-surface-enter">
+          <div class="w-24 h-36 overflow-hidden rounded-sm shrink-0 bg-light-surface-container">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCtuCUjJt0nu_lZUGfLCjq4YFjs5d_llxoX_R1fQRSArdMab1NscfPVDgd1y7Y6lY2KSpyq_0MvYQDIR89DzBx884zCrU305RsE7G3-zBTNHv8vALH2RHsbET9tHl9MPBMUaQ5I7eZ07DG1HSwkoT8oAZmeq9fDTa5fQwgsqGd4XQK_HkEXXpSoAkLKd8Y3UfWOP4l5H2Z4b75604HHRYE1uk44m5Xl48CNvIXNtN9ahzlHmInjEKTlmINnqXIKJKE" alt="Sampul buku Merancang Sistem Data" class="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-surface-enter ease-surface-enter">
+          </div>
+          <div class="flex flex-col justify-between gap-2 min-w-0 flex-1">
+            <div class="flex flex-col gap-1">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary">Rating tertinggi Teknologi</span>
+              <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface group-hover:text-light-primary transition-colors">Merancang Sistem Data</h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Bagas Pradipta · 2024</p>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-2">
+              <span data-design-text-token="label-md" class="font-label text-label-md bg-warning-container text-on-warning-container px-2 py-0.5 rounded-sm tabular-nums">Sisa 1</span>
+              <span class="inline-flex items-center gap-1 tabular-nums">
+                <span class="material-symbols-outlined text-body-md text-warning" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">4.8</span>
+              </span>
+            </div>
+          </div>
+        </a>
+
+        <!-- Featured Recommendation 3 -->
+        <a href="#buku-3" class="group bg-light-surface-container-lowest p-5 rounded flex gap-4 hover:bg-light-surface-container-low hover:-translate-y-1 transition-[transform,background-color] duration-surface-enter ease-surface-enter">
+          <div class="w-24 h-36 overflow-hidden rounded-sm shrink-0 bg-light-surface-container">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrD7SwQUHWQg00zELau4yb-zNsgVVDCZ_zKpsQiw4B1rjIN0fHO7SM2UZA_opfMX5Lep6-uS5wlSSYLEwltgJW0kzt8tOU8C1J5YRh3b82w8GpMaOsL165owKIZ8atSN2fwfuyVOOFjmJDbOJ3tWb5hsfl2yx0Lcz5D71NmfKJdh-xqHViNRdwlWf8yyru3mg8tXTM1qGWxNxxZzgIlYwjEbWbaxmZ1CBmILUPugtByXvtyCrCdIzPVv3hsznqA" alt="Sampul buku Bumi Manusia" class="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-surface-enter ease-surface-enter">
+          </div>
+          <div class="flex flex-col justify-between gap-2 min-w-0 flex-1">
+            <div class="flex flex-col gap-1">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary">Pilihan pembaca Sastra</span>
+              <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface group-hover:text-light-primary transition-colors">Bumi Manusia</h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Pramoedya Ananta Toer · 1980</p>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-2">
+              <span data-design-text-token="label-md" class="font-label text-label-md bg-success-container text-on-success-container px-2 py-0.5 rounded-sm tabular-nums">Tersedia 2</span>
+              <span class="inline-flex items-center gap-1 tabular-nums">
+                <span class="material-symbols-outlined text-body-md text-warning" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">4.9</span>
+              </span>
+            </div>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- Full Catalog & Filter Section -->
+    <section id="katalog" class="max-w-7xl mx-auto px-page-margin py-10">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+        <div>
+          <h2 data-design-text-token="headline-lg" class="font-display text-headline-lg text-light-on-surface">Katalog Koleksi</h2>
+          <p id="catalog-count-label" data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant tabular-nums">Menampilkan 6 judul buku</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <label class="inline-flex items-center gap-2 px-3 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant cursor-pointer">
+            <input id="filter-available-only" type="checkbox" class="rounded-sm text-light-primary focus:ring-light-primary border-light-outline">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Tersedia sekarang</span>
+          </label>
+
+          <label class="flex items-center gap-2">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Urutkan:</span>
+            <select id="catalog-sort" class="rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-md py-2 pl-3 pr-8 focus:border-light-primary focus:ring-light-primary">
+              <option value="popular">Terpopuler</option>
+              <option value="rating">Rating Tertinggi</option>
+              <option value="newest">Terbaru</option>
+              <option value="title">Judul A–Z</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <!-- Filter Sidebar -->
+        <aside class="lg:col-span-3 bg-light-surface-container-low p-6 rounded flex flex-col gap-6">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface flex items-center gap-2">
+              <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">filter_list</span>
+              Filter Katalog
+            </span>
+            <button id="reset-filters-btn" type="button" class="font-label text-label-md text-light-primary hover:underline">
+              <span data-design-text-token="label-md">Reset</span>
+            </button>
+          </div>
+
+          <div class="flex flex-col gap-2.5">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Kategori / Genre</span>
+            <div id="category-filters" class="flex flex-wrap lg:flex-col gap-1.5">
+              <button type="button" data-category="Semua" class="category-chip text-left px-3 py-1.5 rounded bg-light-primary text-light-on-primary font-label text-label-md transition-colors">Semua Kategori</button>
+              <button type="button" data-category="Fiksi" class="category-chip text-left px-3 py-1.5 rounded bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container font-label text-label-md transition-colors">Fiksi &amp; Sastra</button>
+              <button type="button" data-category="Teknologi" class="category-chip text-left px-3 py-1.5 rounded bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container font-label text-label-md transition-colors">Teknologi</button>
+              <button type="button" data-category="Sejarah" class="category-chip text-left px-3 py-1.5 rounded bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container font-label text-label-md transition-colors">Sejarah</button>
+              <button type="button" data-category="Filsafat" class="category-chip text-left px-3 py-1.5 rounded bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container font-label text-label-md transition-colors">Filsafat</button>
+              <button type="button" data-category="Bisnis" class="category-chip text-left px-3 py-1.5 rounded bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container font-label text-label-md transition-colors">Bisnis &amp; Kota</button>
+            </div>
+          </div>
+
+          <div class="border-t border-light-outline-variant/60 pt-5 flex flex-col gap-2">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Lokasi Rak Fisik</span>
+            <select id="rack-filter" class="w-full rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-body text-body-md py-2 px-3 focus:border-light-primary focus:ring-light-primary">
+              <option value="Semua">Semua Rak</option>
+              <option value="A-01">A-01 · Rak Fiksi Lantai 1</option>
+              <option value="B-04">B-04 · Rak Teknologi Lantai 2</option>
+              <option value="C-02">C-02 · Rak Sejarah &amp; Humaniora</option>
+              <option value="D-01">D-01 · Rak Ekonomi &amp; Bisnis</option>
+            </select>
+          </div>
+        </aside>
+
+        <!-- Book Grid -->
+        <div class="lg:col-span-9 flex flex-col gap-6">
+          <div id="catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
+            <!-- Rendered by inline script -->
+          </div>
+
+          <div id="catalog-empty" hidden class="bg-light-surface-container-low p-10 rounded text-center flex flex-col items-center gap-3">
+            <span class="material-symbols-outlined text-display-md text-light-on-surface-variant" aria-hidden="true">search_off</span>
+            <p data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">Tidak ada buku yang cocok</p>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Coba ubah kata kunci pencarian atau reset filter kategori.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-light-surface-container-low border-t border-light-outline-variant/60 mt-12">
+    <div class="max-w-7xl mx-auto px-page-margin py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div class="flex flex-col gap-1">
+        <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Perpustakaan Digital Pustaka Aksara</span>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">location_on</span>
+          Jl. Merdeka Timur No. 42, Bandung · Layanan Sirkulasi Senin–Sabtu
+        </span>
+      </div>
+      <div class="flex items-center gap-6 text-light-on-surface-variant">
+        <a href="#beranda" class="hover:text-light-primary font-label text-label-md">Beranda</a>
+        <a href="#katalog" class="hover:text-light-primary font-label text-label-md">Katalog</a>
+        <a href="#jam-operasional" class="hover:text-light-primary font-label text-label-md">Jam Operasional</a>
+      </div>
+    </div>
+  </footer>
+
+  <script data-stitch-original-script="79a0b3a31793cdfa===../../images/cover_laut_bercerita.jpg|||fb724e0e5372f32e===../../images/cover_bumi_manusia.jpg|||bde0559c6ec25efb===../../images/cover_arsitektur_data.jpg|||3724e0a089690193===../../images/cover_sejarah_nusantara.jpg|||63c85a0c084a7d14===../../images/cover_filosofi_teras.jpg|||bf298672d8068d56===../../images/cover_ekonomi_kota.jpg">
+    (function () {
+      const books = [
+        {
+          id: 1,
+          title: 'Laut Bercerita',
+          author: 'Leila S. Chudori',
+          year: 2017,
+          category: 'Fiksi',
+          rack: 'A-01',
+          available: 3,
+          total: 4,
+          rating: 4.9,
+          borrows: 68,
+          cover: 'https://lh3.googleusercontent.com/aida/ALJJyrBOE4AdgFpw7s005y7BrB6O31uJeZyh7UmSJx9U5BqSta9aphlSY7Xvf5UnQ6jumacMnAVfl0BAKdt-j9tFFdYJV3os00PBGLMNiHTrFznALtdp6jvMtpBk0GDXXiSw_nRU6HcVtuf5jpv3NLlroREJMmbypS9sFzFdaKgPZuWXwO0_1EN9EZHCGVa9Czoe_djzDPifZujtw3iPHpJyP6mec_hZgFZqV9QdQpaYHQ-WmWYEKjkE_E3g8QCBkfhp0Q'
+        },
+        {
+          id: 2,
+          title: 'Bumi Manusia',
+          author: 'Pramoedya Ananta Toer',
+          year: 1980,
+          category: 'Fiksi',
+          rack: 'A-01',
+          available: 2,
+          total: 5,
+          rating: 4.9,
+          borrows: 61,
+          cover: 'https://lh3.googleusercontent.com/aida/ALJJyrD7SwQUHWQg00zELau4yb-zNsgVVDCZ_zKpsQiw4B1rjIN0fHO7SM2UZA_opfMX5Lep6-uS5wlSSYLEwltgJW0kzt8tOU8C1J5YRh3b82w8GpMaOsL165owKIZ8atSN2fwfuyVOOFjmJDbOJ3tWb5hsfl2yx0Lcz5D71NmfKJdh-xqHViNRdwlWf8yyru3mg8tXTM1qGWxNxxZzgIlYwjEbWbaxmZ1CBmILUPugtByXvtyCrCdIzPVv3hsznqA'
+        },
+        {
+          id: 3,
+          title: 'Merancang Sistem Data',
+          author: 'Bagas Pradipta',
+          year: 2024,
+          category: 'Teknologi',
+          rack: 'B-04',
+          available: 1,
+          total: 3,
+          rating: 4.8,
+          borrows: 54,
+          cover: 'https://lh3.googleusercontent.com/aida/ALJJyrCtuCUjJt0nu_lZUGfLCjq4YFjs5d_llxoX_R1fQRSArdMab1NscfPVDgd1y7Y6lY2KSpyq_0MvYQDIR89DzBx884zCrU305RsE7G3-zBTNHv8vALH2RHsbET9tHl9MPBMUaQ5I7eZ07DG1HSwkoT8oAZmeq9fDTa5fQwgsqGd4XQK_HkEXXpSoAkLKd8Y3UfWOP4l5H2Z4b75604HHRYE1uk44m5Xl48CNvIXNtN9ahzlHmInjEKTlmINnqXIKJKE'
+        },
+        {
+          id: 4,
+          title: 'Jejak Rempah Nusantara',
+          author: 'Ratna Wulandari',
+          year: 2022,
+          category: 'Sejarah',
+          rack: 'C-02',
+          available: 4,
+          total: 4,
+          rating: 4.7,
+          borrows: 39,
+          cover: 'https://lh3.googleusercontent.com/aida/ALJJyrBL6d5Pf8Jc2SfILuNxl6Yl92jxZR24AAperUFGkRXR_uLLaOjCseMmDYtNtf6fzEbnblOFfyyn6uHv1SP-nSRkQdNJlWq1ZMnCllJjQl4vLmivJcNN9lX_kQT-jIA_U0ABxeDllc4HLFJMa4wDMXCmhQk2_QQJPcfgb0vD1uNJrcTmHd0wy0DEPFl7gX7iMop6OGdom2g9bWBU0MMx5vIBZoiDagbuFwxbri2Kk3sAmBSyEXkwlchyx3tTci5spyot'
+        },
+        {
+          id: 5,
+          title: 'Filosofi Teras',
+          author: 'Henry Manampiring',
+          year: 2018,
+          category: 'Filsafat',
+          rack: 'C-02',
+          available: 0,
+          total: 3,
+          rating: 4.8,
+          borrows: 74,
+          cover: 'https://lh3.googleusercontent.com/aida/ALJJyrBU045oTDLP5IU7moT1bHq8Ap_NemNdicMWk7sp6hYR_CVixMzbnVvTCoA-khAcngjDEK-HuovAE1cK61DpyAcAvFFdzM2YwMYleY9M1Atrwxz-8dZ2xdMsRm2jV2TAMskdzHRto1qyTf6yicFAJCkdf6zPHgFIghXqBorth8l9CYKGmDsbWdGL3uv5LY05097Jw383HvsLV8HGw67leZ0n6V7AYOuEZn8E1ApEkWPqDPY6ZoXs6cF00hPibQkO7A'
+        },
+        {
+          id: 6,
+          title: 'Ekonomi Ruang & Kota',
+          author: 'Dimas Hendrawan',
+          year: 2025,
+          category: 'Bisnis',
+          rack: 'D-01',
+          available: 2,
+          total: 2,
+          rating: 4.6,
+          borrows: 28,
+          cover: 'https://lh3.googleusercontent.com/aida/ALJJyrDhUESsIwWWQvPj3RH7sbupwII1sCOCqq3PAbKR8dT0ezmPWn3E2tLDXhKTOMTynr1_nJiQrwi8A4rnEPHScU1pa12_3szt5cvTCz0WeBvhx-mT9c8uUUndDP1uxadESoqHOMXIsXLmQrpurHoaq7sSBvxs29tpIHsMNCgkesL9bkuVUPfrrvUSznR-XsXj43ybeQM-ZtYStHMSzdH29_FDerPG4JioTwYYvtv88Jxop9ukujDYt0k7fuO0nh0'
+        }
+      ];
+
+      let activeCategory = 'Semua';
+      let activeRack = 'Semua';
+      let searchQuery = '';
+      let availableOnly = false;
+      let sortBy = 'popular';
+
+      const gridEl = document.getElementById('catalog-grid');
+      const emptyEl = document.getElementById('catalog-empty');
+      const countEl = document.getElementById('catalog-count-label');
+      const searchInput = document.getElementById('catalog-search-input');
+      const availableToggle = document.getElementById('filter-available-only');
+      const sortSelect = document.getElementById('catalog-sort');
+      const rackSelect = document.getElementById('rack-filter');
+      const resetBtn = document.getElementById('reset-filters-btn');
+      const categoryBtns = document.querySelectorAll('.category-chip');
+
+      function stockBadge(available) {
+        if (available > 1) {
+          return '<span data-design-text-token="label-md" class="font-label text-label-md bg-success-container text-on-success-container px-2.5 py-0.5 rounded-sm tabular-nums">Tersedia ' + available + '</span>';
+        }
+        if (available === 1) {
+          return '<span data-design-text-token="label-md" class="font-label text-label-md bg-warning-container text-on-warning-container px-2.5 py-0.5 rounded-sm tabular-nums">Sisa 1</span>';
+        }
+        return '<span data-design-text-token="label-md" class="font-label text-label-md bg-light-surface-container-highest text-light-on-surface-variant px-2.5 py-0.5 rounded-sm">Stok Habis</span>';
+      }
+
+      function renderCatalog() {
+        let filtered = books.filter(function (b) {
+          const matchesCategory = activeCategory === 'Semua' || b.category === activeCategory;
+          const matchesRack = activeRack === 'Semua' || b.rack === activeRack;
+          const matchesAvail = !availableOnly || b.available > 0;
+          const q = searchQuery.trim().toLowerCase();
+          const matchesSearch = !q || b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q) || b.category.toLowerCase().includes(q);
+          return matchesCategory && matchesRack && matchesAvail && matchesSearch;
+        });
+
+        filtered.sort(function (a, b) {
+          if (sortBy === 'rating') return b.rating - a.rating;
+          if (sortBy === 'newest') return b.year - a.year;
+          if (sortBy === 'title') return a.title.localeCompare(b.title);
+          return b.borrows - a.borrows;
+        });
+
+        countEl.textContent = 'Menampilkan ' + filtered.length + ' judul buku';
+
+        if (filtered.length === 0) {
+          gridEl.innerHTML = '';
+          emptyEl.hidden = false;
+          return;
+        }
+        emptyEl.hidden = true;
+
+        gridEl.innerHTML = filtered.map(function (b, idx) {
+          return (
+            '<a href="#buku-' + b.id + '" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" style="animation-delay:' + (idx * 50) + 'ms" class="animate-fade-up group bg-light-surface-container-lowest p-4 rounded flex flex-col justify-between gap-3 h-full hover:bg-light-surface-container-low hover:-translate-y-1 transition-[transform,background-color] duration-surface-enter ease-surface-enter focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary">' +
+              '<div class="flex flex-col gap-3">' +
+                '<div class="aspect-[2/3] w-full bg-light-surface-container overflow-hidden rounded-sm">' +
+                  '<img src="' + b.cover + '" alt="Sampul ' + b.title + '" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-surface-enter ease-surface-enter">' +
+                '</div>' +
+                '<div class="flex items-center justify-between gap-2">' +
+                  '<span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">' + b.category + '</span>' +
+                  '<span data-design-text-token="mono-sm" class="font-mono text-mono-sm bg-light-surface-container px-1.5 py-0.5 rounded-sm text-light-on-surface-variant tabular-nums">Rak ' + b.rack + '</span>' +
+                '</div>' +
+                '<header class="flex flex-col gap-0.5">' +
+                  '<h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface group-hover:text-light-primary transition-colors">' + b.title + '</h3>' +
+                  '<p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">' + b.author + ' · ' + b.year + '</p>' +
+                '</header>' +
+              '</div>' +
+              '<div class="flex items-center justify-between pt-2 border-t border-light-outline-variant/40">' +
+                stockBadge(b.available) +
+                '<span class="inline-flex items-center gap-1 tabular-nums">' +
+                  '<span class="material-symbols-outlined text-body-md text-warning" style="font-variation-settings: \'FILL\' 1;" aria-hidden="true">star</span>' +
+                  '<span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">' + b.rating.toFixed(1) + '</span>' +
+                '</span>' +
+              '</div>' +
+            '</a>'
+          );
+        }).join('');
+      }
+
+      categoryBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeCategory = btn.getAttribute('data-category');
+          categoryBtns.forEach(function (b) {
+            if (b === btn) {
+              b.className = 'category-chip text-left px-3 py-1.5 rounded bg-light-primary text-light-on-primary font-label text-label-md transition-colors';
+            } else {
+              b.className = 'category-chip text-left px-3 py-1.5 rounded bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container font-label text-label-md transition-colors';
+            }
+          });
+          renderCatalog();
+        });
+      });
+
+      searchInput.addEventListener('input', function (e) {
+        searchQuery = e.target.value;
+        renderCatalog();
+      });
+
+      availableToggle.addEventListener('change', function (e) {
+        availableOnly = e.target.checked;
+        renderCatalog();
+      });
+
+      sortSelect.addEventListener('change', function (e) {
+        sortBy = e.target.value;
+        renderCatalog();
+      });
+
+      rackSelect.addEventListener('change', function (e) {
+        activeRack = e.target.value;
+        renderCatalog();
+      });
+
+      resetBtn.addEventListener('click', function () {
+        activeCategory = 'Semua';
+        activeRack = 'Semua';
+        searchQuery = '';
+        availableOnly = false;
+        sortBy = 'popular';
+        searchInput.value = '';
+        availableToggle.checked = false;
+        sortSelect.value = 'popular';
+        rackSelect.value = 'Semua';
+        categoryBtns.forEach(function (b) {
+          if (b.getAttribute('data-category') === 'Semua') {
+            b.className = 'category-chip text-left px-3 py-1.5 rounded bg-light-primary text-light-on-primary font-label text-label-md transition-colors';
+          } else {
+            b.className = 'category-chip text-left px-3 py-1.5 rounded bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container font-label text-label-md transition-colors';
+          }
+        });
+        renderCatalog();
+      });
+
+      renderCatalog();
+    })();
+  </script>
+
+
+</body></html>
