@@ -702,47 +702,47 @@
 ## Fase 14 — Frontend Admin: Master Data & Operasional
 
 ### 14.1 Master buku (`/admin/books`)
-- [ ] `BooksListView`: tabel (cover mini, judul, penulis, kategori, rak, total/tersedia, rating), pencarian & filter memakai endpoint katalog, tombol "Tambah buku".
-- [ ] `BookFormView` (create & edit): field sesuai `createBookSchema`; multi-select kategori (chip dengan pencarian); select rak; input `initialCopies` (hanya create); komponen `CoverUploader` (drag & drop + klik, validasi klien ekstensi & ≤2MB, preview `URL.createObjectURL` + revoke saat unmount); alur simpan: `POST/PATCH /books` → bila ada file baru `PUT /books/:id/cover` → toast → arahkan ke `/admin/books/:id`. Bila upload cover gagal setelah buku tersimpan → toast warning "Buku tersimpan, tetapi cover gagal diunggah" (tetap di halaman edit).
-- [ ] `BookManageView`: ringkasan buku + tab **Eksemplar**:
+- [x] `BooksListView`: tabel (cover mini, judul, penulis, kategori, rak, total/tersedia, rating), pencarian & filter memakai endpoint katalog, tombol "Tambah buku".
+- [x] `BookFormView` (create & edit): field sesuai `createBookSchema`; multi-select kategori (chip dengan pencarian); select rak; input `initialCopies` (hanya create); komponen `CoverUploader` (drag & drop + klik, validasi klien ekstensi & ≤2MB, preview `URL.createObjectURL` + revoke saat unmount); alur simpan: `POST/PATCH /books` → bila ada file baru `PUT /books/:id/cover` → toast → arahkan ke `/admin/books/:id`. Bila upload cover gagal setelah buku tersimpan → toast warning "Buku tersimpan, tetapi cover gagal diunggah" (tetap di halaman edit).
+- [x] `BookManageView`: ringkasan buku + tab **Eksemplar**:
   - Tabel selectable (checkbox, pilih semua) kolom: QR mono, status badge, catatan kondisi, tanggal perolehan, peminjam aktif + jatuh tempo.
   - Aksi baris: ubah status (Tersedia/Rusak/Hilang via modal + catatan; disabled untuk BORROWED), hapus (konfirmasi).
   - Tombol "Tambah eksemplar" (modal jumlah 1–100) → menampilkan QR baru yang tergenerate.
   - Tombol **"Cetak label QR (n)"** aktif bila ada yang dipilih → buka `/admin/print-labels?ids=<id1,id2,…>` di tab baru.
-- [ ] Hapus buku dengan `ConfirmDialog`; tampilkan pesan 409 dari server apa adanya.
+- [x] Hapus buku dengan `ConfirmDialog`; tampilkan pesan 409 dari server apa adanya.
 
 ### 14.2 Cetak label QR (`/admin/print-labels`)
-- [ ] Ambil `ids` dari query (validasi uuid, maks 240) → `POST /copies/print-labels`.
-- [ ] `PrintLabelGrid`: grid A4 3 kolom × 8 baris per halaman (`grid-template-columns: repeat(3, 63.5mm)`, tinggi label 33.9mm), tiap label: `QrImage` 24mm, kode QR mono besar (≥ 14pt, bold), judul (maks 2 baris `line-clamp-2`), kode rak, nama perpustakaan kecil.
-- [ ] CSS print: `@page { size: A4; margin: 8mm; }`, sembunyikan toolbar (`print:hidden`), `break-inside: avoid`, halaman baru tiap 24 label.
-- [ ] Toolbar layar: jumlah label, tombol "Cetak" (`window.print()`), tombol "Kembali"; tunggu semua gambar QR selesai dibuat sebelum mengaktifkan tombol cetak.
+- [x] Ambil `ids` dari query (validasi uuid, maks 240) → `POST /copies/print-labels`.
+- [x] `PrintLabelGrid`: grid A4 3 kolom × 8 baris per halaman (`grid-template-columns: repeat(3, 63.5mm)`, tinggi label 33.9mm), tiap label: `QrImage` 24mm, kode QR mono besar (≥ 14pt, bold), judul (maks 2 baris `line-clamp-2`), kode rak, nama perpustakaan kecil.
+- [x] CSS print: `@page { size: A4; margin: 8mm; }`, sembunyikan toolbar (`print:hidden`), `break-inside: avoid`, halaman baru tiap 24 label.
+- [x] Toolbar layar: jumlah label, tombol "Cetak" (`window.print()`), tombol "Kembali"; tunggu semua gambar QR selesai dibuat sebelum mengaktifkan tombol cetak.
 - **Verifikasi:** Print preview Chrome A4 menampilkan grid rapi tanpa navigasi, tidak ada label terpotong antar halaman.
 
 ### 14.3 Kategori & rak
-- [ ] `CategoriesView` & `RacksView`: tabel + modal create/edit (validasi shared schema) + hapus (konfirmasi menyebutkan jumlah buku terdampak dari `bookCount`).
+- [x] `CategoriesView` & `RacksView`: tabel + modal create/edit (validasi shared schema) + hapus (konfirmasi menyebutkan jumlah buku terdampak dari `bookCount`).
 
 ### 14.4 Master user (`/admin/users`)
-- [ ] `UsersView`: tab *Member* (STAFF & ADMIN) dan *Karyawan & Admin* (hanya ADMIN, disembunyikan untuk STAFF); filter status, pencarian (nama/email/QR exact).
-- [ ] Modal tambah user (STAFF: role terkunci MEMBER), edit user.
-- [ ] Aksi suspend/aktifkan → modal dengan textarea alasan (wajib saat suspend) → toast.
-- [ ] `UserDetailView`: profil, QR (member) + tombol "Lihat kartu" (modal `DigitalLibraryCard`), statistik, tab pinjaman aktif/riwayat & denda (reuse komponen), tombol hapus (ADMIN; tampilkan pesan 409 bila ada riwayat).
+- [x] `UsersView`: tab *Member* (STAFF & ADMIN) dan *Karyawan & Admin* (hanya ADMIN, disembunyikan untuk STAFF); filter status, pencarian (nama/email/QR exact).
+- [x] Modal tambah user (STAFF: role terkunci MEMBER), edit user.
+- [x] Aksi suspend/aktifkan → modal dengan textarea alasan (wajib saat suspend) → toast.
+- [x] `UserDetailView`: profil, QR (member) + tombol "Lihat kartu" (modal `DigitalLibraryCard`), statistik, tab pinjaman aktif/riwayat & denda (reuse komponen), tombol hapus (ADMIN; tampilkan pesan 409 bila ada riwayat).
 
 ### 14.5 Manajemen denda (`/admin/fines`)
-- [ ] Tab status (Belum lunas, Lunas, Dibebaskan, Semua) + filter tipe, pencarian member, rentang tanggal; kartu ringkasan total belum lunas.
-- [ ] Tabel: member, judul, tipe, hari telat, nominal, status, tanggal; aksi **"Terima pembayaran tunai"** (konfirmasi menampilkan nominal → sukses menampilkan modal bukti dengan nomor struk + tombol cetak) dan **"Bebaskan denda"** (hanya ADMIN, modal alasan wajib).
-- [ ] `FineReceipt` komponen cetak (ukuran struk 80mm via `@media print` khusus modal).
+- [x] Tab status (Belum lunas, Lunas, Dibebaskan, Semua) + filter tipe, pencarian member, rentang tanggal; kartu ringkasan total belum lunas.
+- [x] Tabel: member, judul, tipe, hari telat, nominal, status, tanggal; aksi **"Terima pembayaran tunai"** (konfirmasi menampilkan nominal → sukses menampilkan modal bukti dengan nomor struk + tombol cetak) dan **"Bebaskan denda"** (hanya ADMIN, modal alasan wajib).
+- [x] `FineReceipt` komponen cetak (ukuran struk 80mm via `@media print` khusus modal).
 
 ### 14.6 Moderasi ulasan (`/admin/reviews`)
-- [ ] Konsumsi endpoint `GET /reviews` (STAFF/ADMIN, filter `isHidden`, `rating`, `search`, paginasi).
-- [ ] Tabel: buku, member, rating, komentar, status (tampil/tersembunyi), tanggal; aksi sembunyikan (alasan) / tampilkan / hapus.
+- [x] Konsumsi endpoint `GET /reviews` (STAFF/ADMIN, filter `isHidden`, `rating`, `search`, paginasi).
+- [x] Tabel: buku, member, rating, komentar, status (tampil/tersembunyi), tanggal; aksi sembunyikan (alasan) / tampilkan / hapus.
 
 ### 14.7 Jam operasional & hari libur (`/admin/operating-hours`, ADMIN)
-- [ ] Editor 7 baris (Senin→Minggu): toggle buka, input jam buka & tutup (`type="time"`, step 300); validasi `updateOperatingHoursSchema`; tombol simpan.
-- [ ] Panel hari libur: form tambah (tanggal, nama, deskripsi), daftar per tahun (selector tahun), hapus dengan konfirmasi. Catatan UI: "Perubahan hari libur tidak mengubah jatuh tempo pinjaman yang sudah terbit, namun memengaruhi perhitungan denda."
+- [x] Editor 7 baris (Senin→Minggu): toggle buka, input jam buka & tutup (`type="time"`, step 300); validasi `updateOperatingHoursSchema`; tombol simpan.
+- [x] Panel hari libur: form tambah (tanggal, nama, deskripsi), daftar per tahun (selector tahun), hapus dengan konfirmasi. Catatan UI: "Perubahan hari libur tidak mengubah jatuh tempo pinjaman yang sudah terbit, namun memengaruhi perhitungan denda."
 
 ### 14.8 Pengaturan sistem (`/admin/settings`)
-- [ ] Form 9 field dikelompokkan: *Identitas* (nama, alamat), *Aturan peminjaman* (maks buku, durasi, maks perpanjangan, durasi perpanjangan), *Tarif denda* (per hari, rusak, hilang — input Rupiah).
-- [ ] STAFF melihat mode read-only (input disabled, tanpa tombol simpan); ADMIN dapat menyimpan; tampilkan perubahan sukses dan perbarui `settings` store.
+- [x] Form 9 field dikelompokkan: *Identitas* (nama, alamat), *Aturan peminjaman* (maks buku, durasi, maks perpanjangan, durasi perpanjangan), *Tarif denda* (per hari, rusak, hilang — input Rupiah).
+- [x] STAFF melihat mode read-only (input disabled, tanpa tombol simpan); ADMIN dapat menyimpan; tampilkan perubahan sukses dan perbarui `settings` store.
 - **Gate Fase 14:** semua CRUD berjalan dengan state loading/empty/error; STAFF tidak melihat menu/aksi khusus ADMIN; label QR tercetak benar.
 
 ---

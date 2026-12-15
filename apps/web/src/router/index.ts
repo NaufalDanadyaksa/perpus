@@ -140,7 +140,152 @@ const routes: RouteRecordRaw[] = [
     },
   },
 
-  // Rute Admin Fase 14 & 15 (placeholder sementara sampai fase masing-masing dikerjakan)
+  // Admin Master Data & Operasional (Fase 14)
+  {
+    path: '/admin/fines',
+    name: 'admin-fines',
+    component: () => import('@/views/admin/FinesView.vue'),
+    meta: {
+      layout: 'staffAdmin',
+      title: 'Manajemen Denda',
+      requiresAuth: true,
+      roles: ['STAFF', 'ADMIN'],
+    },
+  },
+  {
+    path: '/admin/books',
+    name: 'admin-books',
+    component: () => import('@/views/admin/BooksListView.vue'),
+    meta: {
+      layout: 'staffAdmin',
+      title: 'Master Buku',
+      requiresAuth: true,
+      roles: ['STAFF', 'ADMIN'],
+    },
+  },
+  {
+    path: '/admin/books/new',
+    name: 'admin-books-new',
+    component: () => import('@/views/admin/BookFormView.vue'),
+    meta: {
+      layout: 'staffAdmin',
+      title: 'Tambah Buku',
+      requiresAuth: true,
+      roles: ['STAFF', 'ADMIN'],
+    },
+  },
+  {
+    path: '/admin/books/:id/edit',
+    name: 'admin-books-edit',
+    component: () => import('@/views/admin/BookFormView.vue'),
+    meta: {
+      layout: 'staffAdmin',
+      title: 'Edit Buku',
+      requiresAuth: true,
+      roles: ['STAFF', 'ADMIN'],
+    },
+  },
+  {
+    path: '/admin/books/:id',
+    name: 'admin-books-manage',
+    component: () => import('@/views/admin/BookManageView.vue'),
+    meta: {
+      layout: 'staffAdmin',
+      title: 'Kelola Buku & Eksemplar',
+      requiresAuth: true,
+      roles: ['STAFF', 'ADMIN'],
+    },
+  },
+  {
+    path: '/admin/print-labels',
+    name: 'admin-print-labels',
+    component: () => import('@/views/admin/PrintLabelsView.vue'),
+    meta: {
+      layout: 'print',
+      title: 'Cetak Label QR',
+      requiresAuth: true,
+      roles: ['STAFF', 'ADMIN'],
+    },
+  },
+  {
+    path: '/admin/categories',
+    name: 'admin-categories',
+    component: () => import('@/views/admin/CategoriesView.vue'),
+    meta: {
+      layout: 'staffAdmin',
+      title: 'Kategori Buku',
+      requiresAuth: true,
+      roles: ['STAFF', 'ADMIN'],
+    },
+  },
+  {
+    path: '/admin/racks',
+    name: 'admin-racks',
+    component: () => import('@/views/admin/RacksView.vue'),
+    meta: {
+      layout: 'staffAdmin',
+      title: 'Lokasi Rak',
+      requiresAuth: true,
+      roles: ['STAFF', 'ADMIN'],
+    },
+  },
+  {
+    path: '/admin/users',
+    name: 'admin-users',
+    component: () => import('@/views/admin/UsersView.vue'),
+    meta: {
+      layout: 'staffAdmin',
+      title: 'Master Pengguna',
+      requiresAuth: true,
+      roles: ['STAFF', 'ADMIN'],
+    },
+  },
+  {
+    path: '/admin/users/:id',
+    name: 'admin-user-detail',
+    component: () => import('@/views/admin/UserDetailView.vue'),
+    meta: {
+      layout: 'staffAdmin',
+      title: 'Detail Pengguna',
+      requiresAuth: true,
+      roles: ['STAFF', 'ADMIN'],
+    },
+  },
+  {
+    path: '/admin/reviews',
+    name: 'admin-reviews',
+    component: () => import('@/views/admin/ReviewsModerationView.vue'),
+    meta: {
+      layout: 'staffAdmin',
+      title: 'Moderasi Ulasan',
+      requiresAuth: true,
+      roles: ['STAFF', 'ADMIN'],
+    },
+  },
+  {
+    path: '/admin/operating-hours',
+    name: 'admin-operating-hours',
+    component: () => import('@/views/admin/OperatingAdminView.vue'),
+    meta: {
+      layout: 'staffAdmin',
+      title: 'Jam Operasional & Hari Libur',
+      requiresAuth: true,
+      roles: ['ADMIN'],
+    },
+  },
+  {
+    path: '/admin/settings',
+    name: 'admin-settings',
+    component: () => import('@/views/admin/SettingsView.vue'),
+    meta: {
+      layout: 'staffAdmin',
+      title: 'Pengaturan Sistem',
+      requiresAuth: true,
+      roles: ['STAFF', 'ADMIN'],
+    },
+  },
+
+  // Rute Admin Fase 15 (placeholder sementara sampai Fase 15 dikerjakan)
   {
     path: '/admin/dashboard',
     name: 'admin-dashboard',
@@ -153,144 +298,12 @@ const routes: RouteRecordRaw[] = [
     },
   },
   {
-    path: '/admin/fines',
-    name: 'admin-fines',
-    component: () => import('@/views/admin/PhasePlaceholderView.vue'),
-    meta: {
-      layout: 'staffAdmin',
-      title: 'Manajemen Denda',
-      requiresAuth: true,
-      roles: ['STAFF', 'ADMIN'],
-    },
-  },
-  {
-    path: '/admin/books',
-    name: 'admin-books',
-    component: () => import('@/views/admin/PhasePlaceholderView.vue'),
-    meta: {
-      layout: 'staffAdmin',
-      title: 'Master Buku',
-      requiresAuth: true,
-      roles: ['STAFF', 'ADMIN'],
-    },
-  },
-  {
-    path: '/admin/books/new',
-    name: 'admin-books-new',
-    component: () => import('@/views/admin/PhasePlaceholderView.vue'),
-    meta: {
-      layout: 'staffAdmin',
-      title: 'Tambah Buku',
-      requiresAuth: true,
-      roles: ['STAFF', 'ADMIN'],
-    },
-  },
-  {
-    path: '/admin/books/:id',
-    name: 'admin-books-manage',
-    component: () => import('@/views/admin/PhasePlaceholderView.vue'),
-    meta: {
-      layout: 'staffAdmin',
-      title: 'Kelola Buku & Eksemplar',
-      requiresAuth: true,
-      roles: ['STAFF', 'ADMIN'],
-    },
-  },
-  {
-    path: '/admin/print-labels',
-    name: 'admin-print-labels',
-    component: () => import('@/views/admin/PhasePlaceholderView.vue'),
-    meta: {
-      layout: 'print',
-      title: 'Cetak Label QR',
-      requiresAuth: true,
-      roles: ['STAFF', 'ADMIN'],
-    },
-  },
-  {
-    path: '/admin/categories',
-    name: 'admin-categories',
-    component: () => import('@/views/admin/PhasePlaceholderView.vue'),
-    meta: {
-      layout: 'staffAdmin',
-      title: 'Kategori Buku',
-      requiresAuth: true,
-      roles: ['STAFF', 'ADMIN'],
-    },
-  },
-  {
-    path: '/admin/racks',
-    name: 'admin-racks',
-    component: () => import('@/views/admin/PhasePlaceholderView.vue'),
-    meta: {
-      layout: 'staffAdmin',
-      title: 'Lokasi Rak',
-      requiresAuth: true,
-      roles: ['STAFF', 'ADMIN'],
-    },
-  },
-  {
-    path: '/admin/users',
-    name: 'admin-users',
-    component: () => import('@/views/admin/PhasePlaceholderView.vue'),
-    meta: {
-      layout: 'staffAdmin',
-      title: 'Master Pengguna',
-      requiresAuth: true,
-      roles: ['STAFF', 'ADMIN'],
-    },
-  },
-  {
-    path: '/admin/users/:id',
-    name: 'admin-user-detail',
-    component: () => import('@/views/admin/PhasePlaceholderView.vue'),
-    meta: {
-      layout: 'staffAdmin',
-      title: 'Detail Pengguna',
-      requiresAuth: true,
-      roles: ['STAFF', 'ADMIN'],
-    },
-  },
-  {
-    path: '/admin/reviews',
-    name: 'admin-reviews',
-    component: () => import('@/views/admin/PhasePlaceholderView.vue'),
-    meta: {
-      layout: 'staffAdmin',
-      title: 'Moderasi Ulasan',
-      requiresAuth: true,
-      roles: ['STAFF', 'ADMIN'],
-    },
-  },
-  {
     path: '/admin/reports',
     name: 'admin-reports',
     component: () => import('@/views/admin/PhasePlaceholderView.vue'),
     meta: {
       layout: 'staffAdmin',
       title: 'Laporan & Ekspor CSV',
-      requiresAuth: true,
-      roles: ['STAFF', 'ADMIN'],
-    },
-  },
-  {
-    path: '/admin/operating-hours',
-    name: 'admin-operating-hours',
-    component: () => import('@/views/admin/PhasePlaceholderView.vue'),
-    meta: {
-      layout: 'staffAdmin',
-      title: 'Jam Operasional & Hari Libur',
-      requiresAuth: true,
-      roles: ['ADMIN'],
-    },
-  },
-  {
-    path: '/admin/settings',
-    name: 'admin-settings',
-    component: () => import('@/views/admin/PhasePlaceholderView.vue'),
-    meta: {
-      layout: 'staffAdmin',
-      title: 'Pengaturan Sistem',
       requiresAuth: true,
       roles: ['STAFF', 'ADMIN'],
     },
