@@ -263,6 +263,7 @@ export type { AuthUserDto, MemberCardDto, UserDetailDto, UserListItemDto } from 
 
 export type {
   BookCopiesSummaryDto,
+  BookDetailCopyDto,
   BookDetailDto,
   BookListItemDto,
   CategoryDto,

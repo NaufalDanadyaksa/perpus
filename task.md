@@ -361,42 +361,42 @@
 ## Fase 6 — Katalog: Kategori, Rak, Buku, Eksemplar, Cover & Label QR (Backend)
 
 ### 6.1 Modul `categories` & `racks`
-- [ ] `GET /categories` (publik): daftar urut nama + `bookCount` via `_count: { select: { books: true } }`.
-- [ ] `POST/PATCH/DELETE /categories/:id` (STAFF/ADMIN): slug otomatis `slugify(name)`; jika slug bentrok, cari slug serupa dalam 1 query (`startsWith`) lalu beri suffix `-2`, `-3`; nama duplikat → 409 `CATEGORY_EXISTS`; delete meng-cascade relasi `book_categories` (buku tetap ada); audit.
-- [ ] `GET /racks` (publik) + `bookCount`; `POST/PATCH/DELETE` (STAFF/ADMIN): `code` unik → 409 `RACK_CODE_EXISTS`; delete → `books.rackId` menjadi null; audit.
-- [ ] Test: guest bisa GET; MEMBER POST → 403; duplikat → 409; delete rak membuat buku tanpa rak.
+- [x] `GET /categories` (publik): daftar urut nama + `bookCount` via `_count: { select: { books: true } }`.
+- [x] `POST/PATCH/DELETE /categories/:id` (STAFF/ADMIN): slug otomatis `slugify(name)`; jika slug bentrok, cari slug serupa dalam 1 query (`startsWith`) lalu beri suffix `-2`, `-3`; nama duplikat → 409 `CATEGORY_EXISTS`; delete meng-cascade relasi `book_categories` (buku tetap ada); audit.
+- [x] `GET /racks` (publik) + `bookCount`; `POST/PATCH/DELETE` (STAFF/ADMIN): `code` unik → 409 `RACK_CODE_EXISTS`; delete → `books.rackId` menjadi null; audit.
+- [x] Test: guest bisa GET; MEMBER POST → 403; duplikat → 409; delete rak membuat buku tanpa rak.
 
 ### 6.2 Upload cover (`config/multer.ts`)
-- [ ] `ALLOWED = { '.jpg': ['image/jpeg'], '.jpeg': ['image/jpeg'], '.png': ['image/png'], '.webp': ['image/webp'] }` (mapping table).
-- [ ] `fileFilter`: ekstensi (`path.extname(original).toLowerCase()` — boleh karena bukan QR) **dan** mimetype harus cocok → jika tidak, `AppError('INVALID_FILE_TYPE', 'Format gambar harus JPG, PNG, atau WEBP')`.
-- [ ] `storage`: `destination` = `env.UPLOAD_DIR` absolut; `filename` = `${randomUUID()}${ext}`; `limits: { fileSize: env.UPLOAD_MAX_BYTES, files: 1, fields: 5 }`.
-- [ ] Helper `lib/files.ts`: `deleteCoverFile(coverUrl)` → resolve path, pastikan masih berada di dalam `UPLOAD_DIR` (cegah traversal), `fs.promises.unlink` dengan `catch` ENOENT.
+- [x] `ALLOWED = { '.jpg': ['image/jpeg'], '.jpeg': ['image/jpeg'], '.png': ['image/png'], '.webp': ['image/webp'] }` (mapping table).
+- [x] `fileFilter`: ekstensi (`path.extname(original).toLowerCase()` — boleh karena bukan QR) **dan** mimetype harus cocok → jika tidak, `AppError('INVALID_FILE_TYPE', 'Format gambar harus JPG, PNG, atau WEBP')`.
+- [x] `storage`: `destination` = `env.UPLOAD_DIR` absolut; `filename` = `${randomUUID()}${ext}`; `limits: { fileSize: env.UPLOAD_MAX_BYTES, files: 1, fields: 5 }`.
+- [x] Helper `lib/files.ts`: `deleteCoverFile(coverUrl)` → resolve path, pastikan masih berada di dalam `UPLOAD_DIR` (cegah traversal), `fs.promises.unlink` dengan `catch` ENOENT.
 
 ### 6.3 Modul `books` — repository & katalog
-- [ ] `books.repository.ts#buildCatalogWhere(query)` → `Prisma.BookWhereInput` sesuai plan §8.6.
-- [ ] `findCatalogPage(query)`:
+- [x] `books.repository.ts#buildCatalogWhere(query)` → `Prisma.BookWhereInput` sesuai plan §8.6.
+- [x] `findCatalogPage(query)`:
   - Sort non-popular: `Promise.all([book.count({ where }), book.findMany({ where, select: bookListSelect, orderBy: [sortMap[sort], { id: 'asc' }], skip, take })])`. `sortMap = { newest: { createdAt: 'desc' }, title: { title: 'asc' }, rating: { averageRating: 'desc' } }`.
   - `bookListSelect` memuat `_count: { select: { copies: true } }`, `categories: { select: { category: { select: { id, name, slug } } } }`, `rack: { select: { id, code, name } }`.
   - Ketersediaan: 1 query `bookCopy.groupBy({ by: ['bookId'], where: { bookId: { in: ids }, status: 'AVAILABLE' }, _count: true })` → `Map`.
   - Sort `popular`: raw SQL `findPopularBookIds(filters, skip, take)` memakai `Prisma.sql` + `Prisma.join` untuk filter (search ILIKE `'%' || ${search} || '%'`, kategori `EXISTS`, rak, tahun, availability `EXISTS`), `ORDER BY loan_count DESC, b.id`; lalu `findMany where id in` dan urutkan ulang mengikuti array id.
-- [ ] `books.mapper.ts#toBookListItem` → `averageRating: Number(decimal)`, `totalCopies`, `availableCopies`, `categories` flat.
-- [ ] Test: search `"laskar"` menemukan "Laskar Pelangi" (case-insensitive); filter kategori multi; `availability=available` mengecualikan buku tanpa eksemplar AVAILABLE; sort popular sesuai jumlah loan seed; `limit=101` → 400; meta benar.
+- [x] `books.mapper.ts#toBookListItem` → `averageRating: Number(decimal)`, `totalCopies`, `availableCopies`, `categories` flat.
+- [x] Test: search `"laskar"` menemukan "Laskar Pelangi" (case-insensitive); filter kategori multi; `availability=available` mengecualikan buku tanpa eksemplar AVAILABLE; sort popular sesuai jumlah loan seed; `limit=101` → 400; meta benar.
 
 ### 6.4 Modul `books` — detail & CRUD
-- [ ] `GET /books/:id` (`optionalAuth`): 1 query detail (`include` rack, categories, `copies { select id, status, qrCode? }`), ringkasan per status dihitung di memori dari copies; `qrCode` eksemplar **hanya** disertakan jika `req.user` STAFF/ADMIN; 5 ulasan terbaru (`isHidden=false`, include user name); 6 buku serupa (kategori sama, exclude diri sendiri, urut rating) — total query tetap (tidak per-item); `viewer` untuk MEMBER: `canReview` (`loan.count where memberId & bookCopy.bookId`) + `myReview`.
-- [ ] `POST /books` (STAFF/ADMIN, JSON): validasi `rackId` & `categoryIds` ada (1 query `count` per jenis, bandingkan panjang) → `$transaction`: create book + `categories: { createMany }` → jika `initialCopies > 0`: `generateUniqueQrCodes(tx, n)` + `bookCopy.createMany` → audit `BOOK_CREATE`. ISBN duplikat → 409 `ISBN_TAKEN`.
-- [ ] `PATCH /books/:id`: jika `categoryIds` dikirim → `bookCategory.deleteMany` + `createMany` dalam transaksi; audit `BOOK_UPDATE` (field berubah saja).
-- [ ] `PUT /books/:id/cover`: route `upload.single('cover')` → service update `coverUrl = /uploads/covers/<file>`; jika buku tidak ada / DB gagal → hapus file baru; sukses → hapus file lama. `DELETE /books/:id/cover` → set null + hapus file.
-- [ ] `DELETE /books/:id`: hitung `loan.count where bookCopy.bookId & status BORROWED` → `BOOK_HAS_ACTIVE_LOANS`; `loan.count` total → `BOOK_HAS_LOAN_HISTORY`; selain itu delete (cascade copies & kategori) + hapus file cover + audit.
-- [ ] Test: guest tidak melihat `qrCode` eksemplar, STAFF melihat; create dengan `initialCopies: 5` → 5 QR unik valid; upload `.gif` → 400; upload 3MB → 413; upload `.png` sukses dan file ada di disk; hapus buku dengan riwayat → 409; MEMBER `viewer.canReview` true hanya bila pernah pinjam.
+- [x] `GET /books/:id` (`optionalAuth`): 1 query detail (`include` rack, categories, `copies { select id, status, qrCode? }`), ringkasan per status dihitung di memori dari copies; `qrCode` eksemplar **hanya** disertakan jika `req.user` STAFF/ADMIN; 5 ulasan terbaru (`isHidden=false`, include user name); 6 buku serupa (kategori sama, exclude diri sendiri, urut rating) — total query tetap (tidak per-item); `viewer` untuk MEMBER: `canReview` (`loan.count where memberId & bookCopy.bookId`) + `myReview`.
+- [x] `POST /books` (STAFF/ADMIN, JSON): validasi `rackId` & `categoryIds` ada (1 query `count` per jenis, bandingkan panjang) → `$transaction`: create book + `categories: { createMany }` → jika `initialCopies > 0`: `generateUniqueQrCodes(tx, n)` + `bookCopy.createMany` → audit `BOOK_CREATE`. ISBN duplikat → 409 `ISBN_TAKEN`.
+- [x] `PATCH /books/:id`: jika `categoryIds` dikirim → `bookCategory.deleteMany` + `createMany` dalam transaksi; audit `BOOK_UPDATE` (field berubah saja).
+- [x] `PUT /books/:id/cover`: route `upload.single('cover')` → service update `coverUrl = /uploads/covers/<file>`; jika buku tidak ada / DB gagal → hapus file baru; sukses → hapus file lama. `DELETE /books/:id/cover` → set null + hapus file.
+- [x] `DELETE /books/:id`: hitung `loan.count where bookCopy.bookId & status BORROWED` → `BOOK_HAS_ACTIVE_LOANS`; `loan.count` total → `BOOK_HAS_LOAN_HISTORY`; selain itu delete (cascade copies & kategori) + hapus file cover + audit.
+- [x] Test: guest tidak melihat `qrCode` eksemplar, STAFF melihat; create dengan `initialCopies: 5` → 5 QR unik valid; upload `.gif` → 400; upload 3MB → 413; upload `.png` sukses dan file ada di disk; hapus buku dengan riwayat → 409; MEMBER `viewer.canReview` true hanya bila pernah pinjam.
 
 ### 6.5 Modul `copies`
-- [ ] `GET /books/:id/copies` (STAFF/ADMIN): filter `status`, `include loans { where status BORROWED, select loanCode, dueDate, member { id, name, memberQrCode } }` (relasi, bukan loop), urut `createdAt`.
-- [ ] `POST /books/:id/copies`: `quantity` 1–100 → transaksi QR batch + `createMany` + `findMany` hasil → audit `COPY_CREATE` (metadata `{ quantity, qrCodes }`).
-- [ ] `PATCH /copies/:copyId`: tolak jika status sekarang `BORROWED` (`COPY_IS_BORROWED`, "Eksemplar sedang dipinjam; proses melalui pengembalian"); update status/`conditionNotes`; audit.
-- [ ] `DELETE /copies/:copyId`: tolak bila `BORROWED` atau punya riwayat loan (D8); audit.
-- [ ] `POST /copies/print-labels`: `findMany where id in` + `book { title }` + `book.rack { code }`; urutkan sesuai input; validasi semua id ditemukan (yang hilang dilaporkan di `details`); sertakan `libraryName` dari settings.
-- [ ] Test: bulk 100 → 100 QR unik & tidak bentrok dengan `memberQrCode` mana pun; ubah eksemplar BORROWED → 409; print-labels mengembalikan urutan sesuai input.
+- [x] `GET /books/:id/copies` (STAFF/ADMIN): filter `status`, `include loans { where status BORROWED, select loanCode, dueDate, member { id, name, memberQrCode } }` (relasi, bukan loop), urut `createdAt`.
+- [x] `POST /books/:id/copies`: `quantity` 1–100 → transaksi QR batch + `createMany` + `findMany` hasil → audit `COPY_CREATE` (metadata `{ quantity, qrCodes }`).
+- [x] `PATCH /copies/:copyId`: tolak jika status sekarang `BORROWED` (`COPY_IS_BORROWED`, "Eksemplar sedang dipinjam; proses melalui pengembalian"); update status/`conditionNotes`; audit.
+- [x] `DELETE /copies/:copyId`: tolak bila `BORROWED` atau punya riwayat loan (D8); audit.
+- [x] `POST /copies/print-labels`: `findMany where id in` + `book { title }` + `book.rack { code }`; urutkan sesuai input; validasi semua id ditemukan (yang hilang dilaporkan di `details`); sertakan `libraryName` dari settings.
+- [x] Test: bulk 100 → 100 QR unik & tidak bentrok dengan `memberQrCode` mana pun; ubah eksemplar BORROWED → 409; print-labels mengembalikan urutan sesuai input.
 - **Gate Fase 6:** test Fase 6 hijau; tidak ada query di dalam loop (cek manual `books.*`, `copies.*`).
 
 ---

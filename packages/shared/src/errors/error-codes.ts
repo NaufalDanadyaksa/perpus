@@ -23,8 +23,14 @@ export const ERROR_CODES = {
   EMAIL_TAKEN: { status: 409, message: 'Email sudah terdaftar' },
   ISBN_TAKEN: { status: 409, message: 'ISBN sudah terdaftar pada buku lain' },
   HOLIDAY_EXISTS: { status: 409, message: 'Tanggal hari libur sudah terdaftar' },
+  CATEGORY_EXISTS: { status: 409, message: 'Nama kategori sudah terdaftar' },
+  RACK_CODE_EXISTS: { status: 409, message: 'Kode rak sudah terdaftar' },
   DUPLICATE_RESOURCE: { status: 409, message: 'Data sudah terdaftar' },
   COPY_NOT_AVAILABLE: { status: 409, message: 'Eksemplar buku tidak tersedia untuk dipinjam' },
+  COPY_IS_BORROWED: {
+    status: 409,
+    message: 'Eksemplar sedang dipinjam; proses melalui pengembalian',
+  },
   LOAN_ALREADY_RETURNED: { status: 409, message: 'Peminjaman ini sudah dikembalikan' },
   FINE_NOT_UNPAID: { status: 409, message: 'Denda sudah lunas atau dibebaskan' },
   BOOK_HAS_ACTIVE_LOANS: {

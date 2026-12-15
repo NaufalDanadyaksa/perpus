@@ -40,12 +40,19 @@ export interface BookCopiesSummaryDto {
   lost: number;
 }
 
+export interface BookDetailCopyDto {
+  id: string;
+  status: CopyStatus;
+  qrCode?: string;
+}
+
 export interface BookDetailDto extends BookListItemDto {
   synopsis: string | null;
   isbn: string | null;
   publisher: string | null;
   pages: number | null;
   language: string;
+  copies: BookDetailCopyDto[];
   copiesSummary: BookCopiesSummaryDto;
   recentReviews: ReviewDto[];
   similarBooks: BookListItemDto[];
@@ -60,6 +67,7 @@ export interface CopyActiveLoanSummaryDto {
   loanCode: string;
   memberId: string;
   memberName: string;
+  memberQrCode: string | null;
   dueDate: DateString;
 }
 

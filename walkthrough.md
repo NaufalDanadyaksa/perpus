@@ -248,3 +248,41 @@ pnpm lint                            # 0 errors, 0 warnings
 pnpm format:check                    # All matched files use Prettier code style!
 pnpm test                            # @perpus/shared 29/29 + @perpus/api 53/53 (11 files) = 82/82 passed
 ```
+
+
+---
+
+## Fase 6 — Katalog: Kategori, Rak, Buku, Eksemplar, Cover & Label QR (Backend)
+
+### 1. Perubahan Utama
+- **Pembaruan `@perpus/shared`:** menambahkan error code `CATEGORY_EXISTS`, `RACK_CODE_EXISTS`, `COPY_IS_BORROWED` (`409`), menambah `BookDetailCopyDto` (`copies[]` dengan `qrCode?`) pada `BookDetailDto`, dan `memberQrCode` pada `CopyActiveLoanSummaryDto`, lalu build ulang `@perpus/shared`.
+- **6.1 Modul `categories` & `racks` (`apps/api/src/modules/categories/`, `racks/`):**
+  - `GET /api/categories` & `GET /api/racks` publik dengan `_count: { select: { books: true } }` (mendukung `search` & paginasi opsional).
+  - `POST/PATCH/DELETE` (STAFF/ADMIN) dengan slug otomatis unik (`slugify` + 1 query `startsWith` untuk suffix `-2`, `-3`), deteksi duplikat (`409 CATEGORY_EXISTS` / `RACK_CODE_EXISTS`), cascade `book_categories` & `SetNull` pada `books.rackId`, serta audit log.
+  - Integration test: `tests/integration/categories-racks.test.ts` (3 test case).
+- **6.2 Upload Cover (`apps/api/src/config/multer.ts`, `apps/api/src/lib/files.ts`):**
+  - Mapping whitelist ekstensi + mimetype (`JPG`, `JPEG`, `PNG`, `WEBP`), batas `UPLOAD_MAX_BYTES` (`2 MB`), nama file `crypto.randomUUID() + ext`.
+  - Helper `deleteCoverFile` & `deleteUploadedFile` dengan verifikasi containment direktori `UPLOAD_DIR` (anti path traversal) dan penanganan aman `ENOENT`.
+- **6.3 & 6.4 Modul `books` (`apps/api/src/modules/books/`):**
+  - `books.mapper.ts` (`bookListSelect`, `toBookListItem`, `computeCopiesSummary`, `toReviewDto`).
+  - `books.repository.ts`: `buildCatalogWhere`, `countAvailableByBookIds` (1 `groupBy`), `findCatalogPage` untuk sort `newest`/`title`/`rating` dan query SQL terparameterisasi `Prisma.sql`/`Prisma.join` untuk `sort=popular` (0 `$queryRawUnsafe`), serta `findSimilarBooks`.
+  - `books.service.ts`: `GET /api/books/:id` (`optionalAuth`; `qrCode` hanya tampil untuk STAFF/ADMIN; `viewer.canReview` & `myReview` untuk MEMBER; 5 ulasan terbaru non-hidden; 6 buku serupa), `POST /api/books` (validasi referensi + `initialCopies` QR batch + `ISBN_TAKEN`), `PATCH /api/books/:id` (update kategori atomik + audit `changedFields` yang benar-benar berubah), `PUT/DELETE /api/books/:id/cover` (rollback/hapus file orphan bila DB gagal, hapus file lama bila sukses), `DELETE /api/books/:id` (`BOOK_HAS_ACTIVE_LOANS` / `BOOK_HAS_LOAN_HISTORY` + hapus cover).
+  - Integration test: `tests/integration/books.test.ts` (4 test case termasuk upload `.gif` 400, 3MB 413, `.png` 200 ke disk + hapus).
+- **6.5 Modul `copies` (`apps/api/src/modules/copies/`):**
+  - `GET /api/books/:id/copies` (relasi `include` pinjaman `BORROWED` + member, tanpa loop), `POST /api/books/:id/copies` (bulk 1–100 QR batch), `PATCH /api/copies/:id` (tolak `BORROWED` → `409 COPY_IS_BORROWED`), `DELETE /api/copies/:id` (D8: `COPY_HAS_ACTIVE_LOAN`/`COPY_HAS_LOAN_HISTORY`), `POST /api/copies/print-labels` (mempertahankan urutan persis input `copyIds` + `libraryName` + laporkan ID hilang di `details`).
+  - Integration test: `tests/integration/copies.test.ts` (3 test case termasuk bulk 100 QR unik tanpa overlap member).
+
+### 2. Temuan & Perbaikan Audit (`perpus-bug-audit`)
+- **Akurasi audit `BOOK_UPDATE` (`books.service.ts`):** sebelumnya `changedFields` mencatat seluruh `Object.keys(input)` meski nilai field tidak berubah; diperbaiki dengan membandingkan field skalar & daftar `categoryIds` terhadap nilai existing sehingga audit hanya mencatat field yang benar-benar berubah.
+- **ESLint `return-await` (`books.service.ts`):** menambahkan `return await getBookDetail(...)` di dalam blok `try/catch` agar error ditangani konsisten dan lolos rule `@typescript-eslint/return-await`.
+- **Audit N+1, keamanan, & file:** 0 query di dalam loop di `categories.*`, `racks.*`, `books.*`, `copies.*`; 0 `.toUpperCase()`/`.toLowerCase()` pada kode QR; direktori `apps/api/uploads/covers/` bersih (hanya `.gitkeep`).
+
+### 3. Verifikasi Otomatis (Gate Fase 6)
+```bash
+pnpm --filter @perpus/shared build   # dist/index.js + dist/index.d.ts sukses
+pnpm --filter @perpus/api build      # dist/server.js (218.62 KB) sukses
+pnpm typecheck                       # Lulus di @perpus/shared, @perpus/api, @perpus/web
+pnpm lint                            # 0 errors, 0 warnings
+pnpm format:check                    # All matched files use Prettier code style!
+pnpm test                            # @perpus/shared 29/29 + @perpus/api 63/63 (14 files) = 92/92 passed
+```
