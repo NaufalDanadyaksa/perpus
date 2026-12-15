@@ -1,4 +1,5 @@
 import type { AuditAction } from '../constants/audit.js';
+import type { Role } from '../constants/enums.js';
 import type { DateString, DayOfWeek } from '../utils/date.js';
 import type { OperatingStatusResult } from '../utils/operational-day.js';
 
@@ -89,6 +90,7 @@ export interface AuditLogDto {
   id: string;
   actorId: string | null;
   actorName: string | null;
+  actorRole: Role | null;
   action: AuditAction;
   entityType: string;
   entityId: string | null;

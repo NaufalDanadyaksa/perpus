@@ -149,3 +149,102 @@ Verifikasi PostgreSQL (`psql` pada `perpus_db`):
 - `SELECT 'aB12c' = 'Ab12c'` → `f` (case-sensitive deterministik).
 - `INSERT INTO reviews ... rating = 6` → ditolak dengan `violates check constraint "reviews_rating_range"`.
 - `qr_overlap` lintas `users.memberQrCode` dan `book_copies.qrCode` = `0` (62 `AVAILABLE`, 2 `BORROWED`, 1 `DAMAGED`, 1 `LOST`).
+
+
+---
+
+## Fase 4 — Kerangka API, Middleware & Test Harness
+
+### 1. Perubahan Utama
+- **Dependensi & Script (`apps/api/package.json`, `apps/api/tsconfig.json`, `apps/api/.env.example`):**
+  - Dipasang runtime deps: `express@^5.3.0`, `zod@^4.6.7`, `jsonwebtoken@^9.0.3`, `cookie-parser@^1.4.7`, `helmet@^9.0.0`, `cors@^2.8.6`, `express-rate-limit@^8.7.6`, `multer@^2.5.0`, `node-cron@^4.6.0`, `pino@^10.4.0`, `pino-http@^11.0.0`.
+  - Dipasang dev deps: `tsup@^9.0.0`, `supertest@^7.3.2`, `pino-pretty`, `@types/express`, `@types/jsonwebtoken`, `@types/cookie-parser`, `@types/cors`, `@types/multer`, `@types/supertest`.
+  - Ditambahkan script `dev`, `build`, `start`, `job:reminders`, serta cakupan `tests/**/*.ts` dan `vitest.config.ts` pada `tsconfig.json` & `lint`.
+  - Di `@perpus/shared` (`src/errors/error-codes.ts`): status `FILE_TOO_LARGE` diselaraskan dari `400` ke `413` sesuai `implementation_plan.md` §7.1 dan `task.md` §4.3, lalu `@perpus/shared` di-build ulang.
+- **Konfigurasi & Library Inti (`apps/api/src/`):**
+  - `config/env.ts`: validasi Zod penuh (termasuk validasi zona waktu IANA untuk `APP_TIMEZONE`, boolean parser `TRUST_PROXY`/`CRON_ENABLED`/`DEBUG_SQL`, `JWT_ACCESS_SECRET` min 32 char, `BCRYPT_ROUNDS` 10–12) dengan `process.exit(1)` jika gagal.
+  - `lib/response.ts` (`sendSuccess<T, M>`), `lib/clock.ts` (`now`, `todayLocal`, `setClockForTesting`, `resetClock`), `lib/logger.ts` (`pino` dengan redact header auth/cookie/password + `pino-pretty` khusus development, `silent` saat test), `lib/request-context.ts` (`getClientIp` dengan normalisasi IPv6-mapped IPv4).
+- **Middleware (`apps/api/src/middlewares/` & `src/types/express.d.ts`):**
+  - `validate.ts` (`validate`, `getValidated` bertipe ketat tanpa mutasi `req.query` Express 5), `authenticate.ts` (`authenticate`, `optionalAuth` dengan verifikasi `HS256` eksplisit & Zod payload), `require-role.ts`, `rate-limit.ts` (`loginLimiter` 10/15m, `registerLimiter` 5/60m, `skip` di `test`), `error-handler.ts` (`AppError`, `ZodError`, Prisma `P2002`/`P2025`/`P2003`, `MulterError`, `PayloadTooLargeError` 413, `SyntaxError` JSON 400, fallback 500 tanpa stack), `not-found.ts` (404 `NOT_FOUND`).
+  - Unit test: `validate.test.ts` (4 test), `error-handler.test.ts` (10 test), `auth-middleware.test.ts` (4 test).
+- **App & Server (`apps/api/src/`):**
+  - `routes.ts` (router modul terpusat), `app.ts` (`createApp` dengan `x-powered-by` nonaktif, `trust proxy` kondisional, `helmet`, `cors` credentials, JSON limit `100kb`, `cookie-parser`, `pino-http`, auto-create `uploads/covers`, static `/uploads` `dotfiles: 'deny'`, `GET /api/health` dengan `SELECT 1`), `server.ts` (listener + graceful shutdown `SIGINT`/`SIGTERM` menutup HTTP server & `prisma.$disconnect()`).
+- **Test Harness Integrasi (`apps/api/vitest.config.ts` & `apps/api/tests/`):**
+  - `vitest.config.ts`: `pool: 'forks'`, `maxWorkers: 1`, `fileParallelism: false`, `DATABASE_URL = DATABASE_URL_TEST`, `BCRYPT_ROUNDS = 10`, `CRON_ENABLED = false`, `testTimeout: 20000`.
+  - `tests/setup.ts`: pengaman `assertSafeTestDatabase()` (`perpus_test`), 1 statement `TRUNCATE ... RESTART IDENTITY CASCADE` untuk seluruh 17 tabel domain, seed minimum (9 settings, 7 operating hours, 1 admin, 1 staff), reset clock & disconnect Prisma di `afterAll`.
+  - `tests/helpers/`: `factories.ts` (`createMember`, `createBookWithCopies`, `createLoan`, `createFine`), `auth.ts` (`loginAs`, `issueTestSession`, `authHeader`), `clock.ts` (`freezeDate`, `freezeTime`, `unfreezeClock`).
+  - `tests/integration/health.test.ts` (5 test: healthcheck + clock mock, header keamanan, 404 standar, JSON invalid 400, verifikasi seed minimum + factory/auth helpers).
+
+### 2. Temuan & Perbaikan Audit (`perpus-bug-audit`)
+- **Chained `validate` overwrite:** `validate.ts` sebelumnya menimpa `res.locals.validated`; diperbaiki dengan merge `{ ...res.locals.validated, ...validated }` dan ditambahkan unit test verifikasi chaining.
+- **Oversized JSON payload (413):** `body-parser` melempar `entity.too.large` (bukan `SyntaxError`/`MulterError`); ditambahkan deteksi eksplisit di `error-handler.ts` agar mengembalikan HTTP `413` standar alih-alih `500`, lengkap dengan unit test.
+- **Prisma 7 PG Adapter `P2002` metadata:** ditambahkan ekstraksi fallback `meta.driverAdapterError.cause.constraint.fields` selain `meta.target`.
+- **Express `headersSent` guard:** `error-handler.ts` mendelegasikan ke `next(err)` jika header sudah terkirim.
+- **Static uploads root:** `resolveUploadsStaticRoot()` diturunkan dari `path.dirname(resolveUploadDir())` agar tetap sinkron jika `UPLOAD_DIR` dikustomisasi.
+- **RFC Bearer auth scheme:** `authenticate.ts` mencocokkan skema `Bearer` secara case-insensitive (`/^Bearer$/i`) tanpa menyentuh payload token/QR.
+- **ESLint strictTypeChecked:** `jwt.sign` memakai opsi `subject` (menghindari tabrakan rule `@typescript-eslint/no-deprecated` pada properti `sub`), dan `sendSuccess` mengembalikan `ApiSuccess<T, M>` agar bebas `no-unsafe-return` & `no-unnecessary-type-parameters`.
+- **Audit QR & N+1:** grep memastikan 0 pemanggilan `.toUpperCase()`/`.toLowerCase()` pada QR, 0 `any`/`@ts-ignore`/`$queryRawUnsafe`, dan 0 query N+1.
+
+### 3. Verifikasi Otomatis & Smoke Check Live (Gate Fase 4)
+```bash
+pnpm --filter @perpus/shared build   # dist/index.js + dist/index.d.ts sukses
+pnpm --filter @perpus/api build      # dist/server.js (122.83 KB) sukses
+pnpm typecheck                       # Lulus di @perpus/shared, @perpus/api, @perpus/web
+pnpm lint                            # 0 errors, 0 warnings
+pnpm format:check                    # All matched files use Prettier code style!
+pnpm test                            # @perpus/shared 29/29 + @perpus/api 29/29 = 58/58 passed
+```
+
+Smoke check live server (`pnpm --filter @perpus/api dev`):
+- `curl -i http://localhost:3000/api/health` → `HTTP/1.1 200 OK`, tanpa `X-Powered-By`, header Helmet & CORS (`http://localhost:5173`, `credentials: true`) aktif, body `{"success":true,"message":"Layanan berjalan normal","data":{"status":"ok","database":"up","timestamp":"..."}}`.
+- `curl -i http://localhost:3000/api/xyz` → `HTTP/1.1 404 Not Found`, body `{"success":false,"error":{"code":"NOT_FOUND","message":"Endpoint tidak ditemukan","details":[]}}`.
+
+
+---
+
+## Fase 5 — Auth, Users, Settings, Jam Operasional, Hari Libur & Audit (Backend)
+
+### 1. Perubahan Utama
+- **Pembaruan `@perpus/shared`:** menambahkan error code `HOLIDAY_EXISTS` (`409`) di `src/errors/error-codes.ts` dan field `actorRole: Role | null` pada `AuditLogDto` di `src/types/operations.ts`, lalu build ulang `@perpus/shared`.
+- **5.1 Service Pendukung Lintas Modul (`apps/api/src/`):**
+  - `modules/audit-logs/audit.service.ts` (`recordAudit` + `listAuditLogs` dengan paginasi, filter actor/action/entityType/rentang tanggal WIB, serta `include actor { id, name, role }`).
+  - `modules/settings/settings.service.ts` (`getSettings` dengan validasi per key + fallback default & warn log, `getPublicSettings`, `updateSettings` batch `$transaction([...upserts, audit])` mencatat diff `{ before, after }`).
+  - `modules/operating-hours/calendar.service.ts` (`getOperatingCalendar` 2 query paralel default rentang `today-30` s.d. `today+400`).
+  - `modules/notifications/notification.service.ts` (`notify` & `notifyMany` dengan `createMany({ skipDuplicates: true })` untuk idempotensi `referenceKey`).
+  - `lib/document-number.ts` (`nextDocumentNumbers` dengan `INSERT ... ON CONFLICT DO UPDATE ... RETURNING value` atomik).
+  - Integration test: `tests/integration/document-number.test.ts` (20 panggilan paralel menghasilkan 20 nomor unik berurutan + alokasi batch `RC`).
+- **5.2 Modul `auth` (`apps/api/src/modules/auth/`):**
+  - `auth.mapper.ts`, `token.service.ts` (JWT HS256, refresh token SHA-256 cookie `HttpOnly; SameSite=Lax; Path=/api/auth`, rotasi atomik, jendela race 10 detik → `TOKEN_EXPIRED`, deteksi reuse pasca-rotasi → revoke seluruh token user), `auth.service.ts` (register + QR generator + bcrypt di luar transaksi + audit, login anti-timing `DUMMY_PASSWORD_HASH` + izin login `SUSPENDED`, refresh, logout idempoten, `getMe` + `MemberCardDto`, `updateMe`, `changePassword` + revoke token lama + sesi baru), `auth.controller.ts`, `auth.routes.ts`.
+  - Integration test: `tests/integration/auth.test.ts` (8 test case).
+- **5.3 Modul `users` (`apps/api/src/modules/users/`):**
+  - `users.repository.ts` (pencarian name/email/phone case-insensitive + `memberQrCode` exact case-sensitive bila cocok `isValidQrCode`), `users.service.ts` (pembatasan STAFF ke `MEMBER`, proteksi ubah role/status/hapus diri sendiri, suspend → revoke token + notifikasi `ACCOUNT_STATUS` + audit `USER_STATUS_CHANGE`, cek riwayat `loan`/`fine`/`review`/`loanRenewal` → `409 USER_HAS_HISTORY`), `users.controller.ts`, `users.routes.ts`.
+  - Integration test: `tests/integration/users.test.ts` (6 test case).
+- **5.4 Modul `settings` (`apps/api/src/modules/settings/`):**
+  - `settings.controller.ts`, `settings.routes.ts` (`GET /api/settings` `optionalAuth` subset publik vs lengkap, `PUT /api/settings` ADMIN only).
+  - Integration test: `tests/integration/settings.test.ts` (3 test case).
+- **5.5 Modul `operating-hours` & `holidays` (`apps/api/src/modules/operating-hours/`, `holidays/`):**
+  - `operating-hours.service.ts` (`GET /api/operating-hours` urut Senin→Minggu + `getOperatingStatus` + ≤10 `upcomingHolidays`; `PUT /api/operating-hours` batch upsert 7 hari + audit), `controller.ts`, `routes.ts`.
+  - `holidays.service.ts` (`GET /api/holidays` filter `year`/`from`/`to` urut `date asc` sebagai `DateString`; `POST /api/holidays` duplikat → `409 HOLIDAY_EXISTS` + audit; `DELETE /api/holidays/:id` + audit), `controller.ts`, `routes.ts`.
+  - Integration test: `tests/integration/operating-holidays.test.ts` (3 test case).
+- **5.6 Modul `audit-logs` & Routing (`apps/api/src/modules/audit-logs/`, `apps/api/src/routes.ts`):**
+  - `audit-logs.controller.ts`, `audit-logs.routes.ts` (`GET /api/audit-logs` ADMIN only), mount keenam router di `src/routes.ts`.
+  - Integration test: `tests/integration/audit-logs.test.ts` (2 test case).
+
+### 2. Temuan & Perbaikan Audit (`perpus-bug-audit`)
+- **Reuse detection vs explicit revocation (`token.service.ts`):** sebelumnya token yang direvoke eksplisit (via `changePassword`/`logout` dengan `replacedById === null`) ikut memicu `revokeAllUserTokens` saat dipresentasikan kembali, sehingga mencabut token baru hasil `changePassword`. Diperbaiki agar `revokeAllUserTokens` hanya dipicu untuk reuse token yang sudah dirotasi (`replacedById !== null`) di luar jendela race 10 detik.
+- **`express-rate-limit` deprecation (`rate-limit.ts`):** diganti dari default import ke named import `{ rateLimit }`.
+- **Penghapusan type assertion tidak perlu:** menghilangkan `as Date` pada `holidays.service.ts` dan `as Record<string, unknown>` pada `audit.service.ts`.
+- **Audit keamanan & N+1:**
+  - `grep -rn "passwordHash" apps/api/src` (di luar `src/generated/prisma`): hanya muncul di `logger.ts` (redact), `auth.service.ts` (register/login/change-password), dan `users.service.ts` (write-only saat create); tidak pernah masuk `select` publik atau respons API.
+  - `grep -rn "toUpperCase\|toLowerCase" apps/api/src apps/api/tests`: 0 pemanggilan pada kode QR.
+  - Seluruh query list memakai paginasi server-side dan 0 query N+1.
+
+### 3. Verifikasi Otomatis (Gate Fase 5)
+```bash
+pnpm --filter @perpus/shared build   # dist/index.js + dist/index.d.ts sukses
+pnpm --filter @perpus/api build      # dist/server.js (170.68 KB) sukses
+pnpm typecheck                       # Lulus di @perpus/shared, @perpus/api, @perpus/web
+pnpm lint                            # 0 errors, 0 warnings
+pnpm format:check                    # All matched files use Prettier code style!
+pnpm test                            # @perpus/shared 29/29 + @perpus/api 53/53 (11 files) = 82/82 passed
+```

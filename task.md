@@ -251,43 +251,43 @@
 ## Fase 4 — Kerangka API, Middleware & Test Harness
 
 ### 4.1 Dependensi & script api
-- [ ] Pasang dependency versi terbaru: `express@^5.3.0`, `zod@^4.6.7`, `bcryptjs@^3.0.3`, `jsonwebtoken@^9.0.3`, `cookie-parser@^1.4.7`, `helmet@^9.0.0`, `cors@^2.8.6`, `express-rate-limit@^8.7.6`, `multer@^2.5.0`, `node-cron@^4.6.0`, `pino@^10.4.0`, `pino-http@^11.0.0`, `dotenv@^18.0.10`.
-- [ ] Pasang dev versi terbaru: `tsx@^4.23.16`, `tsup@^9.0.0`, `vitest@^5.1.2`, `supertest@^7.3.2`, `pino-pretty`, `@types/express`, `@types/jsonwebtoken`, `@types/cookie-parser`, `@types/cors`, `@types/multer`, `@types/supertest` (`bcryptjs@3` & `node-cron@4` sudah menyertakan tipe TS bawaan).
-- [ ] Script: `dev: tsx watch --env-file=.env src/server.ts`, `build: tsup src/server.ts --format esm --clean` (+ `noExternal: ['@perpus/shared']` opsional), `start: node --env-file=.env dist/server.js`, `typecheck: tsc --noEmit`, `test: vitest run`, `job:reminders: tsx --env-file=.env scripts/run-reminders.ts`.
+- [x] Pasang dependency versi terbaru: `express@^5.3.0`, `zod@^4.6.7`, `bcryptjs@^3.0.3`, `jsonwebtoken@^9.0.3`, `cookie-parser@^1.4.7`, `helmet@^9.0.0`, `cors@^2.8.6`, `express-rate-limit@^8.7.6`, `multer@^2.5.0`, `node-cron@^4.6.0`, `pino@^10.4.0`, `pino-http@^11.0.0`, `dotenv@^18.0.10`.
+- [x] Pasang dev versi terbaru: `tsx@^4.23.16`, `tsup@^9.0.0`, `vitest@^5.1.2`, `supertest@^7.3.2`, `pino-pretty`, `@types/express`, `@types/jsonwebtoken`, `@types/cookie-parser`, `@types/cors`, `@types/multer`, `@types/supertest` (`bcryptjs@3` & `node-cron@4` sudah menyertakan tipe TS bawaan).
+- [x] Script: `dev: tsx watch --env-file=.env src/server.ts`, `build: tsup src/server.ts --format esm --clean --no-config`, `start: node --env-file=.env dist/server.js`, `typecheck: tsc --noEmit`, `test: vitest run`, `job:reminders: tsx --env-file=.env scripts/run-reminders.ts`.
 - **Verifikasi:** `pnpm --filter @perpus/api typecheck` lulus.
 
 ### 4.2 Konfigurasi & library inti
-- [ ] `src/config/env.ts`: schema Zod untuk seluruh variabel plan §4.3 (`PORT` coerce int, `JWT_ACCESS_SECRET` min 32, `BCRYPT_ROUNDS` 10–12, `CRON_ENABLED` boolean, `APP_TIMEZONE` default `Asia/Jakarta`); `process.exit(1)` dengan pesan jelas jika gagal.
-- [ ] `src/lib/app-error.ts`: `class AppError extends Error { code: ErrorCode; status: number; details: unknown[] }`, konstruktor `(code, message?, details?)` mengambil default dari `ERROR_CODES`.
-- [ ] `src/lib/response.ts`: `sendSuccess<T>(res, data, opts?: { message?: string; meta?: PaginatedMeta; status?: number })` → `{ success: true, message, data, meta? }`.
-- [ ] `src/lib/clock.ts`: `now(): Date`, `todayLocal(): DateString` (pakai `env.APP_TIMEZONE`), plus `setClockForTesting(fn)` / `resetClock()`.
-- [ ] `src/lib/logger.ts`: pino dengan `redact: ['req.headers.authorization', 'req.headers.cookie', '*.password', '*.passwordHash', '*.currentPassword', '*.newPassword']`, transport `pino-pretty` hanya di development.
-- [ ] `src/lib/request-context.ts`: helper `getClientIp(req)`.
+- [x] `src/config/env.ts`: schema Zod untuk seluruh variabel plan §4.3 (`PORT` coerce int, `JWT_ACCESS_SECRET` min 32, `BCRYPT_ROUNDS` 10–12, `CRON_ENABLED` boolean, `APP_TIMEZONE` default `Asia/Jakarta`); `process.exit(1)` dengan pesan jelas jika gagal.
+- [x] `src/lib/app-error.ts`: `class AppError extends Error { code: ErrorCode; status: number; details: unknown[] }`, konstruktor `(code, message?, details?)` mengambil default dari `ERROR_CODES`.
+- [x] `src/lib/response.ts`: `sendSuccess<T>(res, data, opts?: { message?: string; meta?: PaginatedMeta; status?: number })` → `{ success: true, message, data, meta? }`.
+- [x] `src/lib/clock.ts`: `now(): Date`, `todayLocal(): DateString` (pakai `env.APP_TIMEZONE`), plus `setClockForTesting(fn)` / `resetClock()`.
+- [x] `src/lib/logger.ts`: pino dengan `redact: ['req.headers.authorization', 'req.headers.cookie', '*.password', '*.passwordHash', '*.currentPassword', '*.newPassword']`, transport `pino-pretty` hanya di development.
+- [x] `src/lib/request-context.ts`: helper `getClientIp(req)`.
 - **Verifikasi:** typecheck lulus.
 
 ### 4.3 Middleware
-- [ ] `middlewares/validate.ts`: `validate({ body?, query?, params? })` → parse dengan `safeParse`, gagal → `AppError('VALIDATION_ERROR', 'Data yang dikirim tidak valid', issues.map(i => ({ path: i.path.join('.'), message: i.message })))`; sukses → simpan ke `res.locals.validated = { body, query, params }`. Sediakan helper bertipe `getValidated<TBody, TQuery, TParams>(res)` agar controller tidak memakai `any`. (Express 5: `req.query` read-only — jangan menimpa.)
-- [ ] `middlewares/authenticate.ts`: baca `Authorization: Bearer <token>`, `jwt.verify` (algoritma `HS256` eksplisit), `TokenExpiredError` → `TOKEN_EXPIRED`, lainnya → `UNAUTHENTICATED`; set `req.user = { id, role }` (augmentasi tipe di `src/types/express.d.ts`). `optionalAuth`: sama tapi tidak error jika header kosong; token invalid tetap diabaikan (anggap guest).
-- [ ] `middlewares/require-role.ts`: `requireRole(...roles: Role[])` → 401 jika `req.user` kosong, 403 `FORBIDDEN` jika role tidak termasuk.
-- [ ] `middlewares/rate-limit.ts`: `loginLimiter` (windowMs 15 menit, limit 10), `registerLimiter` (60 menit, limit 5), `standardHeaders: 'draft-7'`, `handler` mengembalikan bentuk error standar `RATE_LIMITED`. Nonaktifkan (`skip`) saat `NODE_ENV=test`.
-- [ ] `middlewares/error-handler.ts`: mapping plan §7.1 (AppError, ZodError, Prisma `P2002`→409 dengan field dari `meta.target`, `P2025`→404, `P2003`→409, `MulterError` `LIMIT_FILE_SIZE`→413 `FILE_TOO_LARGE`, `SyntaxError` body JSON→400); log error 5xx dengan pino; produksi tidak menyertakan stack.
-- [ ] `middlewares/not-found.ts`: 404 `NOT_FOUND` "Endpoint tidak ditemukan".
+- [x] `middlewares/validate.ts`: `validate({ body?, query?, params? })` → parse dengan `safeParse`, gagal → `AppError('VALIDATION_ERROR', 'Data yang dikirim tidak valid', issues.map(i => ({ path: i.path.join('.'), message: i.message })))`; sukses → simpan ke `res.locals.validated = { body, query, params }`. Sediakan helper bertipe `getValidated<TBody, TQuery, TParams>(res)` agar controller tidak memakai `any`. (Express 5: `req.query` read-only — jangan menimpa.)
+- [x] `middlewares/authenticate.ts`: baca `Authorization: Bearer <token>`, `jwt.verify` (algoritma `HS256` eksplisit), `TokenExpiredError` → `TOKEN_EXPIRED`, lainnya → `UNAUTHENTICATED`; set `req.user = { id, role }` (augmentasi tipe di `src/types/express.d.ts`). `optionalAuth`: sama tapi tidak error jika header kosong; token invalid tetap diabaikan (anggap guest).
+- [x] `middlewares/require-role.ts`: `requireRole(...roles: Role[])` → 401 jika `req.user` kosong, 403 `FORBIDDEN` jika role tidak termasuk.
+- [x] `middlewares/rate-limit.ts`: `loginLimiter` (windowMs 15 menit, limit 10), `registerLimiter` (60 menit, limit 5), `standardHeaders: 'draft-7'`, `handler` mengembalikan bentuk error standar `RATE_LIMITED`. Nonaktifkan (`skip`) saat `NODE_ENV=test`.
+- [x] `middlewares/error-handler.ts`: mapping plan §7.1 (AppError, ZodError, Prisma `P2002`→409 dengan field dari `meta.target`, `P2025`→404, `P2003`→409, `MulterError` `LIMIT_FILE_SIZE`→413 `FILE_TOO_LARGE`, `SyntaxError` body JSON→400); log error 5xx dengan pino; produksi tidak menyertakan stack.
+- [x] `middlewares/not-found.ts`: 404 `NOT_FOUND` "Endpoint tidak ditemukan".
 - **Verifikasi:** unit test `validate` & `error-handler` (tanpa DB).
 
 ### 4.4 App & server
-- [ ] `src/app.ts` → `createApp()`: `app.disable('x-powered-by')`, `app.set('trust proxy', 1)` hanya jika env `TRUST_PROXY=true`, `helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } })`, `cors({ origin: env.CORS_ORIGIN, credentials: true })`, `express.json({ limit: '100kb' })`, `cookieParser()`, `pinoHttp`, `express.static(path.resolve('uploads'), { index: false, dotfiles: 'deny', maxAge: '7d' })` di `/uploads`, `GET /api/health` (`SELECT 1` + timestamp), router per modul di `/api`, `notFound`, `errorHandler`.
-- [ ] `src/routes.ts`: satu file yang me-mount seluruh router modul (diisi bertahap per fase).
-- [ ] `src/server.ts`: `createApp().listen(env.PORT)`, log URL, start scheduler jika `CRON_ENABLED` (diisi Fase 8), handler `SIGINT`/`SIGTERM` → `server.close()`, stop cron, `prisma.$disconnect()`.
-- [ ] Buat folder `uploads/covers/` + `.gitkeep`; pastikan folder dibuat otomatis saat boot (`fs.mkdirSync(..., { recursive: true })`).
+- [x] `src/app.ts` → `createApp()`: `app.disable('x-powered-by')`, `app.set('trust proxy', 1)` hanya jika env `TRUST_PROXY=true`, `helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } })`, `cors({ origin: env.CORS_ORIGIN, credentials: true })`, `express.json({ limit: '100kb' })`, `cookieParser()`, `pinoHttp`, `express.static(path.resolve('uploads'), { index: false, dotfiles: 'deny', maxAge: '7d' })` di `/uploads`, `GET /api/health` (`SELECT 1` + timestamp), router per modul di `/api`, `notFound`, `errorHandler`.
+- [x] `src/routes.ts`: satu file yang me-mount seluruh router modul (diisi bertahap per fase).
+- [x] `src/server.ts`: `createApp().listen(env.PORT)`, log URL, start scheduler jika `CRON_ENABLED` (diisi Fase 8), handler `SIGINT`/`SIGTERM` → `server.close()`, stop cron, `prisma.$disconnect()`.
+- [x] Buat folder `uploads/covers/` + `.gitkeep`; pastikan folder dibuat otomatis saat boot (`fs.mkdirSync(..., { recursive: true })`).
 - **Verifikasi:** `pnpm --filter @perpus/api dev` → `curl localhost:3000/api/health` = `{ success: true, ... }`; `curl localhost:3000/api/xyz` = 404 format standar.
 
 ### 4.5 Test harness integrasi
-- [ ] `vitest.config.ts` api: `environment: 'node'`, `pool: 'forks'`, `poolOptions.forks.singleFork: true`, `setupFiles: ['tests/setup.ts']`, `env.DATABASE_URL = DATABASE_URL_TEST`, `testTimeout: 20000`.
-- [ ] `tests/setup.ts`: sebelum tiap file → `TRUNCATE` semua tabel (kecuali `_prisma_migrations`) dengan `RESTART IDENTITY CASCADE` dalam 1 statement, lalu seed minimum (settings default, operating hours, 1 admin, 1 staff).
-- [ ] `tests/helpers/factories.ts`: `createMember()`, `createBookWithCopies(n)`, `createLoan({...})`, `createFine(...)` (memakai prisma langsung, tetap batch).
-- [ ] `tests/helpers/auth.ts`: `loginAs(role)` → mengembalikan `{ accessToken, cookie, user }`; `authHeader(token)`.
-- [ ] `tests/helpers/clock.ts`: wrapper `setClockForTesting` untuk menetapkan "hari ini".
-- [ ] Test pertama `tests/integration/health.test.ts`.
+- [x] `vitest.config.ts` api: `environment: 'node'`, `pool: 'forks'`, `maxWorkers: 1` & `fileParallelism: false` (Vitest 5 single-fork), `setupFiles: ['tests/setup.ts']`, `env.DATABASE_URL = DATABASE_URL_TEST`, `testTimeout: 20000`.
+- [x] `tests/setup.ts`: sebelum tiap file → `TRUNCATE` semua tabel (kecuali `_prisma_migrations`) dengan `RESTART IDENTITY CASCADE` dalam 1 statement, lalu seed minimum (settings default, operating hours, 1 admin, 1 staff).
+- [x] `tests/helpers/factories.ts`: `createMember()`, `createBookWithCopies(n)`, `createLoan({...})`, `createFine(...)` (memakai prisma langsung, tetap batch).
+- [x] `tests/helpers/auth.ts`: `loginAs(role)` → mengembalikan `{ accessToken, cookie, user }`; `authHeader(token)`.
+- [x] `tests/helpers/clock.ts`: wrapper `setClockForTesting` untuk menetapkan "hari ini".
+- [x] Test pertama `tests/integration/health.test.ts`.
 - **Gate Fase 4:** `pnpm --filter @perpus/api test` hijau, server boot tanpa error, format error standar terbukti.
 
 ---
@@ -295,29 +295,29 @@
 ## Fase 5 — Auth, Users, Settings, Jam Operasional, Hari Libur & Audit (Backend)
 
 ### 5.1 Service pendukung lintas modul
-- [ ] `modules/audit-logs/audit.service.ts`: `recordAudit(db: Db, input: { actorId, action, entityType, entityId?, metadata?, ip? })` — dipanggil dengan `tx` di dalam transaksi bisnis.
-- [ ] `modules/settings/settings.service.ts`: `getSettings(db): Promise<SystemSettingsDto>` (1 query `findMany`, merge dengan `DEFAULT_SETTINGS`, parse via `systemSettingsSchema` — gagal parse → log warn & pakai default per key), `getPublicSettings(db)`.
-- [ ] `modules/operating-hours/calendar.service.ts`: `getOperatingCalendar(db, { from?, to? })` → 2 query (`operatingHour.findMany`, `holiday.findMany` rentang default today−30 s.d. today+400 hari) → `buildOperatingCalendar`.
-- [ ] `modules/notifications/notification.service.ts`: `notify(db, { userId, type, title, message, metadata?, referenceKey? })` dan `notifyMany(db, items)` (memakai `createMany`).
-- [ ] `lib/document-number.ts`: `nextDocumentNumbers(tx, prefix: 'LN' | 'RC', date: DateString, count = 1): Promise<string[]>` memakai raw SQL `INSERT INTO document_counters (key, value, "updatedAt") VALUES (${key}, ${count}, now()) ON CONFLICT (key) DO UPDATE SET value = document_counters.value + ${count}, "updatedAt" = now() RETURNING value` → hasilkan nomor `value-count+1 … value`.
+- [x] `modules/audit-logs/audit.service.ts`: `recordAudit(db: Db, input: { actorId, action, entityType, entityId?, metadata?, ip? })` — dipanggil dengan `tx` di dalam transaksi bisnis.
+- [x] `modules/settings/settings.service.ts`: `getSettings(db): Promise<SystemSettingsDto>` (1 query `findMany`, merge dengan `DEFAULT_SETTINGS`, parse via `systemSettingsSchema` — gagal parse → log warn & pakai default per key), `getPublicSettings(db)`.
+- [x] `modules/operating-hours/calendar.service.ts`: `getOperatingCalendar(db, { from?, to? })` → 2 query (`operatingHour.findMany`, `holiday.findMany` rentang default today−30 s.d. today+400 hari) → `buildOperatingCalendar`.
+- [x] `modules/notifications/notification.service.ts`: `notify(db, { userId, type, title, message, metadata?, referenceKey? })` dan `notifyMany(db, items)` (memakai `createMany`).
+- [x] `lib/document-number.ts`: `nextDocumentNumbers(tx, prefix: 'LN' | 'RC', date: DateString, count = 1): Promise<string[]>` memakai raw SQL `INSERT INTO document_counters (key, value, "updatedAt") VALUES (${key}, ${count}, now()) ON CONFLICT (key) DO UPDATE SET value = document_counters.value + ${count}, "updatedAt" = now() RETURNING value` → hasilkan nomor `value-count+1 … value`.
 - **Verifikasi:** test integrasi `document-number.test.ts`: 20 panggilan paralel menghasilkan 20 nomor unik berurutan.
 
 ### 5.2 Modul `auth`
-- [ ] `auth/token.service.ts`:
+- [x] `auth/token.service.ts`:
   - `signAccessToken(user)` (payload `{ sub, role }`, `expiresIn` env, `algorithm: 'HS256'`).
   - `issueRefreshToken(tx, userId)` → token `crypto.randomBytes(48).toString('base64url')`, simpan `sha256` hex, `expiresAt = now + 7 hari`.
-  - `rotateRefreshToken(rawToken)` → cari by hash; tidak ada/expired → `UNAUTHENTICATED`; sudah revoked: jika `revokedAt` < 10 detik lalu & punya `replacedById` → `TOKEN_EXPIRED` (race, plan E4) selain itu revoke **semua** token user + `UNAUTHENTICATED`; valid → dalam transaksi revoke lama (`revokedAt`, `replacedById`) + buat baru.
+  - `rotateRefreshToken(rawToken)` → cari by hash; tidak ada/expired → `UNAUTHENTICATED`; sudah revoked: jika `revokedAt` < 10 detik lalu & punya `replacedById` → `TOKEN_EXPIRED` (race, plan E4) selain itu (jika punya `replacedById`, yakni reuse pasca-rotasi) revoke **semua** token user + `UNAUTHENTICATED`; valid → dalam transaksi revoke lama (`revokedAt`, `replacedById`) + buat baru.
   - `revokeAllUserTokens(db, userId)`.
   - `setRefreshCookie(res, token)` / `clearRefreshCookie(res)` — opsi identik: `httpOnly: true`, `sameSite: 'lax'`, `secure: env.NODE_ENV === 'production'`, `path: '/api/auth'`, `maxAge: 7 hari`.
-- [ ] `auth/auth.service.ts`:
+- [x] `auth/auth.service.ts`:
   - `register(input)` → cek email (unik, `EMAIL_TAKEN`), `bcrypt.hash` **di luar** transaksi, lalu `$transaction`: `generateUniqueQrCodes(tx, 1)` → `user.create` (role MEMBER, status ACTIVE) dengan `select: userPublicSelect` → `issueRefreshToken` → `recordAudit('USER_CREATE', metadata { self: true })`. Tangkap `P2002` email → `EMAIL_TAKEN`.
   - `login(input)` → `findUnique` email dengan `select { ...userPublicSelect, passwordHash }`; jika tidak ada jalankan `bcrypt.compare` terhadap `DUMMY_HASH` konstan lalu `INVALID_CREDENTIALS`; sukses → access + refresh token. SUSPENDED **tetap boleh** login.
   - `refresh(rawToken)`, `logout(rawToken?)` (idempoten — tanpa cookie tetap 200).
   - `getMe(userId)` → user + `MemberCardDto` (activeLoans via `loan.count`, `maxBooksPerMember` dari settings).
   - `updateMe(userId, input)`, `changePassword(userId, input)` → verifikasi pw lama (`INVALID_CREDENTIALS` dengan pesan "Password saat ini salah"), hash baru, `revokeAllUserTokens` lalu terbitkan refresh token baru untuk sesi sekarang.
-- [ ] `auth/auth.controller.ts` & `auth/auth.routes.ts` (endpoint plan §7.3; `loginLimiter`/`registerLimiter`; `/me` & `/change-password` memakai `authenticate`).
-- [ ] Response login/register/refresh: `{ user: AuthUserDto, accessToken }` (refresh token **hanya** di cookie).
-- [ ] Test `tests/integration/auth.test.ts`:
+- [x] `auth/auth.controller.ts` & `auth/auth.routes.ts` (endpoint plan §7.3; `loginLimiter`/`registerLimiter`; `/me` & `/change-password` memakai `authenticate`).
+- [x] Response login/register/refresh: `{ user: AuthUserDto, accessToken }` (refresh token **hanya** di cookie).
+- [x] Test `tests/integration/auth.test.ts`:
   - Register sukses → 201, `memberQrCode` cocok regex, `passwordHash` tidak ada di body, cookie `refresh_token` `HttpOnly; SameSite=Lax; Path=/api/auth`.
   - Register email duplikat (beda kapitalisasi `A@x.com` vs `a@x.com`) → 409.
   - Field tak dikenal (`role: 'ADMIN'`) → 400 (tidak bisa eskalasi role).
@@ -329,32 +329,32 @@
 - **Verifikasi:** test hijau.
 
 ### 5.3 Modul `users`
-- [ ] `users.repository.ts`: `listUsers(filter, pagination)` (`where` role/status/search `OR` name/email/phone `contains insensitive`, **plus** `memberQrCode` exact equals jika `search` cocok regex QR — tanpa ubah case), `Promise.all([count, findMany(select userPublicSelect, orderBy createdAt desc)])`.
-- [ ] `users.service.ts`:
+- [x] `users.repository.ts`: `listUsers(filter, pagination)` (`where` role/status/search `OR` name/email/phone `contains insensitive`, **plus** `memberQrCode` exact equals jika `search` cocok regex QR — tanpa ubah case), `Promise.all([count, findMany(select userPublicSelect, orderBy createdAt desc)])`.
+- [x] `users.service.ts`:
   - `list(actor, query)` → STAFF dipaksa `role = 'MEMBER'`.
   - `create(actor, input)` → STAFF hanya `MEMBER` (`FORBIDDEN`), MEMBER → QR generator dalam transaksi; audit `USER_CREATE`.
   - `getDetail(actor, id)` → STAFF hanya untuk MEMBER (selain itu 404); stats via `Promise.all([loan.count aktif, loan.count total, fine.aggregate UNPAID sum])`.
   - `update(actor, id, input)` → aturan akses sama; ADMIN tidak boleh mengubah role dirinya sendiri; email unik.
   - `updateStatus(actor, id, input)` → STAFF hanya member; tidak bisa suspend diri sendiri; transaksi: update status/`suspendedReason` (dikosongkan saat ACTIVE) → `revokeAllUserTokens` bila SUSPENDED → `notify ACCOUNT_STATUS` → audit `USER_STATUS_CHANGE`.
-  - `remove(actor, id)` → ADMIN only, bukan diri sendiri, cek `Promise.all([loan.count, fine.count, review.count])` → `USER_HAS_HISTORY`; audit `USER_DELETE`.
-- [ ] Controller & routes (`authenticate` + `requireRole('STAFF','ADMIN')`, `DELETE` hanya `ADMIN`).
-- [ ] Test `users.test.ts`: STAFF list hanya member walau kirim `role=ADMIN`; STAFF buat STAFF → 403; suspend member → refresh token member revoked & notifikasi tercipta; hapus user dengan riwayat → 409; respons tidak pernah memuat `passwordHash`; pencarian QR case-sensitive (`aB12c` ≠ `AB12C`).
+  - `remove(actor, id)` → ADMIN only, bukan diri sendiri, cek `Promise.all([loan.count, fine.count, review.count, loanRenewal.count])` → `USER_HAS_HISTORY`; audit `USER_DELETE`.
+- [x] Controller & routes (`authenticate` + `requireRole('STAFF','ADMIN')`, `DELETE` hanya `ADMIN`).
+- [x] Test `users.test.ts`: STAFF list hanya member walau kirim `role=ADMIN`; STAFF buat STAFF → 403; suspend member → refresh token member revoked & notifikasi tercipta; hapus user dengan riwayat → 409; respons tidak pernah memuat `passwordHash`; pencarian QR case-sensitive (`aB12c` ≠ `AB12C`).
 
 ### 5.4 Modul `settings`
-- [ ] Routes: `GET /settings` (`optionalAuth`; guest/member → public subset; STAFF/ADMIN → semua), `PUT /settings` (ADMIN).
-- [ ] `update(actor, input)` → ambil nilai lama, `$transaction([...upserts])` (array batch, satu round-trip transaksi), audit `SETTINGS_UPDATE` dengan `{ before, after }` hanya untuk key yang berubah.
-- [ ] Test: guest tidak menerima `damaged_fine_default`; STAFF `PUT` → 403; ADMIN update `maxBooksPerMember: 5` → `GET` memantulkan nilai baru; nilai negatif → 400.
+- [x] Routes: `GET /settings` (`optionalAuth`; guest/member → public subset; STAFF/ADMIN → semua), `PUT /settings` (ADMIN).
+- [x] `update(actor, input)` → ambil nilai lama, `$transaction([...upserts])` (array batch, satu round-trip transaksi), audit `SETTINGS_UPDATE` dengan `{ before, after }` hanya untuk key yang berubah.
+- [x] Test: guest tidak menerima `damaged_fine_default`; STAFF `PUT` → 403; ADMIN update `maxBooksPerMember: 5` → `GET` memantulkan nilai baru; nilai negatif → 400.
 
 ### 5.5 Modul `operating-hours` & `holidays`
-- [ ] `GET /operating-hours` (publik) → `{ hours: OperatingHourDto[7] (urut Senin→Minggu untuk tampilan), status: getOperatingStatus(...), upcomingHolidays: ≤10 mulai hari ini }`.
-- [ ] `PUT /operating-hours` (ADMIN) → validasi schema, transaksi `upsert` 7 baris (batch array), audit.
-- [ ] `GET /holidays` (publik, filter `year` atau `from/to`, urut `date asc`), `POST /holidays` (ADMIN, tanggal duplikat → 409 `HOLIDAY_EXISTS`), `DELETE /holidays/:id` (ADMIN). Semua tanggal dikembalikan sebagai `DateString`.
-- [ ] Test: status buka/tutup dengan clock dimock (Senin 10:00 WIB buka; Minggu tutup; tanggal libur tutup); `PUT` dengan semua hari tutup → 400; `POST` libur duplikat → 409.
+- [x] `GET /operating-hours` (publik) → `{ hours: OperatingHourDto[7] (urut Senin→Minggu untuk tampilan), status: getOperatingStatus(...), upcomingHolidays: ≤10 mulai hari ini }`.
+- [x] `PUT /operating-hours` (ADMIN) → validasi schema, transaksi `upsert` 7 baris (batch array), audit.
+- [x] `GET /holidays` (publik, filter `year` atau `from/to`, urut `date asc`), `POST /holidays` (ADMIN, tanggal duplikat → 409 `HOLIDAY_EXISTS`), `DELETE /holidays/:id` (ADMIN). Semua tanggal dikembalikan sebagai `DateString`.
+- [x] Test: status buka/tutup dengan clock dimock (Senin 10:00 WIB buka; Minggu tutup; tanggal libur tutup); `PUT` dengan semua hari tutup → 400; `POST` libur duplikat → 409.
 
 ### 5.6 Modul `audit-logs` (API)
-- [ ] `GET /audit-logs` (ADMIN) filter plan §5.3, `include actor { id, name, role }`, paginasi, urut `createdAt desc`.
-- [ ] Test: aksi suspend (5.3) menghasilkan baris audit yang bisa difilter `action=USER_STATUS_CHANGE`; STAFF → 403.
-- **Gate Fase 5:** seluruh test Fase 4–5 hijau; `grep -rn "passwordHash" apps/api/src` hanya muncul di auth service (login/change-password) & seed.
+- [x] `GET /audit-logs` (ADMIN) filter plan §5.3, `include actor { id, name, role }`, paginasi, urut `createdAt desc`.
+- [x] Test: aksi suspend (5.3) menghasilkan baris audit yang bisa difilter `action=USER_STATUS_CHANGE`; STAFF → 403.
+- **Gate Fase 5:** seluruh test Fase 4–5 hijau; `grep -rn "passwordHash" apps/api/src` hanya muncul di auth service (login/change-password), users service (create write-only), logger redact, & generated Prisma.
 
 ---
 

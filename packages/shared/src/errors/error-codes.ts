@@ -5,7 +5,7 @@ export const ERROR_CODES = {
     status: 400,
     message: 'Format file tidak didukung. Gunakan JPG, PNG, atau WebP',
   },
-  FILE_TOO_LARGE: { status: 400, message: 'Ukuran file melebihi batas maksimal 2 MB' },
+  FILE_TOO_LARGE: { status: 413, message: 'Ukuran file melebihi batas maksimal 2 MB' },
   UNAUTHENTICATED: {
     status: 401,
     message: 'Autentikasi diperlukan untuk mengakses sumber daya ini',
@@ -22,6 +22,7 @@ export const ERROR_CODES = {
   QR_NOT_FOUND: { status: 404, message: 'Kode QR tidak terdaftar' },
   EMAIL_TAKEN: { status: 409, message: 'Email sudah terdaftar' },
   ISBN_TAKEN: { status: 409, message: 'ISBN sudah terdaftar pada buku lain' },
+  HOLIDAY_EXISTS: { status: 409, message: 'Tanggal hari libur sudah terdaftar' },
   DUPLICATE_RESOURCE: { status: 409, message: 'Data sudah terdaftar' },
   COPY_NOT_AVAILABLE: { status: 409, message: 'Eksemplar buku tidak tersedia untuk dipinjam' },
   LOAN_ALREADY_RETURNED: { status: 409, message: 'Peminjaman ini sudah dikembalikan' },
