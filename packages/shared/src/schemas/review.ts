@@ -4,15 +4,29 @@ import { booleanQuerySchema } from './common.js';
 
 export const upsertReviewSchema = z
   .object({
-    rating: z.number().int().min(1, 'Rating minimal 1').max(5, 'Rating maksimal 5'),
-    comment: z.string().trim().max(REVIEW_COMMENT_MAX).optional(),
+    rating: z
+      .number()
+      .int('Rating harus berupa angka bulat 1 sampai 5')
+      .min(1, 'Rating minimal 1 bintang')
+      .max(5, 'Rating maksimal 5 bintang'),
+    comment: z
+      .string()
+      .trim()
+      .max(REVIEW_COMMENT_MAX, `Komentar maksimal ${String(REVIEW_COMMENT_MAX)} karakter`)
+      .nullable()
+      .optional(),
   })
   .strict();
 
 export const moderateReviewSchema = z
   .object({
     isHidden: z.boolean(),
-    reason: z.string().trim().max(500).optional(),
+    reason: z
+      .string()
+      .trim()
+      .max(500, 'Alasan penyembunyian maksimal 500 karakter')
+      .nullable()
+      .optional(),
   })
   .strict()
   .refine(

@@ -20,32 +20,49 @@ export const listUsersQuerySchema = z
 
 export const createUserSchema = z
   .object({
-    name: z.string().trim().min(2, 'Nama minimal 2 karakter').max(120),
+    name: z
+      .string()
+      .trim()
+      .min(2, 'Nama minimal 2 karakter')
+      .max(120, 'Nama maksimal 120 karakter'),
     email: emailSchema,
-    password: z.string().min(8, 'Password minimal 8 karakter').max(72),
+    password: z
+      .string()
+      .min(8, 'Password minimal 8 karakter')
+      .max(72, 'Password maksimal 72 karakter'),
     role: z.enum(ROLES),
-    phone: z.string().trim().max(30).optional(),
-    address: z.string().trim().max(500).optional(),
+    phone: z.string().trim().max(30, 'Nomor telepon maksimal 30 karakter').nullable().optional(),
+    address: z.string().trim().max(500, 'Alamat maksimal 500 karakter').nullable().optional(),
   })
   .strict();
 
 export const updateUserSchema = z
   .object({
-    name: z.string().trim().min(2, 'Nama minimal 2 karakter').max(120).optional(),
+    name: z
+      .string()
+      .trim()
+      .min(2, 'Nama minimal 2 karakter')
+      .max(120, 'Nama maksimal 120 karakter')
+      .optional(),
     email: emailSchema.optional(),
     role: z.enum(ROLES).optional(),
-    phone: z.string().trim().max(30).nullable().optional(),
-    address: z.string().trim().max(500).nullable().optional(),
+    phone: z.string().trim().max(30, 'Nomor telepon maksimal 30 karakter').nullable().optional(),
+    address: z.string().trim().max(500, 'Alamat maksimal 500 karakter').nullable().optional(),
   })
   .strict()
   .refine((data) => Object.keys(data).length > 0, {
-    error: 'Minimal satu field harus diubah',
+    error: 'Minimal satu informasi pengguna harus diubah',
   });
 
 export const updateUserStatusSchema = z
   .object({
     status: z.enum(USER_STATUSES),
-    reason: z.string().trim().max(500).optional(),
+    reason: z
+      .string()
+      .trim()
+      .max(500, 'Alasan penangguhan maksimal 500 karakter')
+      .nullable()
+      .optional(),
   })
   .strict()
   .refine(

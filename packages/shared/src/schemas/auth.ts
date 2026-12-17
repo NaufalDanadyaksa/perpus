@@ -15,32 +15,40 @@ export const registerSchema = z
       .max(120, 'Nama maksimal 120 karakter'),
     email: emailSchema,
     password: passwordSchema,
-    phone: z.string().trim().max(30, 'Nomor telepon maksimal 30 karakter').optional(),
-    address: z.string().trim().max(500, 'Alamat maksimal 500 karakter').optional(),
+    phone: z.string().trim().max(30, 'Nomor telepon maksimal 30 karakter').nullable().optional(),
+    address: z.string().trim().max(500, 'Alamat maksimal 500 karakter').nullable().optional(),
   })
   .strict();
 
 export const loginSchema = z
   .object({
     email: emailSchema,
-    password: z.string().min(1, 'Password wajib diisi').max(72),
+    password: z.string().min(1, 'Password wajib diisi').max(72, 'Password maksimal 72 karakter'),
   })
   .strict();
 
 export const updateProfileSchema = z
   .object({
-    name: z.string().trim().min(2, 'Nama minimal 2 karakter').max(120).optional(),
-    phone: z.string().trim().max(30).nullable().optional(),
-    address: z.string().trim().max(500).nullable().optional(),
+    name: z
+      .string()
+      .trim()
+      .min(2, 'Nama minimal 2 karakter')
+      .max(120, 'Nama maksimal 120 karakter')
+      .optional(),
+    phone: z.string().trim().max(30, 'Nomor telepon maksimal 30 karakter').nullable().optional(),
+    address: z.string().trim().max(500, 'Alamat maksimal 500 karakter').nullable().optional(),
   })
   .strict()
   .refine((data) => Object.keys(data).length > 0, {
-    error: 'Minimal satu field profil harus diubah',
+    error: 'Minimal satu informasi profil harus diubah',
   });
 
 export const changePasswordSchema = z
   .object({
-    currentPassword: z.string().min(1, 'Password saat ini wajib diisi').max(72),
+    currentPassword: z
+      .string()
+      .min(1, 'Password saat ini wajib diisi')
+      .max(72, 'Password maksimal 72 karakter'),
     newPassword: passwordSchema,
   })
   .strict()

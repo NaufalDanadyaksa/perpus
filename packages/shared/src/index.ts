@@ -58,6 +58,11 @@ export {
 
 // Errors
 export { ERROR_CODES, type ApiErrorBody, type ErrorCode } from './errors/error-codes.js';
+export {
+  configureZodLocale,
+  friendlyIndonesianErrorMap,
+  humanizeValidationMessage,
+} from './errors/validation-messages.js';
 
 // Utilities
 export {

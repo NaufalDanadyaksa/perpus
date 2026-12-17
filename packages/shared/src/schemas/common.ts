@@ -1,26 +1,29 @@
 import { z } from 'zod';
 import { PAGINATION } from '../constants/limits.js';
 import { QR_CODE_REGEX } from '../constants/qr.js';
+import { configureZodLocale } from '../errors/validation-messages.js';
 import { compareDateStrings, isDateString } from '../utils/date.js';
 
-export const uuidSchema = z.uuid('Format UUID tidak valid');
+configureZodLocale();
+
+export const uuidSchema = z.uuid('Pilihan data tidak valid');
 
 export const emailSchema = z
   .string()
   .trim()
   .toLowerCase()
   .max(150, 'Email maksimal 150 karakter')
-  .pipe(z.email('Format email tidak valid'));
+  .pipe(z.email('Format alamat email belum benar (contoh: nama@email.com)'));
 
 export const qrCodeSchema = z.string().regex(QR_CODE_REGEX, 'Kode QR harus 5 karakter alfanumerik');
 
 export const dateStringSchema = z
   .string()
-  .refine(isDateString, 'Tanggal harus berformat YYYY-MM-DD yang valid');
+  .refine(isDateString, 'Tanggal harus diisi dengan format yang benar (YYYY-MM-DD)');
 
 export const timeStringSchema = z
   .string()
-  .regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Waktu harus berformat HH:mm (00:00–23:59)');
+  .regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Waktu harus diisi dengan format jam yang benar (contoh: 08:00)');
 
 export const paginationQuerySchema = z
   .object({

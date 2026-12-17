@@ -1,5 +1,5 @@
 export const ERROR_CODES = {
-  VALIDATION_ERROR: { status: 400, message: 'Data permintaan tidak valid' },
+  VALIDATION_ERROR: { status: 400, message: 'Mohon periksa kembali data yang Anda isi' },
   BAD_REQUEST: { status: 400, message: 'Permintaan tidak dapat diproses' },
   INVALID_FILE_TYPE: {
     status: 400,

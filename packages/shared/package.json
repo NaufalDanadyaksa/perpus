@@ -13,7 +13,9 @@
   "files": [
     "dist"
   ],
-  "sideEffects": false,
+  "sideEffects": [
+    "./dist/index.js"
+  ],
   "scripts": {
     "build": "tsup src/index.ts --format esm --dts --clean --no-config",
     "dev": "tsup src/index.ts --format esm --dts --watch --no-config",

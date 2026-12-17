@@ -744,3 +744,231 @@ Alur Guest → registrasi → kartu digital; Staff counter pinjam (USB/kamera/ma
 3. **Q3 — Ikon**: `DESIGN.md` menyebut Material Symbols, rules menyebut lucide. *Default*: `lucide-vue-next` (D12).
 4. **Q4 — Perubahan hari libur setelah pinjaman terbit**: apakah `dueDate` pinjaman aktif perlu dihitung ulang? *Default*: tidak (snapshot saat pinjam/perpanjang); hanya hitung denda yang memakai kalender terbaru.
 5. **Q5 — Bayar banyak denda sekaligus** di halaman denda: *Default*: per-denda (sesuai PRD); fitur bulk masuk backlog.
+
+
+---
+
+## 16. Revisi v1.1 — Perbaikan Bug, Validasi Non-Teknis, Format Laporan CSV & Upload Foto Profil (17 Desember 2026)
+
+### 16.1 Tujuan, Ruang Lingkup & Analisis Akar Masalah (*Root Cause Analysis*)
+
+Revisi v1.1 menyelesaikan 8 laporan bug, penyempurnaan UX, dan penambahan fitur dengan analisis akar masalah berikut:
+
+| # | Laporan Pengguna | Akar Masalah Teknis (*Root Cause*) | Solusi Arsitektural |
+| :- | :--- | :--- | :--- |
+| **1** | Cetak nota di `/admin/fines` mencetak seluruh halaman | `BaseModal.vue` di-*teleport* ke `<body>` sebagai *sibling* dari `<div id="app">`. Saat `window.print()` dipanggil dari `FineReceiptModal.vue`, `<div id="app">` (sidebar, navbar, filter, tabel) tidak memiliki aturan `@media print { display: none }`, sehingga seluruh halaman tercetak di atas struk. Menyembunyikan `#app` secara global tidak boleh dilakukan karena `/admin/print-labels` berada di dalam `#app`. | Tambahkan mode isolasi cetak `printOnly?: boolean` pada `BaseModal.vue` (`data-print-only="true"` pada backdrop + toggle class `has-print-only-modal` pada `document.body` selama modal terbuka). Di `main.css`, `@media print` menyembunyikan `body.has-print-only-modal > *:not([data-print-only="true"])`, sehingga hanya nota yang tercetak dari halaman mana pun (`FinesView`, `CounterReturnView`, `LoanDetailView`, `MemberLoansView`), sementara `/admin/print-labels` tetap utuh 100%. |
+| **2** | Buka `/admin/books/new` gagal `400 Bad Request` pada `GET /api/categories?all=true` & `GET /api/racks?all=true` | `BookFormView.vue` (dan default `categoriesApi.list` / `racksApi.list`) mengirim query `{ all: true }`, tetapi `listCategoriesQuerySchema` & `listRacksQuerySchema` menggunakan `.strict()` tanpa properti `all`, sehingga ditolak Zod dengan *unrecognized key*. | Tambahkan `all: booleanQuerySchema.optional()` pada `listCategoriesQuerySchema` & `listRacksQuerySchema`. Di `categories.service.ts` dan `racks.service.ts`, jika `query.all === true`, lewati cabang paginasi dan kembalikan seluruh data terurut beserta `bookCount`. |
+| **3** | Tambah kategori di `/admin/categories` dengan deskripsi kosong gagal validasi `Invalid input: expected string, received null` | `CategoriesView.vue` mengubah string kosong menjadi `null` (`description.trim() ? description.trim() : null`), sedangkan `createCategorySchema.description` hanya `.optional()` (`string \| undefined`), menolak `null`. Pola serupa juga ditemukan laten di `RegisterView.vue` (`registerSchema`), `UsersView.vue` (`createUserSchema`), dan `OperatingAdminView.vue` (`createHolidaySchema`). | Ubah `createCategorySchema.description` menjadi `.nullable().optional()`, dan seragamkan seluruh field opsional pada skema *create/upsert* (`registerSchema.phone/address`, `createUserSchema.phone/address`, `createHolidaySchema.description`, `addCopiesSchema.acquiredAt/conditionNotes`, `returnSchema.notes`, `upsertReviewSchema.comment`, `moderateReviewSchema.reason`) agar menerima `.nullable().optional()`. |
+| **4** | Buat rak di `/admin/racks`: field Lokasi Fisik seharusnya wajib diisi | `createRackSchema.location` masih `.optional()`, `updateRackSchema.location` masih `.nullable().optional()`, dan `RacksView.vue` melabelinya `"Lokasi Fisik (opsional)"` serta mengirim `null` saat kosong. | Ubah `location` pada `createRackSchema` menjadi `z.string().trim().min(1, 'Lokasi fisik rak wajib diisi').max(150, 'Lokasi fisik maksimal 150 karakter')` dan pada `updateRackSchema` menjadi `.optional()` tanpa `.nullable()` (wajib non-kosong bila dikirim). Di `RacksView.vue`, tandai `FormField` `required`, ubah label menjadi `"Lokasi Fisik"`, dan kirim `location.value` sebagai string. |
+| **5** | Hilangkan keterangan `(CASE-SENSITIVE)` di kartu member | `DigitalLibraryCard.vue` baris 100 menampilkan teks teknis `"Kode QR Anggota (Case-Sensitive)"`. | Ubah teks label di `DigitalLibraryCard.vue` menjadi `"Kode QR Anggota"`. Seluruh logika domain/API pencarian & penyimpanan QR tetap *strictly case-sensitive*. |
+| **6** | Pesan error validasi tidak boleh memakai bahasa teknis seperti `"Invalid input: expected string, received null"` | Zod v4 secara bawaan menghasilkan pesan bahasa Inggris teknis (`expected string, received null`, `expected number, received NaN`, `Unrecognized key`) ketika tipe dasar tidak cocok, dan bahkan `z.locales.id()` bawaan Zod masih memakai istilah teknis (`diharapkan string, diterima null`). Selain itu beberapa pesan eksplisit masih memuat kata teknis (`UUID`, `field`, `JSON`, `payload`). | Buat modul khusus `packages/shared/src/errors/validation-messages.ts` berisi *custom error map* Zod v4 Bahasa Indonesia non-teknis (`configureZodLocale()`) + fungsi `formatZodIssueMessage` & `humanizeValidationMessage`. Audit seluruh skema di `packages/shared/src/schemas/*.ts`, `error-codes.ts`, `validate.ts`, `error-handler.ts`, dan `api-error.ts`. |
+| **7** | Perbaiki format laporan CSV (`/api/reports/loans?export=csv` & `/api/reports/fines?export=csv`) | Output CSV saat ini hanya deretan kolom mentah tanpa judul/identitas/periode laporan, tanpa nomor urut `No.`, tanggal masih ISO `YYYY-MM-DD`, nilai kosong tercetak `""`, laporan denda kehilangan kolom `Kode Pinjam` (padahal denda belum lunas tidak punya `No. Struk`), nominal belum disertai format Rupiah & ringkasan total di bagian bawah. | Tetap pertahankan pemisah koma `,` standar RFC 4180 + UTF-8 BOM `\uFEFF` + CRLF + sanitasi *formula injection*, lalu bangun `toCsvReport()` di `apps/api/src/utils/csv.ts` dengan blok *header* metadata laporan, nomor urut `No.`, tanggal format Indonesia (`14 Des 2026`), kolom `Kode Pinjam` pada laporan denda, tanda `-` untuk sel kosong opsional, kolom nominal angka murni (agar bisa di-`SUM`) + kolom Rupiah terformat, serta blok **Ringkasan Total** di bagian bawah. |
+| **8** | Tambahkan fitur upload foto profil | Tabel `users` belum memiliki kolom `avatarUrl`, belum ada endpoint penyimpanan/penghapusan foto profil pengguna, dan UI masih hanya menampilkan lingkaran inisial nama. | Tambahkan kolom `avatarUrl` pada model `User` + migrasi Prisma, direktori `apps/api/uploads/avatars/`, Multer `avatarUpload` (JPG/PNG/WebP maks. 2 MB, UUID filename), endpoint `PUT /api/auth/me/avatar` & `DELETE /api/auth/me/avatar` untuk pemilik akun, komponen reusable `UserAvatar.vue` dengan fallback inisial, panel kelola foto di `ProfileView.vue`, serta integrasi tampilan foto di **Kartu Member Digital**, **Header/Navbar** (3 layout), dan **Master Pengguna** (daftar, detail, autocomplete). |
+
+---
+
+### 16.2 Desain Teknis Mendalam per Lapisan Monorepo
+
+#### A. Kontrak & Skema Shared (`packages/shared`)
+
+1. **Modul Pesan Validasi Non-Teknis (`packages/shared/src/errors/validation-messages.ts`)**:
+   - Daftarkan *custom error map* global via `z.config({ customError })` yang otomatis aktif saat `@perpus/shared` diimpor oleh `apps/api` maupun `apps/web`:
+     - `invalid_type`:
+       - Input kosong (`null`, `undefined`, `''`) → `'Bagian ini wajib diisi'` (atau `'Mohon masukkan angka yang benar'` bila `expected === 'number'`).
+       - `Number.isNaN(issue.input)` atau `expected === 'number' | 'int' | 'float'` → `'Mohon masukkan angka yang benar'`.
+       - `expected === 'boolean'` → `'Pilihan tidak sesuai'`.
+       - `expected === 'array'` → `'Daftar pilihan tidak sesuai'`.
+       - Default → `'Isian belum sesuai format yang diminta'`.
+     - `too_small`:
+       - `origin === 'string'`: `minimum <= 1` → `'Bagian ini wajib diisi'`; `minimum > 1` → `` `Minimal ${String(issue.minimum)} karakter` ``.
+       - `origin === 'number' | 'int'` → `` `Nilai minimal adalah ${String(issue.minimum)}` ``.
+       - `origin === 'array'` → `` `Pilih minimal ${String(issue.minimum)} data` ``.
+     - `too_big`:
+       - `origin === 'string'` → `` `Maksimal ${String(issue.maximum)} karakter` ``.
+       - `origin === 'number' | 'int'` → `` `Nilai maksimal adalah ${String(issue.maximum)}` ``.
+       - `origin === 'array'` → `` `Maksimal ${String(issue.maximum)} data yang dapat dipilih` ``.
+     - `invalid_format`:
+       - `format === 'email'` → `'Format alamat email belum benar (contoh: nama@email.com)'`.
+       - `format === 'uuid'` → `'Pilihan data tidak dikenali'`.
+       - Default → `'Format isian belum sesuai'`.
+     - `invalid_value` (enum/literal) → `'Pilihan yang dipilih tidak tersedia'`.
+     - `not_multiple_of` → `'Mohon masukkan angka bulat tanpa koma atau desimal'`.
+     - `unrecognized_keys` → `'Terdapat data tambahan yang tidak dikenali sistem'`.
+   - Ekspor fungsi `humanizeValidationMessage(message: string): string` sebagai jaring pengaman (*fallback sanitizer*) yang menangkap pola pesan teknis bahasa Inggris bila masih ada (`Invalid input...`, `Too small...`, `Too big...`, `Unrecognized key...`, `Expected...`) dan menerjemahkannya ke Bahasa Indonesia awam.
+   - Audit pesan eksplisit di seluruh `packages/shared/src/schemas/*.ts`:
+     - Ganti `'Format UUID tidak valid'` → `'Pilihan data tidak valid'`.
+     - Ganti seluruh `'Minimal satu field ... harus diubah'` → `'Minimal satu informasi ... harus diubah'`.
+     - Pastikan setiap `.min()`, `.max()`, `.int()`, dan `z.enum()` pada form input pengguna memiliki pesan Bahasa Indonesia yang spesifik konteksnya (mis. `'Tahun terbit harus berupa angka bulat'`, `'Jumlah halaman minimal 1'`, `'Jumlah eksemplar maksimal 100'`).
+
+2. **Pembaruan Skema Kategori, Rak & Field Opsional**:
+   - `packages/shared/src/schemas/category.ts`:
+     - `createCategorySchema`: `description: z.string().trim().max(500, 'Deskripsi kategori maksimal 500 karakter').nullable().optional()`.
+     - `listCategoriesQuerySchema`: tambah `all: booleanQuerySchema.optional()`.
+   - `packages/shared/src/schemas/rack.ts`:
+     - `createRackSchema`: `location: z.string().trim().min(1, 'Lokasi fisik rak wajib diisi').max(150, 'Lokasi fisik maksimal 150 karakter')`.
+     - `updateRackSchema`: `location: z.string().trim().min(1, 'Lokasi fisik rak wajib diisi').max(150, 'Lokasi fisik maksimal 150 karakter').optional()` (tidak lagi `.nullable()`).
+     - `listRacksQuerySchema`: tambah `all: booleanQuerySchema.optional()`.
+   - Penyeragaman `.nullable().optional()` pada skema *create/action*:
+     - `auth.ts`: `registerSchema.phone`, `registerSchema.address`.
+     - `user.ts`: `createUserSchema.phone`, `createUserSchema.address`.
+     - `operating.ts`: `createHolidaySchema.description`.
+     - `copy.ts`: `addCopiesSchema.acquiredAt`, `addCopiesSchema.conditionNotes`.
+     - `loan.ts`: `returnSchema.notes`.
+     - `review.ts`: `upsertReviewSchema.comment`, `moderateReviewSchema.reason`.
+
+3. **Pembaruan Tipe DTO Pengguna (`avatarUrl`)**:
+   - `packages/shared/src/types/user.ts`:
+     - `AuthUserDto`: tambah `avatarUrl: string | null`.
+     - `MemberCardDto`: tambah `avatarUrl: string | null`.
+     - `UserListItemDto`: tambah `avatarUrl: string | null`.
+     - `UserDetailDto`: otomatis mewarisi `avatarUrl: string | null` dari `AuthUserDto`.
+   - `packages/shared/src/types/circulation.ts`:
+     - `QrMemberLookupDto['member']`: tambah `avatarUrl: string | null`.
+
+---
+
+#### B. Database & Backend API (`apps/api`)
+
+1. **Skema & Migrasi Prisma (`apps/api/prisma/`)**:
+   - Tambahkan kolom `avatarUrl String? @db.VarChar(255)` pada model `User` di `apps/api/prisma/schema.prisma`.
+   - SQL migrasi (`apps/api/prisma/migrations/<timestamp>_add_user_avatar_url/migration.sql`):
+     ```sql
+     ALTER TABLE "users" ADD COLUMN "avatarUrl" VARCHAR(255);
+     ```
+   - Terapkan migrasi pada `perpus_db` dan `perpus_test` (`pnpm db:test:prepare`), lalu jalankan `prisma generate`.
+   - Catatan kolom `racks.location`: tetap `String? @db.VarChar(150)` di level tabel PostgreSQL agar kompatibel mundur bila terdapat baris lama bernilai `NULL`, sementara seluruh pembuatan dan pembaruan rak lewat API wajib mengisi `location` non-kosong melalui Zod.
+
+2. **Penyimpanan & Keamanan File Foto Profil (`app.ts`, `multer.ts`, `files.ts`)**:
+   - `apps/api/src/app.ts`:
+     - Tambahkan `export function resolveAvatarUploadDir(): string { return path.join(resolveUploadsStaticRoot(), 'avatars'); }`.
+     - Pastikan `fs.mkdirSync(resolveAvatarUploadDir(), { recursive: true })` dipanggil saat `createApp()` inisialisasi.
+     - Static middleware `app.use('/uploads', express.static(resolveUploadsStaticRoot(), ...))` yang sudah ada secara otomatis melayani `/uploads/avatars/<uuid>.<ext>` (dan sudah diproksi oleh `vite.config.ts` pada prefix `/uploads`).
+   - `apps/api/src/config/multer.ts`:
+     - Ekstrak factory internal `createImageUpload(resolveDestination: () => string)` yang membagikan `fileFilter` ketat (`.jpg`/`.jpeg` → `image/jpeg`, `.png` → `image/png`, `.webp` → `image/webp`; selain itu lempar `AppError('INVALID_FILE_TYPE', 'Format gambar harus JPG, PNG, atau WebP')`), penamaan `crypto.randomUUID() + ext`, serta `limits: { fileSize: env.UPLOAD_MAX_BYTES, files: 1, fields: 5 }`.
+     - Ekspor `coverUpload` (ke `resolveUploadDir()`) dan `avatarUpload` (ke `resolveAvatarUploadDir()`).
+   - `apps/api/src/lib/files.ts`:
+     - Perbarui `deleteUploadedFile(filePath)` agar mengizinkan pembersihan file sementara yang berada di dalam `resolveUploadDir()` **atau** `resolveAvatarUploadDir()`.
+     - Tambahkan `deleteAvatarFile(avatarUrl: string | null | undefined)` dengan validasi prefix `/uploads/avatars/`, tolak bila mengandung `/` atau `\`, dan verifikasi `isInsideDirectory(resolved, resolveAvatarUploadDir())` sebelum `unlinkIfExists`.
+   - Tambahkan `apps/api/uploads/avatars/.gitkeep` dan daftarkan `apps/api/uploads/avatars/*` + `!apps/api/uploads/avatars/.gitkeep` pada `.gitignore`.
+
+3. **Endpoint & Service Foto Profil (`/api/auth/me/avatar`)**:
+   - `apps/api/src/lib/selects.ts`: tambahkan `avatarUrl: true` ke `userPublicSelect`.
+   - Perbarui seluruh mapper pengguna agar menyertakan `avatarUrl: user.avatarUrl`:
+     - `apps/api/src/modules/auth/auth.mapper.ts` (`toAuthUserDto`)
+     - `apps/api/src/modules/auth/auth.service.ts` (`getMe` → `memberCard.avatarUrl`)
+     - `apps/api/src/modules/users/users.service.ts` (`toUserListItemDto`; serta pada `remove()`, ambil `avatarUrl` sebelum hapus dan panggil `await deleteAvatarFile(target.avatarUrl)` setelah transaksi hapus user berhasil)
+     - `apps/api/src/modules/qr/qr.service.ts` (`lookupQrCode` → `member.avatarUrl`)
+   - Kontrak Endpoint Baru pada `apps/api/src/modules/auth/`:
+     - **`PUT /api/auth/me/avatar`**:
+       - Middleware: `authenticate`, `avatarUpload.single('avatar')`.
+       - Validasi: jika `!req.file`, lempar `AppError('BAD_REQUEST', 'Silakan pilih file foto profil terlebih dahulu')`.
+       - Transaksi `prisma.$transaction`: ambil `avatarUrl` lama user, update `users.avatarUrl = '/uploads/avatars/' + file.filename`, catat `recordAudit` (`action: 'USER_UPDATE'`, `entityType: 'User'`, `entityId: userId`, `metadata: { self: true, changedFields: ['avatarUrl'] }`).
+       - Jika transaksi gagal: hapus file baru (`deleteUploadedFile(file.path)`) agar tidak menjadi file yatim.
+       - Jika transaksi sukses dan ada `oldAvatarUrl` berbeda: panggil `deleteAvatarFile(oldAvatarUrl)`.
+       - Response `200 OK`: `{ success: true, message: 'Foto profil berhasil diperbarui', data: { user: AuthUserDto } }`.
+     - **`DELETE /api/auth/me/avatar`**:
+       - Middleware: `authenticate`.
+       - Transaksi `prisma.$transaction`: ambil `avatarUrl` lama user, update `users.avatarUrl = null`, catat `recordAudit` (`action: 'USER_UPDATE'`, `metadata: { self: true, changedFields: ['avatarUrl'], removedAvatar: true }`).
+       - Setelah transaksi sukses: panggil `deleteAvatarFile(oldAvatarUrl)`.
+       - Response `200 OK`: `{ success: true, message: 'Foto profil berhasil dihapus', data: { user: AuthUserDto } }`.
+
+4. **Perbaikan Service Kategori, Rak & Middleware Validasi**:
+   - `categories.service.ts` & `racks.service.ts`: ubah kondisi paginasi menjadi `if (!query.all && (query.page !== undefined || query.limit !== undefined))` sehingga `?all=true` selalu mengembalikan seluruh item.
+   - `validate.ts` & `error-handler.ts`:
+     - Gunakan `humanizeValidationMessage(issue.message)` pada setiap detail issue Zod.
+     - Ubah pesan utama `VALIDATION_ERROR` menjadi `'Mohon periksa kembali data yang Anda isi'` dan pesan JSON/payload error menjadi kalimat awam Bahasa Indonesia.
+
+5. **Struktur Baru Laporan CSV (`apps/api/src/utils/csv.ts` & `reports.service.ts`)**:
+   - Pertahankan: UTF-8 BOM (`\uFEFF`), pemisah koma `,`, baris akhir `\r\n`, pengutipan RFC 4180 `"..."`, dan `sanitizeCsvCell` (`'=`, `'+`, `'-`, `'@`, `'\t`, `'\r`).
+   - Tambahkan `toCsvReport<T>({ title, metadataRows, columns, rows, summaryRows })` di `apps/api/src/utils/csv.ts` (sambil mempertahankan `toCsv()` murni untuk tabel generik):
+     - **Blok Header Metadata** (baris 1–5 + 1 baris pemisah kosong):
+       ```csv
+       "LAPORAN TRANSAKSI PEMINJAMAN & PENGEMBALIAN BUKU"
+       "Perpustakaan","Pustaka Aksara"
+       "Periode Laporan","01 Des 2026 s/d 31 Des 2026"
+       "Filter","Status: Semua | Petugas: Semua"
+       "Waktu Ekspor","17 Des 2026, 21:30 WIB"
+
+       ```
+     - **Kolom Tabel Laporan Peminjaman (`14 kolom`)**:
+       `No.`, `Kode Pinjam`, `Tanggal Pinjam` (`formatDateId`), `Jatuh Tempo` (`formatDateId`), `Tanggal Kembali` (`formatDateId` atau `-`), `Status` (`Dipinjam`/`Dikembalikan`), `Nama Member`, `Kode QR Member` (persis *case-sensitive* atau `-`), `Judul Buku`, `Kode QR Eksemplar` (persis *case-sensitive*), `Petugas Peminjaman`, `Petugas Pengembalian` (atau `-`), `Kondisi Pengembalian` (`Baik`/`Rusak`/`Hilang`/`-`), `Jumlah Perpanjangan`.
+     - **Blok Ringkasan Laporan Peminjaman** (setelah 1 baris kosong di bawah data):
+       - `"RINGKASAN LAPORAN"`
+       - `"Total Transaksi","<total>"`
+       - `"Sedang Dipinjam","<borrowedCount>"`
+       - `"Sudah Dikembalikan","<returnedCount>"`
+     - **Kolom Tabel Laporan Denda & Pendapatan (`14 kolom`)**:
+       `No.`, `No. Struk` (`RC-...` atau `-`), `Kode Pinjam` (`LN-...`), `Tanggal Denda` (`formatDateId`), `Nama Member`, `Judul Buku`, `Jenis Denda`, `Hari Terlambat`, `Nominal (Rp)` (angka integer murni mis. `12000` agar rumus `SUM` langsung bekerja), `Nominal Terformat` (mis. `Rp 12.000`), `Status Pembayaran`, `Tanggal Pelunasan` (`formatDateId` atau `-`), `Petugas Pemroses` (atau `-`), `Alasan Pembebasan` (atau `-`).
+     - **Blok Ringkasan Laporan Denda** (setelah 1 baris kosong di bawah data):
+       - `"RINGKASAN DENDA & PENDAPATAN"`
+       - `"Denda Lunas","<paidCount> transaksi","<paidAmount>","<formatRupiah(paidAmount)>"`
+       - `"Denda Belum Lunas","<unpaidCount> transaksi","<unpaidAmount>","<formatRupiah(unpaidAmount)>"`
+       - `"Denda Dibebaskan","<waivedCount> transaksi","<waivedAmount>","<formatRupiah(waivedAmount)>"`
+       - `"Total Keseluruhan","<totalCount> transaksi","<totalAmount>","<formatRupiah(totalAmount)>"`
+
+---
+
+#### C. Frontend Vue 3 + Tailwind CSS (`apps/web`)
+
+1. **Isolasi Cetak Struk Pembayaran Denda (`BaseModal.vue`, `FineReceiptModal.vue`, `main.css`)**:
+   - `apps/web/src/components/ui/BaseModal.vue`:
+     - Tambah prop `printOnly?: boolean` (default `false`).
+     - Pasang atribut `:data-print-only="props.printOnly ? 'true' : undefined"` pada elemen root backdrop yang di-*teleport* ke `<body>`.
+     - Di dalam `watch(() => [props.open, props.printOnly], ...)` dan `onBeforeUnmount`, sinkronkan `document.body.classList.toggle('has-print-only-modal', Boolean(props.open && props.printOnly))`.
+   - `apps/web/src/assets/main.css`:
+     ```css
+     @media print {
+       body.has-print-only-modal > *:not([data-print-only='true']) {
+         display: none !important;
+       }
+       body.has-print-only-modal > [data-print-only='true'] {
+         position: static !important;
+         inset: auto !important;
+         display: block !important;
+         padding: 0 !important;
+         background: #ffffff !important;
+       }
+     }
+     ```
+   - `apps/web/src/components/loan/FineReceiptModal.vue`:
+     - Aktifkan `:print-only="true"` pada `<BaseModal>`.
+     - Rapikan styling print nota (`print:w-[80mm] print:max-w-full print:mx-auto print:bg-[#FFFFFF] print:text-[#000000] print:p-4 print:border print:border-dashed print:border-neutral-400 print:shadow-none`).
+
+2. **Perbaikan Kartu Member, Form Rak, Form Moderasi Ulasan & Error Handler Client**:
+   - `DigitalLibraryCard.vue`: hapus `(Case-Sensitive)` pada label di bawah QR sehingga hanya tertulis `"Kode QR Anggota"`.
+   - `RacksView.vue`: ubah label `"Lokasi Fisik (opsional)"` menjadi `"Lokasi Fisik"` dengan prop `required`, serta kirim `location: location.value` (bukan `null`) ke `createRackSchema` / `updateRackSchema`.
+   - `ReviewsModerationView.vue`: ubah label `"Alasan Moderasi (opsional)"` menjadi `"Alasan Penyembunyian"` dengan `required`, `hint="Minimal 3 karakter"`, dan tampilkan pesan error field di bawah textarea.
+   - `apps/web/src/utils/api-error.ts`: gunakan `humanizeValidationMessage` pada `zodIssuesToFieldErrors` dan `extractApiError`; jika response `VALIDATION_ERROR` dari server memiliki `details[0]?.message` yang spesifik, tampilkan pesan yang jelas dan ramah pengguna.
+
+3. **Komponen `UserAvatar.vue`, Upload Foto di `/profile` & Integrasi Tampilan**:
+   - `apps/web/src/components/ui/UserAvatar.vue` *(baru)*:
+     - Props: `src?: string | null`, `name: string`, `size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl'` (`xs=24px`, `sm=32px`, `md=40px`, `lg=48px`, `xl=80px`).
+     - Menampilkan `<img :src="props.src" :alt="props.name" class="w-full h-full object-cover" @error="imageFailed = true" />` di dalam kontainer bulat `rounded-full overflow-hidden shrink-0`, dengan reset `imageFailed` saat `props.src` berubah, dan fallback ke lingkaran inisial `bg-surface-variant text-primary font-serif` bila `src` kosong atau gagal dimuat.
+   - `apps/web/src/services/auth.api.ts` & `apps/web/src/stores/auth.ts`:
+     - Tambahkan `authApi.uploadAvatar(file: File): Promise<AuthUserDto>` (`PUT /auth/me/avatar`, `FormData` field `avatar`) dan `authApi.deleteAvatar(): Promise<AuthUserDto>` (`DELETE /auth/me/avatar`).
+     - Di `useAuthStore`: tambahkan method `applyUpdatedUser(updated: AuthUserDto)` yang memperbarui `user.value = updated` sekaligus menyinkronkan `memberCard.value` (`name`, `email`, `status`, `avatarUrl`) secara reaktif tanpa perlu reload halaman (dipakai juga setelah `updateMe`!).
+   - `apps/web/src/views/member/ProfileView.vue`:
+     - Tambahkan kartu **"Foto profil"** di bagian atas halaman profil: menampilkan `UserAvatar` ukuran `xl`, tombol **"Pilih foto"** / **"Ganti foto"** (ikon `Camera` dari `lucide-vue-next`), pratinjau sebelum simpan atau unggah langsung dengan indikator loading, tombol **"Hapus foto"** (ikon `Trash2`) dengan konfirmasi/status loading bila sudah punya foto, serta validasi client-side (JPG/PNG/WebP, maks. 2 MB) dengan pesan non-teknis Bahasa Indonesia.
+   - Integrasi tampilan `UserAvatar` di seluruh titik yang diminta:
+     1. **Kartu Member Digital** (`DigitalLibraryCard.vue`): menggantikan div inisial statis dengan `<UserAvatar :src="props.card.avatarUrl" :name="props.card.name" size="lg" />` (karena `/uploads/avatars/...` disajikan *same-origin* melalui proxy Vite / Express static, unduhan PNG via `html-to-image` `toPng` merender foto profil dengan mulus tanpa *canvas taint*).
+     2. **Header / Navbar**:
+        - `StaffAdminLayout.vue` (tombol profil kanan atas + drawer mobile).
+        - `PublicLayout.vue` (chip profil desktop + menu mobile saat login).
+        - `MemberLayout.vue` (tampilkan chip/avatar profil di header atas menuju `/profile`).
+     3. **Master Pengguna & Counter**:
+        - `UsersView.vue` (kolom Pengguna: `UserAvatar` ukuran `sm` di sebelah nama & email).
+        - `UserDetailView.vue` (header profil pengguna: `UserAvatar` ukuran `lg` + penerusan `avatarUrl` ke `memberCardPreview`).
+        - `MemberAutocomplete.vue` (daftar hasil pencarian member di counter: `UserAvatar` ukuran `sm`).
+
+---
+
+### 16.3 Pemetaan Fase Eksekusi Revisi v1.1 (Detail di `task.md`)
+
+| Fase | Fokus Utama | Gate Kelulusan Fase |
+| :-- | :--- | :--- |
+| **Fase 18** | Pesan Validasi Non-Teknis, Perbaikan Skema & Kontrak DTO `@perpus/shared` | `pnpm --filter @perpus/shared build`, `typecheck`, `lint`, `test` lulus 100% |
+| **Fase 19** | Perbaikan Backend API (`?all=true`, Rak `location` wajib, Error Handler) & Format Laporan CSV | Unit test `csv.test.ts` & integration test `categories-racks.test.ts` + `reports.test.ts` hijau |
+| **Fase 20** | Migrasi Database `avatarUrl` & Backend Upload/Hapus Foto Profil (`/api/auth/me/avatar`) | Migrasi `perpus_db` & `perpus_test` sukses; integration test `auth.test.ts` / `users.test.ts` upload/hapus avatar hijau |
+| **Fase 21** | Perbaikan Bug UI Frontend & Isolasi Cetak Struk Denda (`@media print`) | `vue-tsc --noEmit` & unit test frontend lulus; struk hanya mencetak nota tanpa merusak `/admin/print-labels` |
+| **Fase 22** | Komponen `UserAvatar`, UI Upload Foto di `/profile` & Integrasi Kartu/Navbar/Master Pengguna | `pnpm --filter @perpus/web build`, `typecheck`, `lint`, `test` hijau |
+| **Fase 23** | Post-Coding Bug Audit (`perpus-bug-audit`), Regresi Workspace & `walkthrough.md` | Seluruh checklist audit bersih, 0 emoji, QR tetap case-sensitive, semua test hijau, `walkthrough.md` lengkap |

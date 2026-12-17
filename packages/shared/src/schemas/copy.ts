@@ -5,9 +5,18 @@ import { dateStringSchema, uuidSchema } from './common.js';
 
 export const addCopiesSchema = z
   .object({
-    quantity: z.number().int().min(1).max(MAX_BULK_COPIES),
-    acquiredAt: dateStringSchema.optional(),
-    conditionNotes: z.string().trim().max(500).optional(),
+    quantity: z
+      .number()
+      .int('Jumlah eksemplar harus berupa angka bulat')
+      .min(1, 'Jumlah eksemplar minimal 1')
+      .max(MAX_BULK_COPIES, `Jumlah eksemplar maksimal ${String(MAX_BULK_COPIES)}`),
+    acquiredAt: dateStringSchema.nullable().optional(),
+    conditionNotes: z
+      .string()
+      .trim()
+      .max(500, 'Catatan kondisi maksimal 500 karakter')
+      .nullable()
+      .optional(),
   })
   .strict();
 
@@ -15,11 +24,16 @@ export const updateCopySchema = z
   .object({
     status: z.enum(['AVAILABLE', 'DAMAGED', 'LOST']).optional(),
     acquiredAt: dateStringSchema.nullable().optional(),
-    conditionNotes: z.string().trim().max(500).nullable().optional(),
+    conditionNotes: z
+      .string()
+      .trim()
+      .max(500, 'Catatan kondisi maksimal 500 karakter')
+      .nullable()
+      .optional(),
   })
   .strict()
   .refine((data) => Object.keys(data).length > 0, {
-    error: 'Minimal satu field eksemplar harus diubah',
+    error: 'Minimal satu informasi eksemplar harus diubah',
   });
 
 export const listCopiesQuerySchema = z

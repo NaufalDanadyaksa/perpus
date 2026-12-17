@@ -18,8 +18,18 @@ export const borrowSchema = z
 export const returnSchema = z
   .object({
     condition: z.enum(RETURN_CONDITIONS),
-    notes: z.string().trim().max(500).optional(),
-    extraFineAmount: z.number().int().min(0).max(10_000_000).optional(),
+    notes: z
+      .string()
+      .trim()
+      .max(500, 'Catatan pengembalian maksimal 500 karakter')
+      .nullable()
+      .optional(),
+    extraFineAmount: z
+      .number()
+      .int('Nominal denda tambahan harus berupa angka bulat')
+      .min(0, 'Nominal denda tambahan tidak boleh negatif')
+      .max(10_000_000, 'Nominal denda tambahan maksimal Rp 10.000.000')
+      .optional(),
     payFinesNow: z.boolean().default(false),
   })
   .strict();

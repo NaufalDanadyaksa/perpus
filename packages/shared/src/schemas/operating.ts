@@ -39,8 +39,17 @@ export const updateOperatingHoursSchema = z
 export const createHolidaySchema = z
   .object({
     date: dateStringSchema,
-    name: z.string().trim().min(2, 'Nama hari libur minimal 2 karakter').max(120),
-    description: z.string().trim().max(500).optional(),
+    name: z
+      .string()
+      .trim()
+      .min(2, 'Nama hari libur minimal 2 karakter')
+      .max(120, 'Nama hari libur maksimal 120 karakter'),
+    description: z
+      .string()
+      .trim()
+      .max(500, 'Keterangan hari libur maksimal 500 karakter')
+      .nullable()
+      .optional(),
   })
   .strict();
 

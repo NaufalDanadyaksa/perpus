@@ -38,6 +38,7 @@ export interface QrMemberLookupDto {
     status: UserStatus;
     memberQrCode: string;
     phone: string | null;
+    avatarUrl: string | null;
   };
   eligibility: MemberEligibilityDto;
   activeLoans: LoanDto[];
