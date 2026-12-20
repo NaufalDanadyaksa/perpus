@@ -70,6 +70,7 @@ const memberCardPreview = computed<MemberCardDto | null>(() => {
     email: user.value.email,
     status: user.value.status,
     memberQrCode: user.value.memberQrCode,
+    avatarUrl: user.value.avatarUrl,
     activeLoansCount: user.value.stats.activeLoans,
     maxBooksPerMember: settings.publicSettings.maxBooksPerMember,
     joinedAt: user.value.createdAt,

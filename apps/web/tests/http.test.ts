@@ -12,6 +12,7 @@ const SAMPLE_USER: AuthUserDto = {
   memberQrCode: 'mK92p',
   phone: null,
   address: null,
+  avatarUrl: null,
   createdAt: '2026-12-14T00:00:00.000Z',
 };
 
