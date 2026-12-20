@@ -395,7 +395,7 @@ export async function returnLoan(
         where: { id: existing.bookCopyId },
         data: {
           status: nextCopyStatus,
-          ...(input.notes !== undefined ? { conditionNotes: input.notes } : {}),
+          ...(input.notes ? { conditionNotes: input.notes } : {}),
         },
       });
 

@@ -54,7 +54,7 @@ export async function listCategories(
       }
     : {};
 
-  if (query.page !== undefined || query.limit !== undefined) {
+  if (!query.all && (query.page !== undefined || query.limit !== undefined)) {
     const page = query.page ?? 1;
     const limit = query.limit ?? 20;
     const { skip, take } = toSkipTake(page, limit);

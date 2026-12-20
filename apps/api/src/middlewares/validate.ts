@@ -1,6 +1,9 @@
+import { configureZodLocale, humanizeValidationMessage } from '@perpus/shared';
 import type { RequestHandler, Response } from 'express';
 import type { z } from 'zod';
 import { AppError } from '../lib/app-error.js';
+
+configureZodLocale();
 
 export interface ValidateSchemas {
   body?: z.ZodType;
@@ -30,7 +33,7 @@ export function validate(schemas: ValidateSchemas): RequestHandler {
         for (const issue of parsed.error.issues) {
           details.push({
             path: issue.path.join('.'),
-            message: issue.message,
+            message: humanizeValidationMessage(issue.message),
           });
         }
       } else {
@@ -44,7 +47,7 @@ export function validate(schemas: ValidateSchemas): RequestHandler {
         for (const issue of parsed.error.issues) {
           details.push({
             path: issue.path.join('.'),
-            message: issue.message,
+            message: humanizeValidationMessage(issue.message),
           });
         }
       } else {
@@ -58,7 +61,7 @@ export function validate(schemas: ValidateSchemas): RequestHandler {
         for (const issue of parsed.error.issues) {
           details.push({
             path: issue.path.join('.'),
-            message: issue.message,
+            message: humanizeValidationMessage(issue.message),
           });
         }
       } else {
@@ -67,7 +70,7 @@ export function validate(schemas: ValidateSchemas): RequestHandler {
     }
 
     if (details.length > 0) {
-      next(new AppError('VALIDATION_ERROR', 'Data yang dikirim tidak valid', details));
+      next(new AppError('VALIDATION_ERROR', 'Mohon periksa kembali data yang Anda isi', details));
       return;
     }
 

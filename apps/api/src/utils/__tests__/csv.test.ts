@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { sanitizeCsvCell, toCsv, type CsvColumn } from '../csv.js';
+import { sanitizeCsvCell, toCsv, toCsvReport, type CsvColumn } from '../csv.js';
 
 describe('CSV export utility (formula injection sanitization & RFC 4180 escaping)', () => {
   it('prefixes cells starting with formula triggers (=, +, -, @, tab, CR) with single quote', () => {
@@ -36,6 +36,47 @@ describe('CSV export utility (formula injection sanitization & RFC 4180 escaping
       '"Judul","Catatan","Nominal"',
       '"Buku ""Klasik"", Jilid 1","\'=SUM(A1)","10000"',
       '"Normal","","0"',
+    ]);
+  });
+
+  it('builds a structured CSV report with title, metadata, blank separators, sequential rows, and sanitized summary', () => {
+    interface Row {
+      name: string;
+      amount: number;
+    }
+
+    const csv = toCsvReport<Row>({
+      title: 'LAPORAN CONTOH',
+      metadataRows: [
+        ['Perpustakaan', '=Pustaka'],
+        ['Periode', '1 Des 2026 s/d 31 Des 2026'],
+      ],
+      columns: [
+        { header: 'No.', value: (_r, idx) => idx + 1 },
+        { header: 'Nama', value: (r) => r.name },
+        { header: 'Nominal (Rp)', value: (r) => r.amount },
+      ],
+      rows: [
+        { name: 'Nadia', amount: 4000 },
+        { name: '+Alert', amount: 6000 },
+      ],
+      summaryTitle: 'RINGKASAN',
+      summaryRows: [['Total', 2, 10000]],
+    });
+
+    expect(csv.startsWith('\uFEFF')).toBe(true);
+    const lines = csv.slice(1).split('\r\n');
+    expect(lines).toEqual([
+      '"LAPORAN CONTOH"',
+      '"Perpustakaan","\'=Pustaka"',
+      '"Periode","1 Des 2026 s/d 31 Des 2026"',
+      '',
+      '"No.","Nama","Nominal (Rp)"',
+      '"1","Nadia","4000"',
+      '"2","\'+Alert","6000"',
+      '',
+      '"RINGKASAN"',
+      '"Total","2","10000"',
     ]);
   });
 });

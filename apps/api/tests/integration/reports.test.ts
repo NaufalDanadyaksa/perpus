@@ -157,8 +157,13 @@ describe('Dashboard, Reports & CSV Export integration (/api/reports)', () => {
       'laporan-peminjaman-2026-12-01_2026-12-31.csv',
     );
     expect(loansCsvRes.text.startsWith('\uFEFF')).toBe(true);
+    expect(loansCsvRes.text).toContain('"LAPORAN TRANSAKSI PEMINJAMAN & PENGEMBALIAN BUKU"');
+    expect(loansCsvRes.text).toContain('"Periode Laporan","1 Des 2026 s/d 31 Des 2026"');
+    expect(loansCsvRes.text).toContain('"No.","Kode Pinjam","Tanggal Pinjam"');
     expect(loansCsvRes.text).toContain('"\'=CMD|calc"');
     expect(loansCsvRes.text).toContain('"Buku ""Uji"", CSV"');
+    expect(loansCsvRes.text).toContain('"RINGKASAN LAPORAN"');
+    expect(loansCsvRes.text).toContain('"Total Transaksi"');
 
     // JSON laporan denda menyertakan totals per status (termasuk denda dari test sebelumnya di file ini)
     const finesJsonRes = await request(app)
@@ -186,6 +191,10 @@ describe('Dashboard, Reports & CSV Export integration (/api/reports)', () => {
       'laporan-denda-2026-12-01_2026-12-31.csv',
     );
     expect(finesCsvRes.text.startsWith('\uFEFF')).toBe(true);
-    expect(finesCsvRes.text).toContain('"No. Struk","Tanggal","Member"');
+    expect(finesCsvRes.text).toContain('"LAPORAN DENDA & PENDAPATAN PERPUSTAKAAN"');
+    expect(finesCsvRes.text).toContain('"No.","No. Struk","Kode Pinjam","Tanggal Denda","Nama Member"');
+    expect(finesCsvRes.text).toContain(`"${loan.loanCode}"`);
+    expect(finesCsvRes.text).toContain('"RINGKASAN DENDA & PENDAPATAN"');
+    expect(finesCsvRes.text).toContain('"Total Keseluruhan","3","21000","Rp 21.000"');
   });
 });

@@ -912,26 +912,26 @@
 ## Fase 19 — Perbaikan Backend API, Validasi & Format Laporan CSV (`apps/api`)
 
 ### 19.1 Service Kategori & Rak (`?all=true` & `location` Wajib)
-- [ ] Perbarui `apps/api/src/modules/categories/categories.service.ts`:
+- [x] Perbarui `apps/api/src/modules/categories/categories.service.ts`:
   - Pada `listCategories(query)`: jalankan cabang paginasi hanya bila `!query.all && (query.page !== undefined || query.limit !== undefined)`; jika `query.all === true`, kembalikan seluruh kategori terurut `name ASC` beserta `bookCount` tanpa `meta`.
-- [ ] Perbarui `apps/api/src/modules/racks/racks.service.ts`:
+- [x] Perbarui `apps/api/src/modules/racks/racks.service.ts`:
   - Pada `listRacks(query)`: jalankan cabang paginasi hanya bila `!query.all && (query.page !== undefined || query.limit !== undefined)`; jika `query.all === true`, kembalikan seluruh rak terurut `code ASC` beserta `bookCount` tanpa `meta`.
   - Pada `createRack`: simpan `location: input.location` (kini dijamin string non-kosong oleh `createRackSchema`).
-- [ ] Pastikan `loans.service.ts` dan `reviews.service.ts` menangani `input.notes ?? null` dan `input.comment ?? null` secara aman terhadap tipe `.nullable().optional()` dari Fase 18.
+- [x] Pastikan `loans.service.ts` dan `reviews.service.ts` menangani `input.notes ?? null` dan `input.comment ?? null` secara aman terhadap tipe `.nullable().optional()` dari Fase 18.
 - **Verifikasi:** `GET /api/categories?all=true` dan `GET /api/racks?all=true` masing-masing mengembalikan `200 OK`.
 
 ### 19.2 Middleware Validasi & Error Handler Ramah Pengguna
-- [ ] Perbarui `apps/api/src/middlewares/validate.ts`:
+- [x] Perbarui `apps/api/src/middlewares/validate.ts`:
   - Bungkus setiap `issue.message` dengan `humanizeValidationMessage(issue.message)` dari `@perpus/shared`.
   - Ubah pesan utama `AppError('VALIDATION_ERROR', ...)` menjadi `'Mohon periksa kembali data yang Anda isi'`.
-- [ ] Perbarui `apps/api/src/middlewares/error-handler.ts`:
+- [x] Perbarui `apps/api/src/middlewares/error-handler.ts`:
   - Terapkan `humanizeValidationMessage` pada fallback `err instanceof ZodError`.
   - Haluskan pesan `isPayloadTooLargeError` (`'Ukuran data yang dikirim melebihi batas maksimal'`) dan `isJsonSyntaxError` (`'Format data permintaan tidak dapat diproses'`).
-- [ ] Sesuaikan assertion pesan utama bila diperlukan pada `apps/api/src/middlewares/__tests__/validate.test.ts` & `error-handler.test.ts`, serta tambahkan test yang memastikan error tipe `null` tidak mengandung kata Inggris `"Invalid input"`.
+- [x] Sesuaikan assertion pesan utama bila diperlukan pada `apps/api/src/middlewares/__tests__/validate.test.ts` & `error-handler.test.ts`, serta tambahkan test yang memastikan error tipe `null` tidak mengandung kata Inggris `"Invalid input"`.
 - **Verifikasi:** unit test middleware di `apps/api/src/middlewares/__tests__/` lulus 100%.
 
 ### 19.3 Perbaikan Struktur & Format Laporan CSV (`csv.ts` & `reports.service.ts`)
-- [ ] Perbarui `apps/api/src/utils/csv.ts`:
+- [x] Perbarui `apps/api/src/utils/csv.ts`:
   - Pertahankan `sanitizeCsvCell`, `formatCsvField`, dan `toCsv` (UTF-8 BOM `\uFEFF`, pemisah koma `,`, CRLF `\r\n`, sanitasi `=`, `+`, `-`, `@`, `\t`, `\r`).
   - Tambahkan interface `CsvReportOptions<T>` dan fungsi `toCsvReport<T>(options)` yang merangkai:
     1. Baris judul laporan (huruf kapital jelas).
@@ -939,7 +939,7 @@
     3. Satu baris kosong pemisah sebelum header tabel.
     4. Header kolom tabel + baris data tabel.
     5. Satu baris kosong pemisah + blok baris **Ringkasan Total** di bagian bawah (seluruh sel metadata & ringkasan tetap melewati `formatCsvField` / `sanitizeCsvCell`).
-- [ ] Perbarui `apps/api/src/modules/reports/reports.service.ts`:
+- [x] Perbarui `apps/api/src/modules/reports/reports.service.ts`:
   - Ambil `settings.libraryName` dan waktu ekspor lokal (`Asia/Jakarta` WIB) untuk header laporan.
   - **Laporan Peminjaman (`exportLoanReportCsv`)**:
     - 14 kolom rapi: `No.`, `Kode Pinjam`, `Tanggal Pinjam` (`formatDateId`), `Jatuh Tempo` (`formatDateId`), `Tanggal Kembali` (`formatDateId` atau `-`), `Status`, `Nama Member`, `Kode QR Member` (case-sensitive atau `-`), `Judul Buku`, `Kode QR Eksemplar` (case-sensitive), `Petugas Peminjaman`, `Petugas Pengembalian` (`-` bila belum kembali), `Kondisi Pengembalian` (`-` bila belum kembali), `Jumlah Perpanjangan`.
@@ -950,12 +950,12 @@
 - **Verifikasi:** output CSV tetap diawali `\uFEFF`, tetap menyanitasi `=CMD|calc`, memuat header metadata, nomor urut, `Kode Pinjam` di laporan denda, serta baris ringkasan total.
 
 ### 19.4 Unit & Integration Test Backend (Kategori, Rak & CSV)
-- [ ] Perbarui `apps/api/src/utils/__tests__/csv.test.ts`: tambahkan unit test untuk `toCsvReport` (struktur judul, metadata, baris kosong pemisah, tabel, ringkasan, dan sanitasi formula di semua bagian).
-- [ ] Perbarui `apps/api/tests/integration/categories-racks.test.ts`:
+- [x] Perbarui `apps/api/src/utils/__tests__/csv.test.ts`: tambahkan unit test untuk `toCsvReport` (struktur judul, metadata, baris kosong pemisah, tabel, ringkasan, dan sanitasi formula di semua bagian).
+- [x] Perbarui `apps/api/tests/integration/categories-racks.test.ts`:
   - Tambahkan pengujian `GET /api/categories?all=true` & `GET /api/racks?all=true` → `200 OK`.
   - Tambahkan pengujian `POST /api/categories` dengan `description: null` → `201 Created`.
   - Perbarui payload `POST /api/racks` yang valid agar menyertakan `location`, dan tambahkan pengujian `POST /api/racks` tanpa `location` → `400 VALIDATION_ERROR` dengan pesan `'Lokasi fisik rak wajib diisi'`.
-- [ ] Perbarui `apps/api/tests/integration/reports.test.ts` untuk memverifikasi struktur baru CSV peminjaman & denda (header metadata, kolom `No.`, `Kode Pinjam`, sanitasi formula, dan ringkasan total).
+- [x] Perbarui `apps/api/tests/integration/reports.test.ts` untuk memverifikasi struktur baru CSV peminjaman & denda (header metadata, kolom `No.`, `Kode Pinjam`, sanitasi formula, dan ringkasan total).
 - **Gate Fase 19:** unit test `csv.test.ts`, `validate.test.ts`, serta integration test `categories-racks.test.ts` & `reports.test.ts` lulus 100%.
 
 ---

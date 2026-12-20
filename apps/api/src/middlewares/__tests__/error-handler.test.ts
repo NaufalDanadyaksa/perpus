@@ -79,15 +79,18 @@ describe('errorHandler & notFoundHandler middleware', () => {
     });
   });
 
-  it('maps ZodError to 400 VALIDATION_ERROR', async () => {
+  it('maps ZodError to 400 VALIDATION_ERROR with non-technical Indonesian details', async () => {
     const res = await request(app).get('/zod-error');
     expect(res.status).toBe(400);
     expect(res.body).toMatchObject({
       success: false,
       error: {
         code: 'VALIDATION_ERROR',
+        message: 'Mohon periksa kembali data yang Anda isi',
       },
     });
+    const body = res.body as { error: { details: Array<{ path: string; message: string }> } };
+    expect(body.error.details[0]?.message).not.toMatch(/invalid email|invalid input/i);
   });
 
   it('maps Prisma P2002 to 409 DUPLICATE_RESOURCE with target fields', async () => {

@@ -70,12 +70,21 @@ describe('validate middleware', () => {
       success: false,
       error: {
         code: 'VALIDATION_ERROR',
-        message: 'Data yang dikirim tidak valid',
+        message: 'Mohon periksa kembali data yang Anda isi',
       },
     });
     const body = res.body as { error: { details: Array<{ path: string; message: string }> } };
     expect(body.error.details.length).toBeGreaterThanOrEqual(2);
     expect(body.error.details.some((item) => item.path === 'name')).toBe(true);
+    for (const detail of body.error.details) {
+      expect(detail.message).not.toMatch(/invalid input|expected|unrecognized key/i);
+    }
+
+    const nullRes = await request(app).post('/items').send({ name: null });
+    expect(nullRes.status).toBe(400);
+    const nullBody = nullRes.body as { error: { details: Array<{ path: string; message: string }> } };
+    expect(nullBody.error.details[0]?.message).toBe('Bagian ini wajib diisi');
+    expect(nullBody.error.details[0]?.message).not.toMatch(/invalid input|expected|null/i);
   });
 
   it('preserves case sensitivity of 5-char QR codes in params', async () => {

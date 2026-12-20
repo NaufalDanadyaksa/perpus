@@ -1,4 +1,9 @@
-import { ERROR_CODES, type ApiErrorBody, type ErrorCode } from '@perpus/shared';
+import {
+  ERROR_CODES,
+  humanizeValidationMessage,
+  type ApiErrorBody,
+  type ErrorCode,
+} from '@perpus/shared';
 import type { ErrorRequestHandler } from 'express';
 import multer from 'multer';
 import { ZodError } from 'zod';
@@ -83,11 +88,11 @@ export const errorHandler: ErrorRequestHandler = (err, req, res, next) => {
   if (err instanceof ZodError) {
     const details = err.issues.map((issue) => ({
       path: issue.path.join('.'),
-      message: issue.message,
+      message: humanizeValidationMessage(issue.message),
     }));
     res
       .status(ERROR_CODES.VALIDATION_ERROR.status)
-      .json(buildErrorBody('VALIDATION_ERROR', 'Data yang dikirim tidak valid', details));
+      .json(buildErrorBody('VALIDATION_ERROR', 'Mohon periksa kembali data yang Anda isi', details));
     return;
   }
 
@@ -142,14 +147,14 @@ export const errorHandler: ErrorRequestHandler = (err, req, res, next) => {
   if (isPayloadTooLargeError(err)) {
     res
       .status(413)
-      .json(buildErrorBody('BAD_REQUEST', 'Ukuran payload permintaan melebihi batas maksimal'));
+      .json(buildErrorBody('BAD_REQUEST', 'Ukuran data yang dikirim melebihi batas maksimal'));
     return;
   }
 
   if (isJsonSyntaxError(err)) {
     res
       .status(ERROR_CODES.BAD_REQUEST.status)
-      .json(buildErrorBody('BAD_REQUEST', 'Format JSON pada body permintaan tidak valid'));
+      .json(buildErrorBody('BAD_REQUEST', 'Format data permintaan tidak dapat diproses'));
     return;
   }
 
