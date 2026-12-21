@@ -24,3 +24,5 @@ coverage/
 # OS & logs
 .DS_Store
 *.log
+
+.agents/plugins/*

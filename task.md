@@ -1178,3 +1178,358 @@
 - [x] Tambahkan bagian **"Revisi v1.2 — Animasi Buku Terbuka & Kutipan Sastra di Hero Beranda"** di `walkthrough.md` (hasil automated checks + panduan uji visual & interaksi manual di browser desktop/mobile).
 - [x] Tandai seluruh checklist Fase 24–26 menjadi `[x]` di `task.md`.
 - **Gate Fase 26:** seluruh animasi hero berjalan mulus, responsif, teruji, dan terdokumentasi di `walkthrough.md`.
+
+
+---
+
+# Revisi v1.3 — Asisten CS AI (Agentic RAG via Tool Calling, OpenAI-Compatible)
+
+> Rujukan desain: `implementation_plan.md` §18. Semua item `[ ]` menunggu instruksi eksekusi dari user. **Dilarang menjalankan `build`** kecuali diinstruksikan.
+
+---
+
+## Fase 27 — Kontrak Shared Chat (`packages/shared`)
+
+### 27.1 Konstanta chat
+- [ ] Buat `packages/shared/src/constants/chat.ts`:
+  - `CHAT_LIMITS` (`MAX_MESSAGE_CHARS: 1000`, `MAX_HISTORY_MESSAGES: 12`, `MAX_BOOK_RESULTS: 5`, `MAX_BOOK_CARDS: 5`, `MAX_SCHEDULE_DAYS: 14`).
+  - `CHAT_ROLES = ['user', 'assistant']`, `CHAT_TOOL_NAMES` (8 tool) + tipe `ChatRole`, `ChatToolName`.
+  - `CHAT_SUGGESTIONS_GUEST` & `CHAT_SUGGESTIONS_MEMBER` (4 pertanyaan cepat masing-masing, Bahasa Indonesia, tanpa emoji).
+- **Verifikasi:** `as const` + tipe turunan, tanpa `any`.
+
+### 27.2 Zod schema & pesan validasi
+- [ ] Buat `packages/shared/src/schemas/chat.ts`: `chatMessageSchema` (`strict`, trim, 1–1000) & `chatRequestSchema` (1–12 pesan, `refine` pesan terakhir `role: 'user'`) + tipe `ChatRequestInput`.
+- [ ] Tambah pesan validasi non-teknis chat di `packages/shared/src/errors/validation-messages.ts`.
+- **Verifikasi:** role `system`/`tool` ditolak; field asing ditolak (`strict`).
+
+### 27.3 DTO & error code
+- [ ] Buat `packages/shared/src/types/chat.ts`: `ChatBookCardDto`, `ChatLinkDto`, `ChatReplyDto`, `ChatStatusDto`.
+- [ ] Tambah `AI_DISABLED` (503), `AI_PROVIDER_ERROR` (502), `AI_TIMEOUT` (504), `CHAT_RATE_LIMITED` (429) di `packages/shared/src/errors/error-codes.ts` (pesan Indonesia non-teknis).
+- [ ] Export semua file baru di `packages/shared/src/index.ts`.
+
+### 27.4 Unit test shared
+- [ ] Tambah kasus di `packages/shared/src/__tests__/schemas.test.ts` (valid, role tidak sah, pesan kosong/terlalu panjang, > 12 pesan, pesan terakhir `assistant`).
+- **Gate Fase 27:** `pnpm --filter @perpus/shared typecheck && pnpm --filter @perpus/shared test` hijau.
+
+---
+
+## Fase 28 — Konfigurasi Env & Adapter AI OpenAI-Compatible (`apps/api`)
+
+### 28.1 Dependensi & environment
+- [ ] Tambah dependensi `openai` ke `apps/api/package.json` (`pnpm --filter @perpus/api add openai`).
+- [ ] Perbarui `apps/api/src/config/env.ts`: `AI_ENABLED`, `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL`, `AI_TEMPERATURE`, `AI_MAX_OUTPUT_TOKENS`, `AI_TIMEOUT_MS`, `AI_MAX_TOOL_ROUNDS`, `CHAT_RATE_LIMIT_PER_10_MIN` + `superRefine` (key & model wajib bila `AI_ENABLED=true`).
+- [ ] Perbarui `apps/api/.env.example`: blok AI default Gemini (`gemini-2.5-flash`) + contoh OpenAI & Ollama (dikomentari) + catatan "model wajib mendukung tool calling".
+- **Verifikasi:** `AI_ENABLED=true` tanpa `AI_API_KEY` → proses gagal boot dengan pesan jelas; `AI_ENABLED=false` → boot normal.
+
+### 28.2 Adapter `ai-client.ts`
+- [ ] Buat `apps/api/src/lib/ai-client.ts`: interface `AiChatClient`, tipe `AiMessage`/`AiToolDefinition`/`AiToolCall`/`AiCompletion`, `createOpenAiCompatibleClient`, `getAiClient` (singleton lazy), `setAiClientForTesting`.
+- [ ] Normalisasi respons lintas provider (`content` null, `tool_calls[].id` kosong → `call_<i>`), `timeout`, `maxRetries: 1`.
+- [ ] Pemetaan error: abort/timeout → `AI_TIMEOUT`; error HTTP provider → `AI_PROVIDER_ERROR`; detail asli hanya di log (tanpa API key).
+- [ ] Unit test `apps/api/src/lib/__tests__/ai-client.test.ts` (normalisasi & pemetaan error dengan SDK di-mock).
+- **Gate Fase 28:** `pnpm --filter @perpus/api typecheck` bersih & test adapter hijau.
+
+---
+
+## Fase 29 — Repository & Tool Publik (`apps/api/src/modules/chat/`)
+
+### 29.1 Repository chat
+- [ ] Buat `chat.repository.ts`:
+  - `searchBooksForChat({ query, category, author, availableOnly, limit })` — tokenisasi maks 5 kata kunci + stopword sederhana, `OR` insensitive (`title`, `author`, `synopsis`, `publisher`, nama kategori), `select` minimal + rak, `take ≤ 5`, stok via `countAvailableByBookIds` (reuse dari `books.repository.ts`).
+  - `getBookDetailForChat(bookId)` — buku + kategori + rak (`code`, `name`, `location`) + agregat eksemplar per status (1 `groupBy`).
+  - `listCategoriesForChat()` — nama + `_count.books`.
+- **Verifikasi:** tidak ada query Prisma di dalam loop; tidak memilih `qrCode`.
+
+### 29.2 Pengetahuan statis & tool publik
+- [ ] Buat `chat.knowledge.ts` (SOP: pinjam/kembali di counter dengan kartu digital QR, perpanjangan, rusak/hilang, pembayaran denda, registrasi) — angka kebijakan diambil dari `getPublicSettings()`, bukan hardcode.
+- [ ] Buat `chat.tools.ts`: tipe `ChatToolDefinition` (`name`, `access: 'public' | 'member'`, `parameters` JSON Schema sederhana, `argsSchema` Zod, `handler(ctx, args)`), lalu implementasikan `search_books`, `get_book_detail`, `list_categories`, `get_library_schedule` (reuse `getOperatingCalendar` + status buka saat ini), `get_library_rules`.
+- [ ] Helper `getToolsForActor(actor)` & `executeToolCall(ctx, call)` (whitelist nama, `safeParse` argumen, `try/catch` → `TOOL_FAILED`).
+- **Verifikasi:** JSON Schema tanpa `$schema/$ref/oneOf/anyOf`; output tanpa PII.
+
+### 29.3 Unit test tool publik & repository
+- [ ] Buat `apps/api/src/modules/chat/__tests__/chat.tools.test.ts` & `chat.repository.test.ts` (DB test): pencarian kata kunci & kategori, `availableOnly`, stok benar, argumen invalid → error terstruktur, jadwal menghormati hari libur & hari tutup.
+- **Gate Fase 29:** test modul chat (publik) hijau, typecheck & lint bersih.
+
+---
+
+## Fase 30 — Tool Member & Isolasi Kepemilikan Data
+
+### 30.1 Query data pribadi member
+- [ ] Tambah di `chat.repository.ts`: `getActiveLoansForMember(memberId)` (1 query `include` judul buku) & `getFinesForMember(memberId, status)` (maks 10 + agregat total `UNPAID`).
+- [ ] Ekstrak aturan kelayakan perpanjangan dari `loans.service.ts` (`RenewRule`) menjadi fungsi murni bersama (mis. `evaluateRenewRules`) **tanpa mengubah perilaku `renewLoan`**, lalu reuse di tool.
+- **Verifikasi:** test loans yang sudah ada tetap hijau (regresi nol).
+
+### 30.2 Tool member
+- [ ] Implementasikan `get_my_active_loans` (jatuh tempo, sisa/lewat hari operasional via `countOverdueOperationalDays`, estimasi denda via `calculateLateFine`, kelayakan perpanjangan), `get_my_fines`, `get_my_borrow_eligibility` (reuse `evaluateMemberEligibility`).
+- [ ] `memberId` selalu dari `ctx.actor.id`; tool member hanya tersedia untuk `role === 'MEMBER'`, selain itu kembalikan `{ error: 'LOGIN_REQUIRED' }`.
+
+### 30.3 Test kepemilikan
+- [ ] Tambah test: member A hanya melihat pinjaman/denda miliknya; guest & staff ditolak tool member; serialisasi tanpa email/telepon/alamat/`memberQrCode`.
+- **Gate Fase 30:** seluruh test chat + test loans/fines lama hijau.
+
+---
+
+## Fase 31 — Orkestrator, Prompt, Middleware & Endpoint `/api/chat`
+
+### 31.1 System prompt & orkestrator
+- [ ] Buat `chat.prompt.ts` (`buildSystemPrompt({ libraryName, today, timezone, scope })` berisi aturan grounding, read-only, lingkup, anti-injeksi, gaya tanpa emoji).
+- [ ] Buat `chat.service.ts` `runChat(actor, messages)`: guard `AI_ENABLED`, potong riwayat, loop maks `AI_MAX_TOOL_ROUNDS`, maks 4 tool call/putaran (`Promise.all`), panggilan final `tool_choice: 'none'`, fallback jawaban aman, bangun `books[]`/`links[]` dari hasil tool, log metadata (tanpa isi pesan di production).
+- [ ] `getChatStatus()` → `{ enabled, model }`.
+
+### 31.2 Middleware & rate limit
+- [ ] Tambah `authenticateIfPresent` di `apps/api/src/middlewares/authenticate.ts` (header ada tapi invalid/expired → 401).
+- [ ] Tambah `chatLimiter` di `apps/api/src/middlewares/rate-limit.ts` (10 menit, `CHAT_RATE_LIMIT_PER_10_MIN`, key `user:<id>` atau `ipKeyGenerator`, skip di test, kode `CHAT_RATE_LIMITED`).
+- [ ] Tambah test middleware di `apps/api/src/middlewares/__tests__/auth-middleware.test.ts`.
+
+### 31.3 Routes & controller
+- [ ] Buat `chat.controller.ts` & `chat.routes.ts` (`GET /status`, `POST /` dengan `authenticateIfPresent` → `chatLimiter` → `validate({ body: chatRequestSchema })`).
+- [ ] Daftarkan `apiRouter.use('/chat', chatRouter)` di `apps/api/src/routes.ts`.
+
+### 31.4 Test orkestrator & integrasi
+- [ ] Unit `chat.service.test.ts` dengan fake `AiChatClient`: jawaban langsung, 1–2 putaran tool, batas putaran, nama tool tak dikenal, argumen rusak, timeout/provider error.
+- [ ] Integrasi `apps/api/tests/chat.test.ts` (supertest): status, guest vs member, isolasi member A/B, token expired → 401, `AI_ENABLED=false` → 503, body invalid → 400.
+- **Gate Fase 31:** `pnpm --filter @perpus/api typecheck && pnpm --filter @perpus/api lint && pnpm --filter @perpus/api test` hijau.
+
+---
+
+## Fase 32 — Frontend Service & Store (`apps/web`)
+
+### 32.1 Service API
+- [ ] Buat `apps/web/src/services/chat.api.ts` (`getChatStatus`, `sendChatMessage`) memakai `http`.
+
+### 32.2 Store Pinia
+- [ ] Buat `apps/web/src/stores/chatAssistant.ts`: state (`enabled`, `isOpen`, `isSending`, `messages`, `lastError`), aksi `loadStatus`, `toggle`, `send`, `retryLast`, `reset`.
+- [ ] Persistensi `sessionStorage` berkunci `perpus.chat.<userId|guest>`; `watch` `auth.user?.id` → `reset()`.
+- [ ] Cegah kirim ganda, validasi panjang 1000 karakter, kirim hanya 12 pesan terakhir non-error.
+
+### 32.3 Test store
+- [ ] Buat `apps/web/tests/chat-assistant-store.test.ts` (kirim sukses, error, retry, reset saat ganti user, pemotongan riwayat).
+- **Gate Fase 32:** `pnpm --filter @perpus/web typecheck && pnpm --filter @perpus/web test` hijau.
+
+---
+
+## Fase 33 — Widget UI Chat & Integrasi Layout
+
+### 33.1 Komponen chat
+- [ ] Buat `apps/web/src/components/chat/ChatMessageBubble.vue` (teks polos `whitespace-pre-line`, **tanpa `v-html`**, bubble error + tombol "Coba lagi").
+- [ ] Buat `ChatBookCard.vue` (sampul/fallback `BookOpen`, judul, penulis, badge stok, kode rak `font-mono`, `RouterLink` ke `/books/:id`).
+- [ ] Buat `ChatSuggestionChips.vue` (guest/member).
+- [ ] Buat `ChatAssistantWidget.vue`: tombol melayang `MessageCircle`, panel desktop `380×560`, bottom sheet layar penuh `< 640px`, header (label "Dijawab AI dari data perpustakaan", `RotateCcw`, `X`), daftar pesan `aria-live="polite"`, indikator mengetik `Loader2`, input + tombol `Send` (Enter kirim, Shift+Enter baris baru), `Esc` menutup, `role="dialog"`, fokus otomatis ke input.
+- **Verifikasi:** ikon hanya dari `lucide-vue-next`, 0 emoji, token warna design system.
+
+### 33.2 Integrasi layout
+- [ ] Pasang widget di `apps/web/src/layouts/PublicLayout.vue` & `apps/web/src/layouts/MemberLayout.vue` (posisi dinaikkan di atas bottom-nav mobile member); render hanya bila `enabled`.
+- [ ] Pastikan **tidak** tampil di `StaffAdminLayout`, `AuthLayout`, `PrintLayout`.
+
+### 33.3 Test widget
+- [ ] Buat `apps/web/tests/chat-widget.test.ts` (tersembunyi saat `enabled:false`, chips saat kosong, kirim pesan → bubble + kartu buku, state error, konten berbahaya `<script>` tampil sebagai teks).
+- **Gate Fase 33:** typecheck, lint, test web hijau; responsif `360px+` tanpa *horizontal overflow*.
+
+---
+
+## Fase 34 — Bug Audit (`perpus-bug-audit`), Verifikasi & `walkthrough.md`
+
+### 34.1 Post-coding bug audit
+- [ ] Jalankan checklist `perpus-bug-audit` pada Fase 27–33: RBAC/ownership tool member, PII di hasil tool & log, N+1, loop tool, timeout/AbortController, timezone tanggal di prompt & jadwal, XSS (`v-html`), state UI (kirim ganda, reset saat logout), kebocoran `AI_API_KEY`.
+- [ ] Perbaiki seluruh temuan.
+
+### 34.2 Verifikasi otomatis (tanpa `build`)
+- [ ] `pnpm typecheck`
+- [ ] `pnpm lint`
+- [ ] `pnpm format:check` (jalankan `pnpm format` bila perlu)
+- [ ] `pnpm test`
+- **Verifikasi:** seluruh perintah exit code `0`.
+
+### 34.3 Dokumentasi pengujian
+- [ ] Tambah bagian **"Revisi v1.3 — Asisten CS AI"** di `walkthrough.md`: setup `.env` (Gemini, OpenAI, Ollama), hasil automated checks, skenario API (curl) & UI guest/member (cari buku, cek stok & rak, jam buka & libur, aturan denda, pinjaman jatuh tempo, denda saya, pertanyaan di luar topik, upaya prompt injection, rate limit, `AI_ENABLED=false`).
+- [ ] Tandai seluruh checklist Fase 27–34 menjadi `[x]`.
+- **Gate Fase 34:** Asisten CS AI teruji, aman, dan terdokumentasi.
+
+
+---
+
+# Revisi v1.3 — Asisten CS AI "Sastra" (Agentic RAG via Tool Calling, OpenAI-Compatible)
+
+> Rujukan desain: `implementation_plan.md` §18. Semua item `[ ]` menunggu instruksi eksekusi dari user. **Dilarang menjalankan `build`** kecuali diinstruksikan.
+> Pesan fallback baku: **"Pustakawan sedang sibuk, mohon coba beberapa saat lagi."** (`CHAT_BUSY_MESSAGE`).
+
+---
+
+## Fase 27 — Kontrak Shared: Sastra, Setting & Chat (`packages/shared`)
+
+### 27.1 Konstanta chat & persona
+- [x] Buat `packages/shared/src/constants/chat.ts`: `CHAT_ASSISTANT_NAME = 'Sastra'`, `CHAT_ASSISTANT_TAGLINE`, `CHAT_BUSY_MESSAGE`, `CHAT_GREETING`, `CHAT_LIMITS`, `CHAT_ROLES`, `CHAT_REPLY_STATUSES`, `CHAT_TOOL_NAMES`, `CHAT_SUGGESTIONS_GUEST/MEMBER` + tipe turunan.
+- **Verifikasi:** `as const`, tanpa `any`, tanpa emoji.
+
+### 27.2 Setting `ai_chat_enabled`
+- [x] Perbarui `packages/shared/src/constants/settings.ts`: tambah `ai_chat_enabled` ke `SETTING_KEYS` (bukan `PUBLIC_SETTING_KEYS`), mapping `aiChatEnabled`, `DEFAULT_SETTINGS.aiChatEnabled = false`, deskripsi.
+- [x] Perbarui `packages/shared/src/schemas/settings.ts`: `aiChatEnabled: z.boolean(...)` dengan pesan Indonesia.
+- [x] Pastikan `SystemSettingsDto` mendapat `aiChatEnabled` dan `PublicSettingsDto` tidak.
+
+### 27.3 Zod schema chat, DTO & error code
+- [x] Buat `packages/shared/src/schemas/chat.ts` (`chatMessageSchema`, `chatRequestSchema` + refine pesan terakhir `user`).
+- [x] Buat `packages/shared/src/types/chat.ts`: `ChatBookCardDto`, `ChatLinkDto`, `ChatReplyDto` (`status: 'answered' | 'busy'`), `ChatStatusDto`, `AiChatAdminStatusDto`, `AiChatHealthCheckDto`.
+- [x] Tambah `CHAT_RATE_LIMITED` (429, pesan = `CHAT_BUSY_MESSAGE`) & `AI_NOT_CONFIGURED` (422) di `packages/shared/src/errors/error-codes.ts`.
+- [x] Export semua di `packages/shared/src/index.ts`.
+
+### 27.4 Unit test shared
+- [x] Tambah kasus di `packages/shared/src/__tests__/schemas.test.ts` (chat request valid/invalid, `aiChatEnabled` boolean & non-boolean ditolak).
+- **Gate Fase 27:** `pnpm --filter @perpus/shared typecheck && pnpm --filter @perpus/shared test` hijau.
+
+---
+
+## Fase 28 — Env & Adapter AI OpenAI-Compatible (`apps/api`)
+
+### 28.1 Dependensi & environment
+- [ ] `pnpm --filter @perpus/api add openai`.
+- [ ] Perbarui `apps/api/src/config/env.ts`: `AI_BASE_URL`, `AI_API_KEY` (opsional), `AI_MODEL`, `AI_TEMPERATURE`, `AI_MAX_OUTPUT_TOKENS`, `AI_TIMEOUT_MS`, `AI_MAX_TOOL_ROUNDS`, `CHAT_RATE_LIMIT_PER_10_MIN` + helper `isAiConfigured()` & `getAiProviderHost()`.
+- [ ] Perbarui `apps/api/.env.example`: blok Gemini default + contoh OpenAI & Ollama + catatan "aktifkan Sastra dari menu Pengaturan Admin".
+- **Verifikasi:** `AI_API_KEY` kosong → server tetap boot, `isAiConfigured() === false`.
+
+### 28.2 Adapter `ai-client.ts`
+- [ ] Buat `apps/api/src/lib/ai-client.ts`: `AiChatClient`, tipe pesan/tool, `AiUnavailableError` (`reason`: `TIMEOUT | PROVIDER_RATE_LIMITED | PROVIDER_ERROR`), `createOpenAiCompatibleClient`, `getAiClient`, `setAiClientForTesting`.
+- [ ] Normalisasi respons lintas provider; `timeout`, `maxRetries: 1`; log error tanpa API key.
+- [ ] Unit test `apps/api/src/lib/__tests__/ai-client.test.ts` (normalisasi, pemetaan timeout/429/5xx).
+- **Gate Fase 28:** `pnpm --filter @perpus/api typecheck` bersih & test adapter hijau.
+
+---
+
+## Fase 29 — Backend Saklar Sastra di Pengaturan Admin
+
+### 29.1 Settings service
+- [ ] Perbarui `apps/api/src/modules/settings/settings.service.ts`: `BOOLEAN_SETTING_FIELDS`, parse `'true'/'false'` (nilai rusak → `false` + warn), mapping `ai_chat_enabled` di `getSettings()`, `pickPublicSettings()` tetap tanpa `aiChatEnabled`.
+- [ ] `updateSettings()`: tolak `aiChatEnabled: true` bila `!isAiConfigured()` → `AppError('AI_NOT_CONFIGURED')`; audit log tetap tercatat lewat alur yang ada.
+
+### 29.2 Seed
+- [ ] Verifikasi `apps/api/prisma/seed-data/settings.ts` menambahkan `ai_chat_enabled = 'false'` dan memakai `skipDuplicates` (DB lama tidak tertimpa); sesuaikan bila perlu.
+
+### 29.3 Test settings
+- [ ] Tambah test (unit/integrasi settings): GET admin memuat `aiChatEnabled`, GET publik tidak memuatnya, PATCH aktivasi tanpa konfigurasi → 422, PATCH oleh STAFF/MEMBER → 403, PATCH nonaktif selalu boleh.
+- **Gate Fase 29:** test settings hijau & test lama tidak regresi.
+
+---
+
+## Fase 30 — Repository & Tool Publik (`apps/api/src/modules/chat/`)
+
+### 30.1 Repository chat
+- [ ] Buat `chat.repository.ts`: `searchBooksForChat`, `getBookDetailForChat`, `listCategoriesForChat` (select minimal, `take ≤ 5`, stok via `countAvailableByBookIds`).
+- **Verifikasi:** tidak ada query di dalam loop; tidak memilih `qrCode`.
+
+### 30.2 Pengetahuan statis & tool publik
+- [ ] Buat `chat.knowledge.ts` (SOP perpustakaan; angka kebijakan dari `getPublicSettings()`).
+- [ ] Buat `chat.tools.ts`: tipe `ChatToolDefinition` + `search_books`, `get_book_detail`, `list_categories`, `get_library_schedule`, `get_library_rules`; helper `getToolsForActor` & `executeToolCall` (whitelist, `safeParse`, `TOOL_FAILED`).
+- **Verifikasi:** JSON Schema tanpa `$schema/$ref/oneOf/anyOf`; output tanpa PII.
+
+### 30.3 Test tool publik & repository
+- [ ] Buat `apps/api/src/modules/chat/__tests__/chat.tools.test.ts` & `chat.repository.test.ts` (kata kunci, kategori, `availableOnly`, stok, argumen invalid, jadwal libur/tutup).
+- **Gate Fase 30:** test hijau, typecheck & lint bersih.
+
+---
+
+## Fase 31 — Tool Member & Isolasi Kepemilikan Data
+
+### 31.1 Query & aturan bersama
+- [ ] Tambah `getActiveLoansForMember` & `getFinesForMember` di `chat.repository.ts`.
+- [ ] Ekstrak aturan perpanjangan (`RenewRule`) dari `loans.service.ts` menjadi fungsi murni bersama tanpa mengubah perilaku `renewLoan`.
+- **Verifikasi:** test loans lama tetap hijau.
+
+### 31.2 Tool member
+- [ ] Implementasikan `get_my_active_loans`, `get_my_fines`, `get_my_borrow_eligibility` (`memberId` dari `ctx.actor.id`; hanya `role === 'MEMBER'`, selain itu `LOGIN_REQUIRED`).
+
+### 31.3 Test kepemilikan
+- [ ] Member A hanya melihat datanya sendiri; guest & staff ditolak; tanpa email/telepon/alamat/`memberQrCode`.
+- **Gate Fase 31:** test chat + test loans/fines lama hijau.
+
+---
+
+## Fase 32 — Orkestrator Sastra, Fallback Busy, Middleware & Endpoint
+
+### 32.1 System prompt & orkestrator
+- [ ] Buat `chat.prompt.ts` (`buildSystemPrompt`) dengan persona **Sastra**, grounding ketat, read-only, lingkup, anti-injeksi, tanpa emoji, tidak menyebut nama model/vendor.
+- [ ] Buat `chat.service.ts`:
+  - `runChat`: cek `aiChatEnabled` & `isAiConfigured()` → `busyReply()` tanpa memanggil LLM; loop tool (maks `AI_MAX_TOOL_ROUNDS`, 4 call/putaran); panggilan final `toolChoice: 'none'`; bangun `books[]`/`links[]` dari hasil tool.
+  - **Fallback terpusat:** `AiUnavailableError` & error tak terduga → `busyReply()` (HTTP 200, `CHAT_BUSY_MESSAGE`) + log `reason`.
+  - `getChatStatus()` → `{ assistantName: 'Sastra', available }`; `getAiAdminStatus()`; `runAiHealthCheck()` (prompt singkat tanpa tools, latensi, pesan non-teknis).
+
+### 32.2 Middleware & rate limit
+- [ ] Tambah `authenticateIfPresent` di `apps/api/src/middlewares/authenticate.ts`.
+- [ ] Tambah `chatLimiter` (handler `CHAT_RATE_LIMITED`) & `aiHealthCheckLimiter` di `apps/api/src/middlewares/rate-limit.ts`.
+- [ ] Tambah test middleware di `apps/api/src/middlewares/__tests__/auth-middleware.test.ts`.
+
+### 32.3 Routes & controller
+- [ ] Buat `chat.controller.ts` & `chat.routes.ts` (`GET /status`, `POST /`, `GET /admin-status` ADMIN, `POST /health-check` ADMIN).
+- [ ] Daftarkan `apiRouter.use('/chat', chatRouter)` di `apps/api/src/routes.ts`.
+
+### 32.4 Test orkestrator & integrasi
+- [ ] Unit `chat.service.test.ts` (fake `AiChatClient`): jawaban langsung, putaran tool, batas putaran, setting nonaktif → busy & LLM tidak dipanggil, timeout/429/provider error/error tak terduga → busy dengan `CHAT_BUSY_MESSAGE`.
+- [ ] Integrasi `apps/api/tests/chat.test.ts`: status mengikuti setting, guest vs member, isolasi A/B, token expired → 401, body invalid → 400, endpoint admin hanya ADMIN.
+- **Gate Fase 32:** `pnpm --filter @perpus/api typecheck && pnpm --filter @perpus/api lint && pnpm --filter @perpus/api test` hijau.
+
+---
+
+## Fase 33 — Frontend Service & Store (`apps/web`)
+
+### 33.1 Service API
+- [ ] Buat `apps/web/src/services/chat.api.ts` (`getChatStatus`, `sendChatMessage`, `getAiAdminStatus`, `runAiHealthCheck`).
+
+### 33.2 Store Pinia
+- [ ] Buat `apps/web/src/stores/chatAssistant.ts`: state (`assistantName`, `available`, `isOpen`, `isSending`, `messages`), aksi `loadStatus`, `toggle`, `send`, `retryLast`, `reset`.
+- [ ] Respons `busy` → balasan Sastra netral; error jaringan/429/5xx/tak terduga → balasan lokal `CHAT_BUSY_MESSAGE`; 400 → pesan validasi.
+- [ ] Pesan `busy` tidak ikut riwayat; kirim maks 12 pesan; `sessionStorage` per `userId|guest`; reset saat ganti user.
+
+### 33.3 Test store
+- [ ] Buat `apps/web/tests/chat-assistant-store.test.ts` (answered, busy server, fallback jaringan/429/500, retry, reset ganti user, pemotongan riwayat).
+- **Gate Fase 33:** `pnpm --filter @perpus/web typecheck && pnpm --filter @perpus/web test` hijau.
+
+---
+
+## Fase 34 — Widget Sastra & Integrasi Layout
+
+### 34.1 Komponen chat
+- [ ] Buat `apps/web/src/components/chat/ChatMessageBubble.vue` (teks polos, **tanpa `v-html`**, label "Sastra", bubble busy netral + "Coba lagi").
+- [ ] Buat `ChatBookCard.vue` (sampul/fallback `BookOpen`, stok, rak `font-mono`, `RouterLink` `/books/:id`).
+- [ ] Buat `ChatSuggestionChips.vue` (sapaan `CHAT_GREETING` + chips guest/member).
+- [ ] Buat `ChatAssistantWidget.vue`: tombol `MessageCircle` (`aria-label="Buka chat dengan Sastra"`), header avatar "S" + nama **Sastra** + tagline + indikator *"Siap membantu"* / *"Sedang sibuk"*, panel desktop 380×560 / bottom sheet mobile, indikator mengetik `Loader2`, input + `Send` (Enter kirim, Shift+Enter baris baru), `Esc`, `role="dialog"`, `aria-live="polite"`, catatan kaki sumber data.
+- **Verifikasi:** ikon `lucide-vue-next`, 0 emoji, token warna design system.
+
+### 34.2 Integrasi layout
+- [ ] Pasang widget di `apps/web/src/layouts/PublicLayout.vue` & `MemberLayout.vue` (tetap tampil saat Sastra sibuk/nonaktif; posisi di atas bottom-nav member mobile).
+- [ ] Pastikan tidak tampil di `StaffAdminLayout`, `AuthLayout`, `PrintLayout`.
+
+### 34.3 Test widget
+- [ ] Buat `apps/web/tests/chat-widget.test.ts` (nama Sastra, chips, kirim → bubble + kartu buku, bubble busy + "Coba lagi", `<script>` tampil sebagai teks).
+- **Gate Fase 34:** typecheck, lint, test web hijau; responsif 360px+ tanpa *horizontal overflow*.
+
+---
+
+## Fase 35 — Kartu "Asisten CS AI — Sastra" di Pengaturan Admin
+
+### 35.1 UI pengaturan
+- [ ] Perbarui `apps/web/src/views/admin/SettingsView.vue`: section baru dengan saklar `role="switch"` *"Aktifkan Sastra"* (disimpan via alur `PATCH /api/settings` yang ada, field `aiChatEnabled`), toast sukses aktif/nonaktif.
+- [ ] Tampilkan status konfigurasi server dari `getAiAdminStatus()` (badge *"Siap"* / *"Belum dikonfigurasi"*, model `font-mono`, host provider); saklar `disabled` + catatan langkah konfigurasi bila belum siap.
+- [ ] Tombol **"Uji Koneksi"** (`PlugZap`, loading `Loader2`) → `runAiHealthCheck()`, tampilkan hasil & latensi non-teknis.
+- [ ] Tangani `422 AI_NOT_CONFIGURED` dengan pesan server; state loading/error konsisten dengan halaman.
+- [ ] Perbarui `apps/web/src/stores/settings.ts` bila tipe/form setting perlu menyertakan `aiChatEnabled`.
+
+### 35.2 Test view
+- [ ] Tambah test `apps/web/tests/settings-ai-chat.test.ts` (saklar disabled saat belum dikonfigurasi, toggle memanggil update setting, uji koneksi menampilkan hasil).
+- **Gate Fase 35:** typecheck, lint, test web hijau; 0 emoji.
+
+---
+
+## Fase 36 — Bug Audit (`perpus-bug-audit`), Verifikasi & `walkthrough.md`
+
+### 36.1 Post-coding bug audit
+- [ ] Checklist `perpus-bug-audit` untuk Fase 27–35: RBAC endpoint admin & tool member, PII di hasil tool & log, kebocoran `AI_API_KEY`/detail teknis ke pelanggan, N+1, loop tool, timeout, timezone, XSS (`v-html`), state UI (kirim ganda, reset logout), saklar berlaku seketika.
+- [ ] Perbaiki seluruh temuan.
+
+### 36.2 Verifikasi otomatis (tanpa `build`)
+- [ ] `pnpm typecheck`
+- [ ] `pnpm lint`
+- [ ] `pnpm format:check` (jalankan `pnpm format` bila perlu)
+- [ ] `pnpm test`
+- **Verifikasi:** seluruh perintah exit code `0`.
+
+### 36.3 Dokumentasi pengujian
+- [ ] Tambah bagian **"Revisi v1.3 — Asisten CS AI Sastra"** di `walkthrough.md`: setup `.env` (Gemini/OpenAI/Ollama), aktivasi dari Pengaturan Admin, uji koneksi, skenario guest & member, nonaktifkan → balasan *"Pustakawan sedang sibuk, mohon coba beberapa saat lagi."*, API key salah/provider mati/limit → balasan sama, prompt injection, di luar topik.
+- [ ] Tandai seluruh checklist Fase 27–36 menjadi `[x]`.
+- **Gate Fase 36:** Sastra teruji, aman, dan terdokumentasi.

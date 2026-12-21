@@ -33,6 +33,24 @@ export {
 } from './constants/limits.js';
 
 export {
+  CHAT_ASSISTANT_NAME,
+  CHAT_ASSISTANT_TAGLINE,
+  CHAT_BUSY_MESSAGE,
+  CHAT_GREETING,
+  CHAT_LIMITS,
+  CHAT_REPLY_STATUSES,
+  CHAT_ROLES,
+  CHAT_SCOPES,
+  CHAT_SUGGESTIONS_GUEST,
+  CHAT_SUGGESTIONS_MEMBER,
+  CHAT_TOOL_NAMES,
+  type ChatReplyStatus,
+  type ChatRole,
+  type ChatScope,
+  type ChatToolName,
+} from './constants/chat.js';
+
+export {
   DEFAULT_SETTINGS,
   FIELD_TO_SETTING_KEY,
   PUBLIC_SETTING_KEYS,
@@ -244,6 +262,13 @@ export {
 } from './schemas/operating.js';
 
 export {
+  chatMessageSchema,
+  chatRequestSchema,
+  type ChatMessageInput,
+  type ChatRequestInput,
+} from './schemas/chat.js';
+
+export {
   systemSettingsSchema,
   updateSettingsSchema,
   type SystemSettingsInput,
@@ -294,6 +319,15 @@ export type {
 } from './types/circulation.js';
 
 export type { NotificationDto, RecommendationDto, ReviewDto } from './types/engagement.js';
+
+export type {
+  AiChatAdminStatusDto,
+  AiChatHealthCheckDto,
+  ChatBookCardDto,
+  ChatLinkDto,
+  ChatReplyDto,
+  ChatStatusDto,
+} from './types/chat.js';
 
 export type {
   AuditLogDto,

@@ -30,6 +30,7 @@ export interface SystemSettingsDto {
   lateFinePerDay: number;
   damagedFineDefault: number;
   lostFineDefault: number;
+  aiChatEnabled: boolean;
 }
 
 export type PublicSettingsDto = Pick<
