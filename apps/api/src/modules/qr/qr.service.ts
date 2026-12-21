@@ -67,6 +67,7 @@ export async function lookupQrCode(code: string): Promise<QrLookupResult> {
         status: evaluation.user.status,
         memberQrCode: evaluation.user.memberQrCode ?? code,
         phone: evaluation.user.phone,
+        avatarUrl: evaluation.user.avatarUrl,
       },
       eligibility: evaluation.eligibility,
       activeLoans: activeLoanRows.map((row) => toLoanDto(row, loanCtx)),

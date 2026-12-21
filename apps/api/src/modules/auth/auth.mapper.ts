@@ -11,6 +11,7 @@ export function toAuthUserDto(user: PublicUserRecord): AuthUserDto {
     memberQrCode: user.memberQrCode,
     phone: user.phone,
     address: user.address,
+    avatarUrl: user.avatarUrl,
     createdAt: user.createdAt.toISOString(),
   };
 }

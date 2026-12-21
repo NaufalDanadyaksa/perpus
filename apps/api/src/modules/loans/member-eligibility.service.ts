@@ -29,6 +29,7 @@ export interface EvaluatedMemberUser {
   status: UserStatus;
   memberQrCode: string | null;
   phone: string | null;
+  avatarUrl: string | null;
   suspendedReason: string | null;
 }
 
@@ -62,6 +63,7 @@ export async function evaluateMemberEligibility(
         status: true,
         memberQrCode: true,
         phone: true,
+        avatarUrl: true,
         suspendedReason: true,
       },
     }),

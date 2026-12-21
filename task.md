@@ -963,27 +963,27 @@
 ## Fase 20 — Migrasi Database & Backend Upload Foto Profil (`apps/api`)
 
 ### 20.1 Skema & Migrasi Prisma (`users.avatarUrl`)
-- [ ] Tambahkan `avatarUrl String? @db.VarChar(255)` pada model `User` di `apps/api/prisma/schema.prisma`.
-- [ ] Buat file migrasi `apps/api/prisma/migrations/<timestamp>_add_user_avatar_url/migration.sql` (`ALTER TABLE "users" ADD COLUMN "avatarUrl" VARCHAR(255);`) dan terapkan ke `perpus_db` (`pnpm --filter @perpus/api db:deploy`) serta `perpus_test` (`pnpm --filter @perpus/api db:test:prepare`).
-- [ ] Jalankan `pnpm --filter @perpus/api db:generate` agar tipe Prisma Client terbaru memuat `User.avatarUrl`.
+- [x] Tambahkan `avatarUrl String? @db.VarChar(255)` pada model `User` di `apps/api/prisma/schema.prisma`.
+- [x] Buat file migrasi `apps/api/prisma/migrations/<timestamp>_add_user_avatar_url/migration.sql` (`ALTER TABLE "users" ADD COLUMN "avatarUrl" VARCHAR(255);`) dan terapkan ke `perpus_db` (`pnpm --filter @perpus/api db:deploy`) serta `perpus_test` (`pnpm --filter @perpus/api db:test:prepare`).
+- [x] Jalankan `pnpm --filter @perpus/api db:generate` agar tipe Prisma Client terbaru memuat `User.avatarUrl`.
 - **Verifikasi:** kolom `avatarUrl` terdaftar di tabel `users` pada `perpus_db` maupun `perpus_test`.
 
 ### 20.2 Penyimpanan Lokal `uploads/avatars`, Multer & Helper Penghapusan File Aman
-- [ ] Buat `apps/api/uploads/avatars/.gitkeep` dan tambahkan aturan ignore `apps/api/uploads/avatars/*` beserta `!apps/api/uploads/avatars/.gitkeep` di `.gitignore`.
-- [ ] Perbarui `apps/api/src/app.ts`:
+- [x] Buat `apps/api/uploads/avatars/.gitkeep` dan tambahkan aturan ignore `apps/api/uploads/avatars/*` beserta `!apps/api/uploads/avatars/.gitkeep` di `.gitignore`.
+- [x] Perbarui `apps/api/src/app.ts`:
   - Ekspor `resolveAvatarUploadDir()` yang mengarah ke `path.join(resolveUploadsStaticRoot(), 'avatars')`.
   - Pastikan direktori `resolveAvatarUploadDir()` dibuat otomatis (`fs.mkdirSync(..., { recursive: true })`) saat `createApp()`.
-- [ ] Perbarui `apps/api/src/config/multer.ts`:
+- [x] Perbarui `apps/api/src/config/multer.ts`:
   - Ekstrak pembuat uploader gambar `createImageUpload(resolveDir)` dengan whitelist `.jpg`, `.jpeg`, `.png`, `.webp`, pencocokan MIME ketat, batas `env.UPLOAD_MAX_BYTES` (2 MB), dan nama file `crypto.randomUUID() + ext`.
   - Ekspor `coverUpload` dan `avatarUpload`.
-- [ ] Perbarui `apps/api/src/lib/files.ts`:
+- [x] Perbarui `apps/api/src/lib/files.ts`:
   - Perluas `deleteUploadedFile(filePath)` agar aman menghapus file sementara di dalam `resolveUploadDir()` maupun `resolveAvatarUploadDir()`.
   - Tambahkan `deleteAvatarFile(avatarUrl)` yang memvalidasi prefix `/uploads/avatars/`, menolak karakter `/` atau `\`, dan memastikan `isInsideDirectory(resolved, resolveAvatarUploadDir())`.
 - **Verifikasi:** tidak ada celah *path traversal* pada `deleteAvatarFile` maupun `deleteUploadedFile`.
 
 ### 20.3 Proyeksi `userPublicSelect` & Mapper `avatarUrl` Lintas Modul
-- [ ] Tambahkan `avatarUrl: true` ke `userPublicSelect` di `apps/api/src/lib/selects.ts`.
-- [ ] Perbarui pemetaan `avatarUrl: user.avatarUrl` di:
+- [x] Tambahkan `avatarUrl: true` ke `userPublicSelect` di `apps/api/src/lib/selects.ts`.
+- [x] Perbarui pemetaan `avatarUrl: user.avatarUrl` di:
   - `apps/api/src/modules/auth/auth.mapper.ts` (`toAuthUserDto`).
   - `apps/api/src/modules/auth/auth.service.ts` (`getMe` → objek `memberCard`).
   - `apps/api/src/modules/users/users.service.ts` (`toUserListItemDto`; serta pada `remove()` ambil `avatarUrl` user sebelum delete dan panggil `deleteAvatarFile(target.avatarUrl)` sesudah transaksi delete sukses).
@@ -991,17 +991,17 @@
 - **Verifikasi:** `pnpm --filter @perpus/api typecheck` lulus tanpa error properti `avatarUrl` yang terlewat.
 
 ### 20.4 Endpoint `PUT` & `DELETE /api/auth/me/avatar` + Integration Test
-- [ ] Di `apps/api/src/modules/auth/auth.service.ts`:
+- [x] Di `apps/api/src/modules/auth/auth.service.ts`:
   - Implementasikan `updateAvatar(userId: string, file: Express.Multer.File | undefined, ip: string | null): Promise<AuthUserDto>`:
     - Validasi keberadaan `file` (`BAD_REQUEST` dengan pesan `'Silakan pilih file foto profil terlebih dahulu'`).
     - Simpan `/uploads/avatars/${file.filename}` ke `users.avatarUrl` di dalam `prisma.$transaction` beserta `recordAudit` (`USER_UPDATE`, `changedFields: ['avatarUrl']`).
     - Hapus file baru bila transaksi gagal; hapus file avatar lama (`deleteAvatarFile`) bila transaksi sukses.
   - Implementasikan `deleteAvatar(userId: string, ip: string | null): Promise<AuthUserDto>`:
     - Set `users.avatarUrl = null` di dalam `prisma.$transaction` beserta `recordAudit` (`USER_UPDATE`, `removedAvatar: true`), lalu hapus file avatar lama di disk.
-- [ ] Tambahkan `updateMyAvatarController` & `deleteMyAvatarController` di `auth.controller.ts` dan daftarkan di `auth.routes.ts`:
+- [x] Tambahkan `updateMyAvatarController` & `deleteMyAvatarController` di `auth.controller.ts` dan daftarkan di `auth.routes.ts`:
   - `PUT /api/auth/me/avatar` (`authenticate`, `avatarUpload.single('avatar')`)
   - `DELETE /api/auth/me/avatar` (`authenticate`)
-- [ ] Tambahkan integration test pada `apps/api/tests/integration/auth.test.ts`:
+- [x] Tambahkan integration test pada `apps/api/tests/integration/auth.test.ts`:
   - Tolak tanpa token (`401`), tolak format `.gif` (`400 INVALID_FILE_TYPE`), tolak ukuran > 2 MB (`413 FILE_TOO_LARGE`).
   - Sukses upload `.png` → `200`, `user.avatarUrl` diawali `/uploads/avatars/`, `GET /api/auth/me` mengembalikan `user.avatarUrl` & `memberCard.avatarUrl`, file dapat diakses via `GET /uploads/avatars/<namafile>`.
   - Upload foto kedua menggantikan foto pertama dan menghapus file foto pertama dari disk.

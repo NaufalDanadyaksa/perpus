@@ -67,7 +67,7 @@ describe('API Health, Error Format & Test Harness Integration', () => {
       success: false,
       error: {
         code: 'BAD_REQUEST',
-        message: 'Format JSON pada body permintaan tidak valid',
+        message: 'Format data permintaan tidak dapat diproses',
         details: [],
       },
     });

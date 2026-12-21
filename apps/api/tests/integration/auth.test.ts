@@ -1,8 +1,10 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
 import { QR_CODE_REGEX } from '@perpus/shared';
 import jwt from 'jsonwebtoken';
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
-import { createApp } from '../../src/app.js';
+import { createApp, resolveAvatarUploadDir } from '../../src/app.js';
 import { env } from '../../src/config/env.js';
 import { authHeader } from '../helpers/auth.js';
 import { freezeTime } from '../helpers/clock.js';
@@ -298,5 +300,119 @@ describe('Auth module integration (/api/auth)', () => {
     // Refresh token baru valid
     const newRefresh = await request(app).post('/api/auth/refresh').set('Cookie', newCookie);
     expect(newRefresh.status).toBe(200);
+  });
+
+  it('validates, uploads, replaces, serves, and deletes profile avatar via /api/auth/me/avatar', async () => {
+    // Tanpa token → 401
+    const unauthRes = await request(app).put('/api/auth/me/avatar');
+    expect(unauthRes.status).toBe(401);
+
+    const { user: member, plainPassword } = await createMember();
+    const loginRes = await request(app).post('/api/auth/login').send({
+      email: member.email,
+      password: plainPassword,
+    });
+    const token = (loginRes.body as { data: { accessToken: string } }).data.accessToken;
+
+    // Tanpa file → 400 BAD_REQUEST
+    const missingFile = await request(app)
+      .put('/api/auth/me/avatar')
+      .set(authHeader(token));
+    expect(missingFile.status).toBe(400);
+    expect(missingFile.body).toMatchObject({
+      success: false,
+      error: { code: 'BAD_REQUEST' },
+    });
+
+    // Format .gif ditolak → 400 INVALID_FILE_TYPE
+    const badType = await request(app)
+      .put('/api/auth/me/avatar')
+      .set(authHeader(token))
+      .attach('avatar', Buffer.from('GIF89a'), { filename: 'foto.gif', contentType: 'image/gif' });
+    expect(badType.status).toBe(400);
+    expect(badType.body).toMatchObject({
+      success: false,
+      error: { code: 'INVALID_FILE_TYPE' },
+    });
+
+    // Ukuran > 2 MB ditolak → 413 FILE_TOO_LARGE
+    const largeBuffer = Buffer.alloc(3 * 1024 * 1024, 1);
+    const tooLarge = await request(app)
+      .put('/api/auth/me/avatar')
+      .set(authHeader(token))
+      .attach('avatar', largeBuffer, { filename: 'besar.png', contentType: 'image/png' });
+    expect(tooLarge.status).toBe(413);
+    expect(tooLarge.body).toMatchObject({
+      success: false,
+      error: { code: 'FILE_TOO_LARGE' },
+    });
+
+    // Upload .png valid → 200 & tersedia di /auth/me dan /uploads/avatars/
+    const pngBytes = Buffer.from([
+      0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d,
+    ]);
+    const upload1 = await request(app)
+      .put('/api/auth/me/avatar')
+      .set(authHeader(token))
+      .attach('avatar', pngBytes, { filename: 'profil.png', contentType: 'image/png' });
+    expect(upload1.status).toBe(200);
+    const firstUrl = (upload1.body as { data: { user: { avatarUrl: string | null } } }).data.user
+      .avatarUrl;
+    expect(firstUrl).toMatch(/^\/uploads\/avatars\/[0-9a-f-]+\.png$/);
+
+    const firstFilePath = path.join(
+      resolveAvatarUploadDir(),
+      (firstUrl ?? '').replace('/uploads/avatars/', ''),
+    );
+    await expect(fs.stat(firstFilePath)).resolves.toBeDefined();
+
+    // GET /api/auth/me mengembalikan avatarUrl pada user dan memberCard
+    const meRes = await request(app).get('/api/auth/me').set(authHeader(token));
+    expect(meRes.status).toBe(200);
+    expect(meRes.body).toMatchObject({
+      success: true,
+      data: {
+        user: { avatarUrl: firstUrl },
+        memberCard: { avatarUrl: firstUrl },
+      },
+    });
+
+    // Static serving /uploads/avatars/<file>
+    const staticRes = await request(app).get(firstUrl ?? '');
+    expect(staticRes.status).toBe(200);
+
+    // Upload kedua (.webp) menggantikan & menghapus file pertama dari disk
+    const upload2 = await request(app)
+      .put('/api/auth/me/avatar')
+      .set(authHeader(token))
+      .attach('avatar', Buffer.from('RIFF\x00\x00\x00\x00WEBP'), {
+        filename: 'baru.webp',
+        contentType: 'image/webp',
+      });
+    expect(upload2.status).toBe(200);
+    const secondUrl = (upload2.body as { data: { user: { avatarUrl: string | null } } }).data.user
+      .avatarUrl;
+    expect(secondUrl).toMatch(/^\/uploads\/avatars\/[0-9a-f-]+\.webp$/);
+    expect(secondUrl).not.toBe(firstUrl);
+
+    const secondFilePath = path.join(
+      resolveAvatarUploadDir(),
+      (secondUrl ?? '').replace('/uploads/avatars/', ''),
+    );
+    await expect(fs.stat(firstFilePath)).rejects.toThrow();
+    await expect(fs.stat(secondFilePath)).resolves.toBeDefined();
+
+    // DELETE /api/auth/me/avatar → avatarUrl kembali null & file dihapus dari disk
+    const deleteRes = await request(app)
+      .delete('/api/auth/me/avatar')
+      .set(authHeader(token));
+    expect(deleteRes.status).toBe(200);
+    expect(deleteRes.body).toMatchObject({
+      success: true,
+      data: {
+        user: { avatarUrl: null },
+      },
+    });
+    await expect(fs.stat(secondFilePath)).rejects.toThrow();
   });
 });
