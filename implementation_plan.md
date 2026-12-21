@@ -972,3 +972,64 @@ Revisi v1.1 menyelesaikan 8 laporan bug, penyempurnaan UX, dan penambahan fitur 
 | **Fase 21** | Perbaikan Bug UI Frontend & Isolasi Cetak Struk Denda (`@media print`) | `vue-tsc --noEmit` & unit test frontend lulus; struk hanya mencetak nota tanpa merusak `/admin/print-labels` |
 | **Fase 22** | Komponen `UserAvatar`, UI Upload Foto di `/profile` & Integrasi Kartu/Navbar/Master Pengguna | `pnpm --filter @perpus/web build`, `typecheck`, `lint`, `test` hijau |
 | **Fase 23** | Post-Coding Bug Audit (`perpus-bug-audit`), Regresi Workspace & `walkthrough.md` | Seluruh checklist audit bersih, 0 emoji, QR tetap case-sensitive, semua test hijau, `walkthrough.md` lengkap |
+
+
+---
+
+## 17. Revisi v1.2 — Animasi Buku Terbuka & Kutipan Sastra pada Hero Section Beranda (21 Desember 2026)
+
+### 17.1 Tujuan & Latar Belakang
+Mengganti kontainer ilustrasi sebelah kanan pada *Hero Section* halaman Beranda ([HomeView.vue](file:///Users/md101/dev/js/perpus/apps/web/src/views/public/HomeView.vue)) — yang sebelumnya bergantung pada URL gambar eksternal yang gagal dimuat sehingga menampilkan kotak fallback statis *"Perpustakaan Digital"* — menjadi komponen animasi editorial **Buku Terbuka 3D** dengan efek kutipan sastra, serpihan kata literasi, dan partikel cahaya kertas hangat yang muncul dari halaman buku saat halaman dibuka.
+
+### 17.2 Konsep Visual, Koreografi Animasi & Standar Estetika
+Mengikuti sistem desain **Pustaka Aksara** (`DESIGN.md` & `main.css`):
+- **Palet Warna Autentik Perpustakaan (Zero AI Slop):** Memakai murni token warna hangat perpustakaan (`--color-primary` `#882c15` terakota untuk sampul kulit buku & pita pembatas, `--color-surface-container-lowest` `#ffffff` & `--color-surface` `#fdf9f4` untuk kertas halaman, `--color-on-surface` `#1c1c19` untuk tinta serif, `--color-secondary` `#346573` & `--color-outline-variant` `#ddc0b9` untuk garis ornamen tipis). Tanpa gradien neon/ungu, tanpa emoji/emotikon.
+- **Tipografi Editorial:** Kutipan utama menggunakan `Instrument Serif` (`font-serif`), nama penulis/atribusi menggunakan `Instrument Sans` (`text-label-sm uppercase tracking-wider`), nomor bab/halaman menggunakan `JetBrains Mono` (`font-mono`).
+- **Koreografi Animasi 3 Tahap (GPU-accelerated `transform` & `opacity`):**
+  1. **Tahap 1 — Buku Terbuka saat Halaman Dibuka (`0ms – 850ms`):**
+     - Sebuah buku bersampul keras terakota berada di bagian bawah-tengah panggung dalam perspektif 3D (`perspective: 1100px`, `transform-style: preserve-3d`).
+     - Sampul depan + lembaran halaman kanan berayun terbuka mulus (`rotateY(0deg)` → `rotateY(-160deg)` pada sisi kiri, serta tumpukan lembaran melengkung halus) menampakkan dua halaman terbuka krem dengan lipatan punggung (*spine crease*), garis teks tipis, dan pita pembatas buku merah bata.
+  2. **Tahap 2 — Munculnya Efek Cahaya, Kata-Kata Literasi & Kutipan (`650ms+`):**
+     - Dari punggung buku terbuka memancar pendar cahaya kertas hangat (*warm archival glow*) yang halus.
+     - **Kartu Kutipan Utama** muncul mengambang di atas buku terbuka dengan transisi *fade + slide-up* (`<Transition mode="out-in">`), menampilkan kutipan inspiratif tentang buku & membaca beserta nama penulis dan label bab/halaman.
+     - **Kata-Kata Literasi Melayang (*Floating Marginalia Words*):** 6–7 kata pendek bernuansa perpustakaan (`"Aksara"`, `"Halaman"`, `"Bab I"`, `"Ilmu"`, `"Imajinasi"`, `"Kisah"`, `"Arsip"`) melayang perlahan ke atas dari lipatan buku dengan posisi horizontal, ukuran, opasitas, dan jeda animasi berbeda agar terasa organik dan tidak kaku.
+     - **Partikel Cahaya Kertas (*Warm Paper Motes*):** 8–10 titik cahaya kecil hangat melayang lembut ke atas di belakang teks (tetap kontras & tidak mengganggu keterbacaan kutipan).
+  3. **Tahap 3 — Rotasi Kutipan & Interaksi Balik Halaman:**
+     - Setiap **6,5 detik**, terjadi animasi lembaran halaman membalik singkat (`page-flip`) diikuti pergantian kutipan berikutnya secara otomatis (dijeda otomatis saat pengguna melakukan *hover* atau *focus* di area kontainer agar nyaman dibaca).
+     - Pengguna dapat mengklik buku atau tombol tipis **"Kutipan berikutnya"** (dengan ikon `ChevronRight` / `BookOpen` dari `lucide-vue-next`) serta indikator titik halaman (*pagination dots*) untuk membalik halaman secara manual.
+
+### 17.3 Struktur Data & Arsitektur Komponen (`apps/web`)
+
+- **`apps/web/src/constants/hero-quotes.ts`** *(baru)*:
+  - Menyimpan daftar kurasi 6 kutipan sastra/literasi berbahasa Indonesia bertipe `ReadonlyArray<HeroBookQuote>` (`id`, `chapter`, `text`, `author`) serta daftar `FLOATING_WORDS` (`label`, posisi, durasi, delay) dan `AMBIENT_MOTES` sebagai data murni tanpa dependensi Vue/DOM.
+- **`apps/web/src/components/home/HeroOpenBook.vue`** *(baru)*:
+  - Komponen presentasional murni (tanpa panggilan API) yang menerima prop opsional `libraryName?: string`.
+  - State lokal minimal:
+    - `isBookOpen: ref<boolean>(false)` — berubah `true` pada `onMounted` (melalui `requestAnimationFrame` / delay singkat 120ms agar transisi CSS 3D terlihat jelas saat pertama kali buka website; langsung `true` bila `prefers-reduced-motion: reduce`).
+    - `activeQuoteIndex: ref<number>(0)` — indeks kutipan aktif.
+    - `isFlipping: ref<boolean>(false)` — memicu animasi lembar halaman membalik selama ~550ms tiap pergantian kutipan.
+    - `isPaused: ref<boolean>(false)` — menjeda rotasi otomatis saat `mouseenter` / `focusin`, dan melanjutkan pada `mouseleave` / `focusout`.
+  - Pembersihan timer penuh (`clearInterval` & `clearTimeout`) di `onBeforeUnmount` agar tidak ada *memory leak* saat navigasi keluar dari Beranda.
+- **`apps/web/src/views/public/HomeView.vue`** *(diperbarui)*:
+  - Menghapus `HERO_ILLUSTRATION_URL`, state `heroImgFailed`, serta import `Library` yang tidak lagi digunakan.
+  - Mengganti blok kolom kanan hero (`lg:col-span-6`) dengan `<HeroOpenBook :library-name="settings.libraryName" />`.
+- **`apps/web/tests/ui-kit.test.ts`** *(diperbarui)*:
+  - Menambahkan unit test untuk `HeroOpenBook.vue`: memverifikasi buku terbuka setelah mount, kutipan awal tampil, tombol *"Kutipan berikutnya"* mengganti kutipan & indeks aktif, serta tidak ada timer bocor saat `unmount`.
+
+### 17.4 Keamanan, Performa, Responsivitas & Edge Cases
+- **Aksesibilitas & Reduced Motion:**
+  - Elemen dekoratif (kata melayang, partikel cahaya, ilustrasi lipatan buku) memakai `aria-hidden="true"`.
+  - Kutipan aktif memakai `aria-live="polite"` hanya saat diganti manual (atau semantik `<figure><blockquote>...</blockquote><figcaption>...</figcaption></figure>` yang ramah pembaca layar).
+  - Aturan `@media (prefers-reduced-motion: reduce)` menonaktifkan animasi melayang/membalik dan langsung menampilkan buku dalam keadaan terbuka.
+- **Responsivitas (`360px+` hingga `1440px+`):**
+  - Kontainer memakai `w-full max-w-xl min-h-[340px] sm:min-h-[390px] overflow-hidden` sehingga kata-kata melayang tidak pernah menyebabkan *horizontal scrollbar* di layar ponsel sempit.
+  - Pada layar kecil (`< 640px`), sebagian kata melayang tepi disembunyikan (`hidden sm:block`) agar area kutipan tetap lega dan mudah dibaca.
+- **Performa:** Seluruh animasi memakai properti komposit CSS (`transform`, `opacity`) tanpa *layout thrashing* dan tanpa dependensi eksternal tambahan.
+
+### 17.5 Pemetaan Fase Eksekusi Revisi v1.2 (Detail di `task.md`)
+
+| Fase | Fokus Utama | Gate Kelulusan Fase |
+| :-- | :--- | :--- |
+| **Fase 24** | Data Kutipan Sastra & Komponen Animasi 3D `HeroOpenBook.vue` | File `hero-quotes.ts` & `HeroOpenBook.vue` tersusun rapi, `vue-tsc --noEmit` & `eslint` bersih |
+| **Fase 25** | Integrasi `HeroOpenBook` ke `HomeView.vue` & Unit Test Komponen | `HomeView.vue` bersih dari URL gambar mati, unit test `HeroOpenBook` lulus di `vitest` |
+| **Fase 26** | Bug Audit (`perpus-bug-audit`), Verifikasi Build/Lint/Test & `walkthrough.md` | 0 emoji, `pnpm --filter @perpus/web typecheck && lint && test && build` hijau, `walkthrough.md` terbarui |

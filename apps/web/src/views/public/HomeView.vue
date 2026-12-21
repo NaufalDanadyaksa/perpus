@@ -13,7 +13,6 @@ import {
   ArrowRight,
   BookOpen,
   Clock,
-  Library,
   Search,
   SearchX,
   SlidersHorizontal,
@@ -24,6 +23,7 @@ import { RouterLink, useRouter, type LocationQueryRaw } from 'vue-router';
 import BookCard from '@/components/book/BookCard.vue';
 import BookCover from '@/components/book/BookCover.vue';
 import StockBadge from '@/components/book/StockBadge.vue';
+import HeroOpenBook from '@/components/home/HeroOpenBook.vue';
 import BaseButton from '@/components/ui/BaseButton.vue';
 import ErrorState from '@/components/ui/ErrorState.vue';
 import PaginationBar from '@/components/ui/PaginationBar.vue';
@@ -39,15 +39,10 @@ import { extractApiError } from '@/utils/api-error';
 
 type SortMode = 'popular' | 'rating' | 'newest' | 'title';
 
-const HERO_ILLUSTRATION_URL =
-  'https://lh3.googleusercontent.com/aida/ALJJyrBkD1Cub_J_VjDrhr5Wl-DuryixymYroJ0gZ6LapCLBKKaXIDc4k7w-WCOV0jXgU-yIPqZhe5wuS64enMOHZ5Iqle9jQR8eGcbE73xke31pZ3Cmd31mZ2B4_OnYoL0PIIQfR9q_VpgzhhmRQvxeh6Xua9oQ8pXq6tvYglgG5gAiH_SWZf-xkJkQVNB_BnWbjpxD_UiwBK_jOFUjFmh-Jga2RFS5gHkLC34LdItiGip8NUkv6Pgl94vmbVWDbiU6WO5N';
-
 const auth = useAuthStore();
 const settings = useSettingsStore();
 const operating = useOperatingStore();
 const router = useRouter();
-
-const heroImgFailed = ref(false);
 
 // Recommendations (Top 3 horizontal featured cards, matching design/home.html)
 const recommendations = ref<RecommendationDto[]>([]);
@@ -299,26 +294,9 @@ onMounted(async () => {
           </div>
         </div>
 
-        <!-- Isometric Library Illustration -->
+        <!-- Animasi Buku Terbuka & Kutipan Sastra -->
         <div class="lg:col-span-6 flex items-center justify-center animate-fade-up delay-100">
-          <div v-if="!heroImgFailed" class="w-full max-w-xl rounded-lg overflow-hidden">
-            <img
-              :src="HERO_ILLUSTRATION_URL"
-              :alt="`Ilustrasi isometrik ruang baca dan layanan sirkulasi ${settings.libraryName}`"
-              class="w-full h-auto object-contain mix-blend-multiply"
-              @error="heroImgFailed = true"
-            />
-          </div>
-          <div
-            v-else
-            class="w-full max-w-xl aspect-[4/3] rounded-lg bg-surface-container border border-outline-variant/50 flex flex-col items-center justify-center gap-3 p-8 text-center text-on-surface-variant"
-          >
-            <Library class="w-12 h-12 text-primary" aria-hidden="true" />
-            <p class="font-serif text-headline-lg text-on-surface">{{ settings.libraryName }}</p>
-            <p class="text-body-sm max-w-xs">
-              Ruang baca arsip &amp; layanan sirkulasi buku berbasis QR 5 karakter.
-            </p>
-          </div>
+          <HeroOpenBook :library-name="settings.libraryName" />
         </div>
       </div>
     </section>

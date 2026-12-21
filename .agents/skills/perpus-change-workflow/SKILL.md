@@ -44,7 +44,8 @@ Follow these six phases strictly in order for **every** feature, revision, updat
 
 1. Before marking implementation complete, activate `perpus-bug-audit`.
 2. Inspect the diff for potential bugs (N+1 queries, race conditions, RBAC leaks, date/timezone drift, UI edge cases).
-3. Fix all discovered issues and re-run typecheck/lint/tests.
+3. Fix all discovered issues and re-run `typecheck`, `lint`, `format:check`, and `test`.
+4. **Dilarang menjalankan `build`** (`pnpm build`, `pnpm --filter ... build`, `vite build`, dll.) kecuali atas instruksi eksplisit dari user.
 
 ## Phase 6: Document Testing Steps (`walkthrough.md`)
 

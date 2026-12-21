@@ -1,10 +1,13 @@
 import { createRackSchema } from '@perpus/shared';
 import { mount } from '@vue/test-utils';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { nextTick } from 'vue';
+import HeroOpenBook from '@/components/home/HeroOpenBook.vue';
 import BaseModal from '@/components/ui/BaseModal.vue';
 import PaginationBar from '@/components/ui/PaginationBar.vue';
 import StatusBadge from '@/components/ui/StatusBadge.vue';
 import UserAvatar from '@/components/ui/UserAvatar.vue';
+import { HERO_BOOK_QUOTES } from '@/constants/hero-quotes';
 import { extractApiError, zodIssuesToFieldErrors } from '@/utils/api-error';
 
 describe('StatusBadge mapping', () => {
@@ -134,5 +137,81 @@ describe('UserAvatar component', () => {
 
     await withPhoto.setProps({ src: '/uploads/avatars/fresh.webp' });
     expect(withPhoto.find('img').exists()).toBe(true);
+  });
+});
+
+describe('HeroOpenBook animation and quote rotation', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('opens the book after mount and renders the initial quote and author', async () => {
+    vi.useFakeTimers();
+    const wrapper = mount(HeroOpenBook, {
+      props: { libraryName: 'Perpustakaan Nusantara' },
+    });
+
+    expect(wrapper.attributes('data-book-open')).toBe('false');
+
+    await vi.advanceTimersByTimeAsync(200);
+    await nextTick();
+
+    const firstQuote = HERO_BOOK_QUOTES[0];
+    expect(firstQuote).toBeDefined();
+    expect(wrapper.attributes('data-book-open')).toBe('true');
+    expect(wrapper.text()).toContain('Perpustakaan Nusantara');
+    if (firstQuote) {
+      expect(wrapper.text()).toContain(firstQuote.text);
+      expect(wrapper.text()).toContain(firstQuote.author);
+    }
+
+    wrapper.unmount();
+  });
+
+  it('cycles quotes when clicking the next quote button', async () => {
+    vi.useFakeTimers();
+    const wrapper = mount(HeroOpenBook);
+
+    await vi.advanceTimersByTimeAsync(200);
+    await nextTick();
+
+    const nextBtn = wrapper.findAll('button').find((b) => b.text().includes('Kutipan berikutnya'));
+    expect(nextBtn).toBeDefined();
+
+    if (nextBtn) {
+      await nextBtn.trigger('click');
+      await nextTick();
+    }
+
+    const secondQuote = HERO_BOOK_QUOTES[1];
+    expect(secondQuote).toBeDefined();
+    if (secondQuote) {
+      expect(wrapper.text()).toContain(secondQuote.text);
+      expect(wrapper.text()).toContain(secondQuote.author);
+    }
+
+    wrapper.unmount();
+  });
+
+  it('auto-rotates quotes on interval and cleans up timers on unmount', async () => {
+    vi.useFakeTimers();
+    const wrapper = mount(HeroOpenBook);
+
+    await vi.advanceTimersByTimeAsync(200);
+    await nextTick();
+
+    await vi.advanceTimersByTimeAsync(6500);
+    await nextTick();
+
+    const secondQuote = HERO_BOOK_QUOTES[1];
+    expect(secondQuote).toBeDefined();
+    if (secondQuote) {
+      expect(wrapper.text()).toContain(secondQuote.text);
+    }
+
+    wrapper.unmount();
+
+    // Advancing timers after unmount must not throw or leave dangling callbacks
+    await expect(vi.advanceTimersByTimeAsync(15000)).resolves.toBeDefined();
   });
 });

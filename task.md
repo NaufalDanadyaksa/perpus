@@ -1114,3 +1114,67 @@
   - Langkah uji manual UI end-to-end untuk kedelapan poin perbaikan/fitur.
 - [x] Tandai seluruh item Fase 18–23 di `task.md` menjadi `[x]` setelah seluruh verifikasi lulus.
 - **Gate Fase 23:** seluruh 8 poin revisi v1.1 terverifikasi tuntas, bebas regresi, dan terdokumentasi di `walkthrough.md`.
+
+
+---
+
+## Fase 24 — Data Kutipan & Komponen Animasi Buku Terbuka (`HeroOpenBook`)
+
+### 24.1 Kurasi Data Kutipan Sastra & Konfigurasi Elemen Melayang
+- [x] Buat `apps/web/src/constants/hero-quotes.ts`:
+  - Definisikan interface strict TypeScript `HeroBookQuote` (`id`, `chapter`, `text`, `author`), `FloatingWordItem` (`id`, `label`, `leftClass`, `delayMs`, `durationMs`, `desktopOnly`), dan `AmbientMoteItem` (`id`, `leftClass`, `sizeClass`, `delayMs`, `durationMs`).
+  - Isi 6 kutipan sastra/literasi berbahasa Indonesia yang hangat, autentik, dan singkat (maks. 2–3 baris agar proporsional di atas buku terbuka).
+  - Isi 7 kata literasi melayang (`Aksara`, `Halaman`, `Bab I`, `Ilmu`, `Imajinasi`, `Kisah`, `Arsip`) dan 8 partikel cahaya kertas hangat dengan variasi posisi dan durasi organik.
+- **Verifikasi:** file murni TypeScript tanpa `any`, tanpa emoji, dan lulus `tsc`.
+
+### 24.2 Komponen Animasi 3D Buku Terbuka (`HeroOpenBook.vue`)
+- [x] Buat `apps/web/src/components/home/HeroOpenBook.vue`:
+  - Bangun panggung editorial (`w-full max-w-xl min-h-[350px] sm:min-h-[400px] rounded-lg bg-surface-container border border-outline-variant/60 relative overflow-hidden`) dengan pendar cahaya kertas hangat (token warna perpustakaan, tanpa gradien neon/ungu).
+  - Implementasikan model buku 3D CSS (`perspective: 1100px`, `transform-style: preserve-3d`): sampul kulit terakota (`bg-primary`), punggung buku, tumpukan halaman krem kiri & kanan, pita pembatas buku, garis teks editorial, serta lembar balik halaman (`isFlipping`) yang berayun halus saat berganti kutipan.
+  - Implementasikan animasi buka buku otomatis saat komponen di-mount (`isBookOpen` → `true` setelah frame awal; langsung terbuka bila `prefers-reduced-motion: reduce`).
+  - Tampilkan lapisan kata-kata literasi melayang (`FLOATING_WORDS`) dan partikel cahaya (`AMBIENT_MOTES`) yang terbit dari punggung buku terbuka (`aria-hidden="true"`).
+  - Tampilkan kartu kutipan aktif (`<figure><blockquote>...</blockquote><figcaption>...</figcaption></figure>`) dengan `<Transition mode="out-in">` halus di atas buku terbuka.
+  - Tambahkan kontrol interaktif ringkas: klik buku atau tombol **"Kutipan berikutnya"** (ikon `ChevronRight` dari `lucide-vue-next`) + indikator titik halaman, auto-rotasi setiap 6,5 detik yang otomatis jeda saat *hover*/*focus*, serta pembersihan timer di `onBeforeUnmount`.
+  - Tambahkan aturan `<style scoped>` untuk `@keyframes` 3D book-open, page-flip, float-word, float-mote, serta `@media (prefers-reduced-motion: reduce)`.
+- **Verifikasi:** `pnpm --filter @perpus/web typecheck` dan `eslint` pada kedua file baru lulus tanpa error/warning.
+- **Gate Fase 24:** komponen `HeroOpenBook.vue` dan data `hero-quotes.ts` selesai dan bebas error tipe maupun lint.
+
+---
+
+## Fase 25 — Integrasi ke Beranda (`HomeView.vue`) & Unit Test Komponen
+
+### 25.1 Penggantian Kontainer Kanan Hero di `HomeView.vue`
+- [x] Perbarui `apps/web/src/views/public/HomeView.vue`:
+  - Import `HeroOpenBook` dari `@/components/home/HeroOpenBook.vue`.
+  - Hapus konstanta `HERO_ILLUSTRATION_URL`, ref `heroImgFailed`, serta import ikon `Library` yang tidak lagi digunakan.
+  - Ganti seluruh blok kolom kanan hero (`lg:col-span-6` yang sebelumnya menampilkan gambar/fallback statis) dengan `<HeroOpenBook :library-name="settings.libraryName" />`.
+- **Verifikasi:** tidak ada lagi URL gambar eksternal yang gagal muat atau variabel/import tidak terpakai di `HomeView.vue`.
+
+### 25.2 Unit Test `HeroOpenBook.vue`
+- [x] Perbarui `apps/web/tests/ui-kit.test.ts`:
+  - Tambahkan suite test `HeroOpenBook` menggunakan `vi.useFakeTimers()`:
+    1. Memastikan buku beralih ke state terbuka (`data-book-open="true"`) setelah mount dan merender kutipan pertama + nama penulisnya.
+    2. Memastikan klik tombol *"Kutipan berikutnya"* mengganti teks kutipan ke kutipan berikutnya secara siklik.
+    3. Memastikan rotasi otomatis berjalan sesuai interval dan tidak melempar error setelah `unmount()`.
+- **Gate Fase 25:** `pnpm --filter @perpus/web test` lulus 100% (termasuk test baru `HeroOpenBook`).
+
+---
+
+## Fase 26 — Audit (`perpus-bug-audit`), Verifikasi Produksi & `walkthrough.md`
+
+### 26.1 Post-Coding Bug Audit & Verifikasi Otomatis
+- [x] Jalankan pemeriksaan `perpus-bug-audit` pada perubahan Fase 24–25:
+  - Cek pembersihan timer (`clearInterval` / `clearTimeout`) saat unmount dan tidak ada double-interval saat `mouseenter`/`mouseleave` cepat.
+  - Cek responsivitas tanpa *horizontal overflow* di `360px+` serta dukungan `prefers-reduced-motion`.
+  - Cek 0 emotikon/emoji pada `apps/web/src` dan 0 transformasi case pada kode QR.
+- [x] Jalankan berurutan (tanpa `build`, sesuai aturan *no build* kecuali diinstruksikan user):
+  1. `pnpm --filter @perpus/web typecheck`
+  2. `pnpm --filter @perpus/web lint`
+  3. `pnpm format:check` (atau `pnpm format` bila diperlukan)
+  4. `pnpm --filter @perpus/web test`
+- **Verifikasi:** seluruh perintah keluar dengan kode `0` tanpa error maupun warning.
+
+### 26.2 Dokumentasi Pengujian (`walkthrough.md`) & Penutupan Fase
+- [x] Tambahkan bagian **"Revisi v1.2 — Animasi Buku Terbuka & Kutipan Sastra di Hero Beranda"** di `walkthrough.md` (hasil automated checks + panduan uji visual & interaksi manual di browser desktop/mobile).
+- [x] Tandai seluruh checklist Fase 24–26 menjadi `[x]` di `task.md`.
+- **Gate Fase 26:** seluruh animasi hero berjalan mulus, responsif, teruji, dan terdokumentasi di `walkthrough.md`.

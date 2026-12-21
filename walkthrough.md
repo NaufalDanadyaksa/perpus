@@ -487,3 +487,47 @@ curl -i -X DELETE "http://localhost:5173/api/auth/me/avatar" \
 6. **Pesan Validasi Non-Teknis:** Uji mengosongkan input wajib atau memasukkan nilai tidak valid pada form Kategori, Rak, Buku, Moderasi Ulasan, dan Pengaturan → pastikan seluruh pesan error berbahasa Indonesia yang mudah dipahami orang awam.
 7. **Laporan CSV (`/admin/reports`):** Ekspor CSV pada tab **Transaksi Peminjaman** maupun **Denda & Pendapatan**, lalu buka di Excel / Google Sheets / LibreOffice → verifikasi judul laporan, identitas perpustakaan, periode, waktu ekspor WIB, kolom `No.`, tanggal format Indonesia, kolom `Kode Pinjam` pada laporan denda, nilai kosong `—`, nominal angka & Rupiah, serta blok ringkasan total di bagian bawah.
 8. **Upload & Hapus Foto Profil (`/profile`):** Unggah foto JPG/PNG/WebP (≤ 2 MB), pastikan foto langsung tampil di halaman Profil, Header/Navbar, Kartu Member Digital (`/member/card`), daftar & detail Master Pengguna (`/admin/users`), serta pencarian member counter. Uji unggah file non-gambar / > 2 MB (pesan error ramah tampil), ganti foto, lalu klik **Hapus foto** hingga kembali ke inisial nama.
+
+---
+
+## Revisi v1.2 — Animasi Buku Terbuka & Kutipan Sastra di Hero Beranda (Fase 24–26)
+
+### 1. Ringkasan Perubahan
+- **Data Kutipan & Efek Literasi (`apps/web/src/constants/hero-quotes.ts`):** 6 kutipan sastra/literasi berbahasa Indonesia (`HERO_BOOK_QUOTES`), 7 kata literasi melayang (`FLOATING_WORDS`), dan 8 partikel cahaya kertas hangat (`AMBIENT_MOTES`) dengan tipe strict TypeScript.
+- **Komponen 3D Buku Terbuka (`apps/web/src/components/home/HeroOpenBook.vue`):**
+  - Panggung editorial bernuansa kertas hangat & terakota perpustakaan (tanpa gradien neon/ungu, 0 emoji — hanya ikon `lucide-vue-next`).
+  - Animasi sampul depan buku berayun membuka 3D otomatis saat halaman dimuat (`data-book-open="true"`), disertai pendar cahaya hangat, kata-kata & partikel yang terbit dari punggung buku, pita pembatas buku, serta kartu kutipan dengan transisi `<Transition name="quote-rise" mode="out-in">`.
+  - Interaktif: klik model buku, klik tombol **"Kutipan berikutnya"**, atau klik indikator titik halaman untuk membalik lembar halaman (`isFlipping`) ke kutipan berikutnya; auto-rotasi tiap 6,5 detik yang otomatis jeda saat *hover*/*focus* dan membersihkan seluruh timer di `onBeforeUnmount`.
+  - Mendukung `@media (prefers-reduced-motion: reduce)` (buku langsung terbuka tanpa animasi mengambang/auto-rotasi).
+- **Integrasi Beranda (`apps/web/src/views/public/HomeView.vue`):** Mengganti kontainer kanan hero (yang sebelumnya menggunakan URL gambar eksternal `HERO_ILLUSTRATION_URL` & fallback statis) dengan `<HeroOpenBook :library-name="settings.libraryName" />`.
+- **Unit Test (`apps/web/tests/ui-kit.test.ts`):** Menambahkan 3 test `HeroOpenBook` dengan `vi.useFakeTimers()` (state buka buku + kutipan awal, klik tombol *"Kutipan berikutnya"*, serta auto-rotasi & pembersihan timer saat `unmount()`).
+
+### 2. Hasil Audit (`perpus-bug-audit`) & Verifikasi Otomatis
+
+```bash
+pnpm format                        # Menyelaraskan format Prettier
+pnpm --filter @perpus/web typecheck # 0 error (vue-tsc --noEmit)
+pnpm --filter @perpus/web lint      # 0 error, 0 warning
+pnpm format:check                   # All matched files use Prettier code style!
+pnpm --filter @perpus/web test      # 3/3 file, 11/11 test lulus (termasuk 3 test HeroOpenBook)
+```
+
+*(Catatan: `build` tidak dijalankan secara otomatis sesuai aturan proyek.)*
+
+- **Audit Timer & Concurrency UI:** `openTimer`, `flipTimer`, dan `rotationTimer` dibersihkan penuh pada `onBeforeUnmount`; `startRotationTimer()` selalu memanggil `clearRotationTimer()` terlebih dahulu dan `hover`/`focus` hanya mengubah flag `isPaused` sehingga bebas *double-interval*.
+- **Audit Emotikon & QR Case-Sensitivity:** 0 emotikon/emoji pada seluruh `apps/web/src`; 0 pemanggilan `.toUpperCase()` / `.toLowerCase()` pada kode QR.
+- **Perbaikan dari Audit:** Menambahkan `flex-wrap gap-y-2` dan batas `max-w-[160px] sm:max-w-[45%]` pada bilah kontrol bawah `HeroOpenBook.vue` agar tetap rapi tanpa berdesakan pada layar sempit `360px`.
+
+### 3. Panduan Uji Visual & Interaksi Manual di Browser
+1. **Animasi Buka Buku Saat Memuat Halaman (`http://localhost:5173/`):**
+   - Buka/refresh halaman Beranda.
+   - Verifikasi kolom kanan hero menampilkan sampul buku terakota yang langsung berayun terbuka 3D dengan mulus, diikuti munculnya pendar cahaya hangat, kata-kata literasi melayang (*Aksara, Halaman, Ilmu, Kisah,* dst.), partikel lembut, dan kartu kutipan pertama.
+2. **Interaksi Balik Halaman & Ganti Kutipan:**
+   - Klik langsung pada buku 3D atau klik tombol **"Kutipan berikutnya"** → verifikasi animasi lembar halaman membalik dan kartu kutipan berganti halus ke kutipan berikutnya beserta nomor halaman (`Hlm. 14`, `Hlm. 28`, dst.).
+   - Klik indikator titik (*dots*) di bagian bawah → verifikasi melompat ke kutipan yang dipilih.
+3. **Auto-Rotasi & Jeda Saat Hover/Focus:**
+   - Biarkan kursor di luar kotak hero selama ~6,5 detik → verifikasi kutipan berpindah otomatis.
+   - Arahkan kursor (*hover*) ke atas kotak hero → verifikasi rotasi terjeda selama kursor berada di atasnya, lalu berlanjut kembali saat kursor keluar.
+4. **Responsivitas Mobile (`360px`) & Reduced Motion:**
+   - Uji di Chrome DevTools mode mobile (`360×800`) → pastikan tidak ada *horizontal overflow*, kutipan terbaca jelas, buku tetap proporsional, dan bilah kontrol bawah rapi.
+   - Aktifkan *Emulate CSS media feature `prefers-reduced-motion: reduce`* di DevTools Rendering → reload halaman dan pastikan buku langsung tampil terbuka dengan kutipan yang tetap dapat diganti manual tanpa gerakan mengambang.
