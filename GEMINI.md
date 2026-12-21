@@ -4,14 +4,15 @@ These rules govern all development in **Sistem Manajemen Perpustakaan Digital (`
 
 ---
 
-## 1. Mandatory Development Lifecycle (Plan → Task → Code → Audit → Walkthrough)
+## 1. Mandatory Development Lifecycle (Plan → Task → **STOP/Approval** → Code → Audit → Walkthrough)
 
-For **every** new feature, revision, or bug fix:
-1. **Implementation Plan**: Before writing code, document the plan in `implementation_plan.md` (root). Include goal, affected modules/files, DB/API/UI changes, security & concurrency considerations, and edge cases.
-2. **Granular Task Breakdown**: Break the work into small, concrete phases and detailed checklist items in `task.md` (root). Update item statuses (`[ ]`, `[/]`, `[x]`) as you progress.
-3. **Implementation**: Follow the architecture, TypeScript, DB, backend, and frontend standards below.
-4. **Post-Coding Bug Audit**: After coding, perform an explicit review for potential bugs (race conditions, N+1 queries, edge cases, auth/RBAC gaps, date/timezone drift, null/undefined handling, UI state bugs). **Fix every potential bug found** before concluding.
-5. **Testing Walkthrough**: After completing the task and fixes, write clear, step-by-step verification and testing instructions (automated checks + manual/API/UI test scenarios) in `walkthrough.md` (root).
+For **every** new feature, revision, update, or bug fix — without exception:
+1. **Exhaustive Implementation Plan (`implementation_plan.md`)**: Before touching any code, write a thorough, highly detailed plan in `implementation_plan.md` (root) covering root-cause analysis (for bugs/revisions), exact affected modules/files across `packages/shared`, `apps/api`, and `apps/web`, schema/DTO/API/DB/UI specifications, security & concurrency considerations, edge cases, and verification strategy.
+2. **Multi-Phase Granular Task Breakdown (`task.md`)**: Decompose the plan into **multiple small, sequential phases** (`Fase N`, `N.1`, `N.2`, ...) in `task.md` (root) with concrete sub-tasks, exact file paths, verification checks, and a phase gate per phase. Keep all new items at `[ ]` during planning.
+3. **Execution Gate — STOP & Wait for User Instruction**: **NEVER** write or modify application/test code in the same turn as planning unless the user explicitly instructed to execute immediately. Present `implementation_plan.md` and `task.md` first, then **stop and wait** for the user's explicit go-ahead (e.g., "eksekusi", "lanjutkan", "kerjakan").
+4. **Implementation**: Once approved to execute, update `task.md` item statuses (`[ ]` → `[/]` → `[x]`) phase by phase while following the architecture, TypeScript, DB, backend, and frontend standards below.
+5. **Post-Coding Bug Audit**: After coding, perform an explicit review for potential bugs (race conditions, N+1 queries, edge cases, auth/RBAC gaps, date/timezone drift, null/undefined handling, UI state bugs). **Fix every potential bug found** before concluding.
+6. **Testing Walkthrough**: After completing the task and fixes, write clear, step-by-step verification and testing instructions (automated checks + manual/API/UI test scenarios) in `walkthrough.md` (root).
 
 ---
 
