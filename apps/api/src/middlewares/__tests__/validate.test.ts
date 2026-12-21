@@ -82,7 +82,9 @@ describe('validate middleware', () => {
 
     const nullRes = await request(app).post('/items').send({ name: null });
     expect(nullRes.status).toBe(400);
-    const nullBody = nullRes.body as { error: { details: Array<{ path: string; message: string }> } };
+    const nullBody = nullRes.body as {
+      error: { details: Array<{ path: string; message: string }> };
+    };
     expect(nullBody.error.details[0]?.message).toBe('Bagian ini wajib diisi');
     expect(nullBody.error.details[0]?.message).not.toMatch(/invalid input|expected|null/i);
   });

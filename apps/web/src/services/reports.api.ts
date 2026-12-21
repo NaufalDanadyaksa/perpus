@@ -94,7 +94,9 @@ export const reportsApi = {
     };
   },
 
-  async exportLoanCsv(params: Omit<LoanReportParams, 'page' | 'limit'>): Promise<CsvDownloadResult> {
+  async exportLoanCsv(
+    params: Omit<LoanReportParams, 'page' | 'limit'>,
+  ): Promise<CsvDownloadResult> {
     const response = await http.get<Blob>('/reports/loans', {
       params: { ...params, export: 'csv' },
       responseType: 'blob',
@@ -122,7 +124,9 @@ export const reportsApi = {
     };
   },
 
-  async exportFineCsv(params: Omit<FineReportParams, 'page' | 'limit'>): Promise<CsvDownloadResult> {
+  async exportFineCsv(
+    params: Omit<FineReportParams, 'page' | 'limit'>,
+  ): Promise<CsvDownloadResult> {
     const response = await http.get<Blob>('/reports/fines', {
       params: { ...params, export: 'csv' },
       responseType: 'blob',

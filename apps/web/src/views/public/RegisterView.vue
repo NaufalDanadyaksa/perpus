@@ -64,7 +64,9 @@ async function handleSubmit(): Promise<void> {
 </script>
 
 <template>
-  <section class="bg-surface-container-lowest p-6 sm:p-8 rounded-md border border-outline-variant/60 flex flex-col gap-5">
+  <section
+    class="bg-surface-container-lowest p-6 sm:p-8 rounded-md border border-outline-variant/60 flex flex-col gap-5"
+  >
     <header class="flex flex-col gap-1.5">
       <p class="text-label-md uppercase tracking-wider text-primary">Keanggotaan Digital</p>
       <h1 class="text-headline-lg text-on-surface">Daftar member perpustakaan</h1>
@@ -195,7 +197,9 @@ async function handleSubmit(): Promise<void> {
       </div>
     </form>
 
-    <footer class="pt-4 border-t border-outline-variant/50 text-center text-body-md text-on-surface-variant">
+    <footer
+      class="pt-4 border-t border-outline-variant/50 text-center text-body-md text-on-surface-variant"
+    >
       Sudah memiliki akun?
       <RouterLink to="/login" class="text-primary font-medium hover:underline ml-1">
         Masuk di sini

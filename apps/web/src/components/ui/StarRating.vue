@@ -69,9 +69,7 @@ function selectStar(n: number): void {
         :key="n"
         :class="[
           SIZE_MAP[props.size],
-          n <= Math.round(props.modelValue)
-            ? 'fill-warning text-warning'
-            : 'text-outline-variant',
+          n <= Math.round(props.modelValue) ? 'fill-warning text-warning' : 'text-outline-variant',
         ]"
         aria-hidden="true"
       />

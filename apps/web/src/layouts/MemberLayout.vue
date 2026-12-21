@@ -1,16 +1,9 @@
 <script setup lang="ts">
-import {
-  BookMarked,
-  BookOpen,
-  CreditCard,
-  Home,
-  Library,
-  LogOut,
-  User,
-} from 'lucide-vue-next';
+import { BookMarked, BookOpen, CreditCard, Home, Library, LogOut, User } from 'lucide-vue-next';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
 import NotificationBell from '@/components/layout/NotificationBell.vue';
 import OperatingStatusBadge from '@/components/layout/OperatingStatusBadge.vue';
+import UserAvatar from '@/components/ui/UserAvatar.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useSettingsStore } from '@/stores/settings';
 import { useToastStore } from '@/stores/toast';
@@ -45,8 +38,12 @@ async function handleLogout(): Promise<void> {
 
 <template>
   <div class="min-h-screen flex flex-col bg-background text-on-surface pb-20 md:pb-0">
-    <header class="sticky top-0 z-30 bg-surface-container-lowest/95 backdrop-blur border-b border-outline-variant/60">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+    <header
+      class="sticky top-0 z-30 bg-surface-container-lowest/95 backdrop-blur border-b border-outline-variant/60"
+    >
+      <div
+        class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4"
+      >
         <div class="flex items-center gap-6">
           <RouterLink to="/" class="inline-flex items-center gap-2.5">
             <span
@@ -81,6 +78,17 @@ async function handleLogout(): Promise<void> {
             <OperatingStatusBadge />
           </div>
           <NotificationBell />
+          <RouterLink
+            v-if="auth.user"
+            to="/profile"
+            aria-label="Buka profil akun"
+            class="inline-flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-full hover:bg-surface-container-low transition-colors"
+          >
+            <UserAvatar :src="auth.user.avatarUrl" :name="auth.user.name" size="sm" />
+            <span class="hidden lg:inline text-label-md text-on-surface max-w-32 truncate">
+              {{ auth.user.name }}
+            </span>
+          </RouterLink>
           <button
             type="button"
             aria-label="Keluar"

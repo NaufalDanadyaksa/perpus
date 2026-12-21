@@ -19,9 +19,7 @@ const SIZE_CLASSES = {
 
 <template>
   <code
-    :class="[
-      'font-mono tabular select-all inline-block text-on-surface',
-      SIZE_CLASSES[props.size],
-    ]"
-  >{{ props.code }}</code>
+    :class="['font-mono tabular select-all inline-block text-on-surface', SIZE_CLASSES[props.size]]"
+    >{{ props.code }}</code
+  >
 </template>

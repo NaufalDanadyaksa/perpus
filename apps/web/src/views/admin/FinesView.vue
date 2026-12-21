@@ -289,14 +289,19 @@ onMounted(() => {
         <StatusBadge kind="fineType" :value="row.type" />
       </template>
       <template #cell-overdueDays="{ row }">
-        <span class="tabular">{{ row.overdueDays > 0 ? `${String(row.overdueDays)} hr` : '—' }}</span>
+        <span class="tabular">{{
+          row.overdueDays > 0 ? `${String(row.overdueDays)} hr` : '—'
+        }}</span>
       </template>
       <template #cell-amount="{ row }">
         <MoneyText :amount="row.amount" class="font-semibold" />
       </template>
       <template #cell-status="{ row }">
         <StatusBadge kind="fine" :value="row.status" />
-        <p v-if="row.waivedReason" class="text-body-sm text-on-surface-variant mt-0.5 max-w-44 truncate">
+        <p
+          v-if="row.waivedReason"
+          class="text-body-sm text-on-surface-variant mt-0.5 max-w-44 truncate"
+        >
           {{ row.waivedReason }}
         </p>
       </template>

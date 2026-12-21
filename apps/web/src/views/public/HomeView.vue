@@ -301,10 +301,7 @@ onMounted(async () => {
 
         <!-- Isometric Library Illustration -->
         <div class="lg:col-span-6 flex items-center justify-center animate-fade-up delay-100">
-          <div
-            v-if="!heroImgFailed"
-            class="w-full max-w-xl rounded-lg overflow-hidden"
-          >
+          <div v-if="!heroImgFailed" class="w-full max-w-xl rounded-lg overflow-hidden">
             <img
               :src="HERO_ILLUSTRATION_URL"
               :alt="`Ilustrasi isometrik ruang baca dan layanan sirkulasi ${settings.libraryName}`"

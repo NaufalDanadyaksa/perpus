@@ -143,12 +143,7 @@ onMounted(() => {
           label="Belum dibaca saja"
           @update:model-value="loadNotifications(1)"
         />
-        <BaseButton
-          v-if="unreadCount > 0"
-          variant="secondary"
-          size="sm"
-          @click="handleMarkAll"
-        >
+        <BaseButton v-if="unreadCount > 0" variant="secondary" size="sm" @click="handleMarkAll">
           <template #icon>
             <CheckCheck class="w-4 h-4" aria-hidden="true" />
           </template>
@@ -171,7 +166,9 @@ onMounted(() => {
     />
 
     <template v-else>
-      <div class="bg-surface-container-lowest rounded border border-outline-variant/50 divide-y divide-outline-variant/50 overflow-hidden">
+      <div
+        class="bg-surface-container-lowest rounded border border-outline-variant/50 divide-y divide-outline-variant/50 overflow-hidden"
+      >
         <button
           v-for="item in items"
           :key="item.id"

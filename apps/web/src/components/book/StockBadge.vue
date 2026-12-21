@@ -29,7 +29,10 @@ const badge = computed(() => {
 <template>
   <span
     role="status"
-    :class="['inline-flex items-center px-2 py-0.5 rounded-sm text-label-md tabular', badge.classes]"
+    :class="[
+      'inline-flex items-center px-2 py-0.5 rounded-sm text-label-md tabular',
+      badge.classes,
+    ]"
   >
     {{ badge.label }}
   </span>

@@ -345,13 +345,19 @@ onMounted(async () => {
       <div v-if="fineTotals" class="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <article class="bg-surface-container-lowest p-4 rounded border border-outline-variant/50">
           <p class="text-label-md text-on-surface-variant">Lunas ({{ fineTotals.paid.count }})</p>
-          <MoneyText :amount="fineTotals.paid.amount" class="text-headline-sm text-success mt-1 block" />
+          <MoneyText
+            :amount="fineTotals.paid.amount"
+            class="text-headline-sm text-success mt-1 block"
+          />
         </article>
         <article class="bg-surface-container-lowest p-4 rounded border border-outline-variant/50">
           <p class="text-label-md text-on-surface-variant">
             Belum Lunas ({{ fineTotals.unpaid.count }})
           </p>
-          <MoneyText :amount="fineTotals.unpaid.amount" class="text-headline-sm text-error mt-1 block" />
+          <MoneyText
+            :amount="fineTotals.unpaid.amount"
+            class="text-headline-sm text-error mt-1 block"
+          />
         </article>
         <article class="bg-surface-container-lowest p-4 rounded border border-outline-variant/50">
           <p class="text-label-md text-on-surface-variant">
@@ -366,7 +372,10 @@ onMounted(async () => {
           <p class="text-label-md text-on-surface-variant">
             Total Periode ({{ fineTotals.overall.count }})
           </p>
-          <MoneyText :amount="fineTotals.overall.amount" class="text-headline-sm text-on-surface mt-1 block" />
+          <MoneyText
+            :amount="fineTotals.overall.amount"
+            class="text-headline-sm text-on-surface mt-1 block"
+          />
         </article>
       </div>
 

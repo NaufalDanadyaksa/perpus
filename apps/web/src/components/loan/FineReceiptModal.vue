@@ -31,6 +31,7 @@ function handlePrint(): void {
     :open="props.open"
     title="Bukti Pembayaran Denda"
     max-width-class="max-w-md"
+    print-only
     @close="emit('close')"
   >
     <ErrorState v-if="props.error" :message="props.error" @retry="emit('retry')" />
@@ -42,7 +43,7 @@ function handlePrint(): void {
 
     <div
       v-else-if="props.receipt"
-      class="bg-surface-container-low p-5 rounded border border-outline-variant/60 flex flex-col gap-4 print:bg-[#FFFFFF] print:border-0 print:w-[80mm] print:mx-auto"
+      class="bg-surface-container-low p-5 rounded border border-outline-variant/60 flex flex-col gap-4 print:bg-[#FFFFFF] print:text-[#000000] print:border print:border-dashed print:border-neutral-400 print:p-4 print:w-[80mm] print:max-w-full print:mx-auto print:rounded-none"
     >
       <header class="text-center pb-3 border-b border-dashed border-outline-variant">
         <p class="font-serif text-2xl text-on-surface">{{ props.receipt.libraryName }}</p>

@@ -1,5 +1,8 @@
+import { configureZodLocale, humanizeValidationMessage } from '@perpus/shared';
 import axios from 'axios';
 import type { ZodError } from 'zod';
+
+configureZodLocale();
 
 export interface ParsedApiError {
   code: string;
@@ -29,13 +32,26 @@ function extractFieldErrors(details: unknown[]): Record<string, string> {
           : typeof rec['field'] === 'string'
             ? rec['field']
             : '';
-      const msg = typeof rec['message'] === 'string' ? rec['message'] : '';
-      if (key && msg && !map[key]) {
-        map[key] = msg;
+      const rawMsg = typeof rec['message'] === 'string' ? rec['message'] : '';
+      if (key && rawMsg && !map[key]) {
+        map[key] = humanizeValidationMessage(rawMsg);
       }
     }
   }
   return map;
+}
+
+function extractFirstDetailMessage(details: unknown[]): string | null {
+  for (const item of details) {
+    if (typeof item === 'object' && item !== null) {
+      const rec = item as Record<string, unknown>;
+      const rawMsg = typeof rec['message'] === 'string' ? rec['message'].trim() : '';
+      if (rawMsg.length > 0) {
+        return humanizeValidationMessage(rawMsg);
+      }
+    }
+  }
+  return null;
 }
 
 export function extractApiError(err: unknown): ParsedApiError {
@@ -59,16 +75,29 @@ export function extractApiError(err: unknown): ParsedApiError {
 
     if (data && typeof data === 'object' && data.error && typeof data.error === 'object') {
       const code = typeof data.error.code === 'string' ? data.error.code : 'API_ERROR';
-      const message =
-        typeof data.error.message === 'string'
+      const details = Array.isArray(data.error.details) ? data.error.details : [];
+      const fieldErrors = extractFieldErrors(details);
+
+      const rawMessage =
+        typeof data.error.message === 'string' && data.error.message.trim().length > 0
           ? data.error.message
           : 'Permintaan tidak dapat diproses.';
-      const details = Array.isArray(data.error.details) ? data.error.details : [];
+
+      let message =
+        code === 'VALIDATION_ERROR' ? humanizeValidationMessage(rawMessage) : rawMessage;
+
+      if (code === 'VALIDATION_ERROR' && Object.keys(fieldErrors).length === 0) {
+        const specificDetail = extractFirstDetailMessage(details);
+        if (specificDetail) {
+          message = specificDetail;
+        }
+      }
+
       const result: ParsedApiError = {
         code,
         message,
         details,
-        fieldErrors: extractFieldErrors(details),
+        fieldErrors,
       };
       if (status !== undefined) {
         result.status = status;
@@ -80,7 +109,7 @@ export function extractApiError(err: unknown): ParsedApiError {
       code: 'NETWORK_ERROR',
       message:
         status !== undefined
-          ? `Terjadi kesalahan pada server (HTTP ${String(status)}).`
+          ? `Terjadi kesalahan pada server (kode ${String(status)}).`
           : 'Terjadi kesalahan jaringan. Periksa koneksi Anda lalu coba lagi.',
       details: [],
       fieldErrors: {},
@@ -94,7 +123,7 @@ export function extractApiError(err: unknown): ParsedApiError {
   if (err instanceof Error) {
     return {
       code: 'CLIENT_ERROR',
-      message: err.message || 'Terjadi kesalahan tidak terduga.',
+      message: humanizeValidationMessage(err.message || 'Terjadi kesalahan tidak terduga.'),
       details: [],
       fieldErrors: {},
     };
@@ -113,7 +142,7 @@ export function zodIssuesToFieldErrors(zodError: ZodError): Record<string, strin
   for (const issue of zodError.issues) {
     const key = issue.path.map(String).join('.');
     if (key && !result[key]) {
-      result[key] = issue.message;
+      result[key] = humanizeValidationMessage(issue.message);
     }
   }
   return result;

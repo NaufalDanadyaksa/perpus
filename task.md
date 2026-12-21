@@ -1013,33 +1013,33 @@
 ## Fase 21 — Perbaikan Bug UI Frontend & Isolasi Cetak Struk Denda (`apps/web`)
 
 ### 21.1 Isolasi Cetak Struk Denda (`BaseModal.vue`, `FineReceiptModal.vue`, `main.css`)
-- [ ] Perbarui `apps/web/src/components/ui/BaseModal.vue`:
+- [x] Perbarui `apps/web/src/components/ui/BaseModal.vue`:
   - Tambahkan prop opsional `printOnly?: boolean` (default `false`).
   - Pasang `:data-print-only="props.printOnly ? 'true' : undefined"` pada elemen backdrop hasil `<Teleport to="body">`.
   - Sinkronkan class `has-print-only-modal` pada `document.body` melalui `watch(() => [props.open, props.printOnly])` dan pastikan selalu dihapus pada `onBeforeUnmount`.
-- [ ] Perbarui `apps/web/src/assets/main.css` pada blok `@media print`:
+- [x] Perbarui `apps/web/src/assets/main.css` pada blok `@media print`:
   - Sembunyikan seluruh anak langsung `body.has-print-only-modal > *:not([data-print-only="true"])` (`display: none !important`).
   - Atur `body.has-print-only-modal > [data-print-only="true"]` menjadi `position: static !important; display: block !important; padding: 0 !important; background: #ffffff !important;`.
-- [ ] Perbarui `apps/web/src/components/loan/FineReceiptModal.vue`:
+- [x] Perbarui `apps/web/src/components/loan/FineReceiptModal.vue`:
   - Berikan prop `:print-only="true"` ke `<BaseModal>`.
   - Pastikan kontainer struk tampak tajam saat dicetak (`print:w-[80mm] print:max-w-full print:mx-auto print:bg-[#FFFFFF] print:text-[#000000] print:p-4 print:border print:border-dashed print:border-neutral-400`).
 - **Verifikasi:** ketika `FineReceiptModal` dibuka dan dicetak, `#app` tersembunyi di mode print; ketika `FineReceiptModal` ditutup, `/admin/print-labels` tetap mencetak grid label A4 dengan normal.
 
 ### 21.2 Penghapusan Keterangan `(Case-Sensitive)` pada Kartu Member Digital
-- [ ] Perbarui `apps/web/src/components/loan/DigitalLibraryCard.vue`:
+- [x] Perbarui `apps/web/src/components/loan/DigitalLibraryCard.vue`:
   - Ubah teks `"Kode QR Anggota (Case-Sensitive)"` menjadi `"Kode QR Anggota"`.
 - **Verifikasi:** tidak ada teks `(Case-Sensitive)` pada tampilan maupun hasil unduhan PNG Kartu Perpus Digital.
 
 ### 21.3 Perbaikan Form Lokasi Rak Wajib (`RacksView.vue`) & Moderasi Ulasan (`ReviewsModerationView.vue`)
-- [ ] Perbarui `apps/web/src/views/admin/RacksView.vue`:
+- [x] Perbarui `apps/web/src/views/admin/RacksView.vue`:
   - Ubah `<FormField label="Lokasi Fisik (opsional)">` menjadi `<FormField label="Lokasi Fisik" :error="fieldErrors['location']" required>`.
   - Pada `handleSave()`, kirim `location: location.value` sebagai string ke `createRackSchema` / `updateRackSchema` sehingga input kosong langsung memunculkan pesan `'Lokasi fisik rak wajib diisi'` di bawah field.
-- [ ] Perbarui `apps/web/src/views/admin/ReviewsModerationView.vue`:
+- [x] Perbarui `apps/web/src/views/admin/ReviewsModerationView.vue`:
   - Ubah label alasan moderasi dari `(opsional)` menjadi `Alasan Penyembunyian` dengan `required`, `hint="Minimal 3 karakter"`, dan ikat `:error="hideError"` pada `FormField` & `BaseTextarea`.
 - **Verifikasi:** submit form Tambah Rak tanpa mengisi Lokasi Fisik tertahan di client dengan pesan `'Lokasi fisik rak wajib diisi'`.
 
 ### 21.4 Humanizer Pesan Error Validasi di Client (`api-error.ts`)
-- [ ] Perbarui `apps/web/src/utils/api-error.ts`:
+- [x] Perbarui `apps/web/src/utils/api-error.ts`:
   - Gunakan `humanizeValidationMessage` dari `@perpus/shared` pada setiap pesan di `zodIssuesToFieldErrors` dan `extractFieldErrors`.
   - Pada `extractApiError`: bila kode error adalah `VALIDATION_ERROR`, pastikan `message` utama juga ramah pengguna (dan bila `fieldErrors` tidak terpetakan ke form tertentu namun `details[0]` punya pesan spesifik, tampilkan pesan ramah tersebut).
 - **Gate Fase 21:** `pnpm --filter @perpus/web typecheck` dan `pnpm --filter @perpus/web test` hijau.
@@ -1049,36 +1049,36 @@
 ## Fase 22 — Komponen `UserAvatar`, Upload Foto di Halaman Profil & Integrasi UI (`apps/web`)
 
 ### 22.1 Komponen Reusable `UserAvatar.vue`
-- [ ] Buat `apps/web/src/components/ui/UserAvatar.vue`:
+- [x] Buat `apps/web/src/components/ui/UserAvatar.vue`:
   - Mendukung props `src?: string | null`, `name: string`, dan `size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl'`.
   - Merender gambar profil bulat (`rounded-full object-cover border border-outline-variant/50`) jika `src` tersedia dan berhasil dimuat; otomatis jatuh ke inisial 1–2 huruf (`bg-surface-variant text-primary font-serif`) bila `src` bernilai `null` atau event `@error` terpanggil.
   - Me-reset state error gambar ketika nilai `props.src` berubah.
-- [ ] Tambahkan unit test untuk `UserAvatar.vue` di `apps/web/tests/ui-kit.test.ts` (mode gambar vs fallback inisial).
+- [x] Tambahkan unit test untuk `UserAvatar.vue` di `apps/web/tests/ui-kit.test.ts` (mode gambar vs fallback inisial).
 - **Verifikasi:** unit test `ui-kit.test.ts` lulus.
 
 ### 22.2 API Client & Sinkronisasi State Reaktif (`auth.api.ts` & `stores/auth.ts`)
-- [ ] Perbarui `apps/web/src/services/auth.api.ts`:
+- [x] Perbarui `apps/web/src/services/auth.api.ts`:
   - Tambahkan `uploadAvatar(file: File): Promise<AuthUserDto>` (`PUT /auth/me/avatar` menggunakan `FormData` dengan key `'avatar'`).
   - Tambahkan `deleteAvatar(): Promise<AuthUserDto>` (`DELETE /auth/me/avatar`).
-- [ ] Perbarui `apps/web/src/stores/auth.ts`:
+- [x] Perbarui `apps/web/src/stores/auth.ts`:
   - Tambahkan action `applyUpdatedUser(updatedUser: AuthUserDto)` yang memperbarui `user.value = updatedUser` dan menyinkronkan `memberCard.value` (`name`, `email`, `status`, `avatarUrl`) bila `memberCard.value` sudah dimuat.
 - **Verifikasi:** perubahan nama atau foto profil langsung tercermin di Navbar dan Kartu Member Digital tanpa muat ulang halaman.
 
 ### 22.3 Panel Upload, Ganti & Hapus Foto Profil di `ProfileView.vue`
-- [ ] Perbarui `apps/web/src/views/member/ProfileView.vue`:
+- [x] Perbarui `apps/web/src/views/member/ProfileView.vue`:
   - Tambahkan section **"Foto profil"** di atas ringkasan identitas dengan `UserAvatar` ukuran `xl`, informasi format (`JPG, PNG, atau WebP · Maksimal 2 MB`), tombol **"Pilih foto"** / **"Ganti foto"** (ikon `Camera` dari `lucide-vue-next`), dan tombol **"Hapus foto"** (ikon `Trash2`) bila `auth.user.avatarUrl` terisi.
   - Validasi ukuran (≤ 2 MB) dan tipe file di sisi client dengan pesan ramah non-teknis sebelum memanggil `authApi.uploadAvatar(file)`.
   - Gunakan `auth.applyUpdatedUser(updated)` baik setelah upload/hapus foto maupun setelah `handleSaveProfile`, disertai notifikasi toast Bahasa Indonesia yang jelas dan penanganan state `avatarUploading` / `avatarDeleting`.
 - **Verifikasi:** pengguna (Member, Staff, maupun Admin) dapat mengunggah, mengganti, dan menghapus foto profilnya dari `/profile`.
 
 ### 22.4 Integrasi `UserAvatar` di Kartu Member Digital, Header/Navbar & Master Pengguna
-- [ ] **Kartu Member Digital** (`apps/web/src/components/loan/DigitalLibraryCard.vue`):
+- [x] **Kartu Member Digital** (`apps/web/src/components/loan/DigitalLibraryCard.vue`):
   - Ganti blok lingkaran inisial statis dengan `<UserAvatar :src="props.card.avatarUrl" :name="props.card.name" size="lg" />`.
-- [ ] **Header / Navbar** pada ketiga layout:
+- [x] **Header / Navbar** pada ketiga layout:
   - `apps/web/src/layouts/StaffAdminLayout.vue`: tampilkan `UserAvatar` ukuran `xs` di tombol profil header kanan atas ( menggantikan ikon generik bila login).
   - `apps/web/src/layouts/PublicLayout.vue`: tampilkan `UserAvatar` ukuran `xs` pada tautan `/profile` di header desktop dan menu mobile.
   - `apps/web/src/layouts/MemberLayout.vue`: tampilkan tautan cepat `/profile` ber-`UserAvatar` ukuran `sm` di header atas di sebelah lonceng notifikasi.
-- [ ] **Master Pengguna & Counter**:
+- [x] **Master Pengguna & Counter**:
   - `apps/web/src/views/admin/UsersView.vue`: tampilkan `UserAvatar` ukuran `sm` di kolom Pengguna mendampingi nama & email.
   - `apps/web/src/views/admin/UserDetailView.vue`: tampilkan `UserAvatar` ukuran `lg` pada kartu profil utama pengguna, dan sertakan `avatarUrl: user.value.avatarUrl` pada `memberCardPreview`.
   - `apps/web/src/components/qr/MemberAutocomplete.vue`: tampilkan `UserAvatar` ukuran `sm` di daftar hasil pencarian member.
@@ -1089,17 +1089,17 @@
 ## Fase 23 — Post-Coding Bug Audit (`perpus-bug-audit`), Regresi Menyeluruh & `walkthrough.md`
 
 ### 23.1 Audit Bug, Keamanan & Invarian Domain
-- [ ] Jalankan seluruh daftar periksa `perpus-bug-audit`:
+- [x] Jalankan seluruh daftar periksa `perpus-bug-audit`:
   - **Zero N+1 Queries**: pastikan tidak ada query Prisma di dalam loop pada seluruh file yang diubah.
   - **Proyeksi Data Sensitif**: pastikan `passwordHash` dan `refreshTokens` tetap tidak pernah terekspos pada endpoint avatar maupun user.
   - **Keamanan Upload & File**: pastikan file gagal/diganti/dihapus selalu dibersihkan tanpa kebocoran *path traversal*.
   - **Keamanan CSV**: pastikan seluruh baris metadata, data, dan ringkasan di `toCsvReport` tetap aman dari *formula injection*.
   - **Invarian QR Case-Sensitive**: jalankan pemeriksaan grep `toUpperCase|toLowerCase` untuk memastikan tidak ada transformasi huruf pada `memberQrCode` atau `qrCode`.
   - **Bebas Emotikon UI**: jalankan pemindaian regex Unicode pictographic atas `apps/web/src` untuk memastikan 0 emotikon/emoji.
-- [ ] Perbaiki setiap potensi bug yang ditemukan hingga bersih 100%.
+- [x] Perbaiki setiap potensi bug yang ditemukan hingga bersih 100%.
 
 ### 23.2 Verifikasi Otomatis Seluruh Monorepo
-- [ ] Jalankan berurutan dari root workspace:
+- [x] Jalankan berurutan dari root workspace:
   1. `pnpm build`
   2. `pnpm typecheck`
   3. `pnpm lint`
@@ -1108,9 +1108,9 @@
 - **Verifikasi:** kelima perintah keluar dengan kode `0` (0 error, 0 warning, seluruh test lulus).
 
 ### 23.3 Dokumentasi Pengujian (`walkthrough.md`) & Penutupan Tugas
-- [ ] Tambahkan bagian **"Revisi v1.1 — Bug Fixes, Validasi Non-Teknis, Format CSV & Foto Profil"** di `walkthrough.md` yang merinci:
+- [x] Tambahkan bagian **"Revisi v1.1 — Bug Fixes, Validasi Non-Teknis, Format CSV & Foto Profil"** di `walkthrough.md` yang merinci:
   - Hasil aktual seluruh *automated checks* & jumlah test yang lulus.
   - Panduan verifikasi API (`GET /api/categories?all=true`, `GET /api/racks?all=true`, validasi rak & pesan ramah non-teknis, contoh output CSV baru, `PUT/DELETE /api/auth/me/avatar`).
   - Langkah uji manual UI end-to-end untuk kedelapan poin perbaikan/fitur.
-- [ ] Tandai seluruh item Fase 18–23 di `task.md` menjadi `[x]` setelah seluruh verifikasi lulus.
+- [x] Tandai seluruh item Fase 18–23 di `task.md` menjadi `[x]` setelah seluruh verifikasi lulus.
 - **Gate Fase 23:** seluruh 8 poin revisi v1.1 terverifikasi tuntas, bebas regresi, dan terdokumentasi di `walkthrough.md`.

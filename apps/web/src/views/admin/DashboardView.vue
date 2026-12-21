@@ -150,7 +150,9 @@ onMounted(() => {
                   :title="`Hilang: ${String(data.kpi.lostCopies)}`"
                 />
               </div>
-              <div class="flex flex-wrap gap-x-2.5 gap-y-0.5 text-label-sm text-on-surface-variant tabular">
+              <div
+                class="flex flex-wrap gap-x-2.5 gap-y-0.5 text-label-sm text-on-surface-variant tabular"
+              >
                 <span>Dipinjam {{ data.kpi.borrowedCopies }}</span>
                 <span>Rusak {{ data.kpi.damagedCopies }}</span>
                 <span>Hilang {{ data.kpi.lostCopies }}</span>
@@ -204,7 +206,9 @@ onMounted(() => {
       </section>
 
       <!-- Grafik Tren Peminjaman vs Pengembalian -->
-      <section class="bg-surface-container-lowest p-6 rounded border border-outline-variant/50 flex flex-col gap-5">
+      <section
+        class="bg-surface-container-lowest p-6 rounded border border-outline-variant/50 flex flex-col gap-5"
+      >
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h3 class="text-title-lg text-on-surface">Tren Peminjaman &amp; Pengembalian</h3>
@@ -212,7 +216,9 @@ onMounted(() => {
               Perbandingan volume sirkulasi harian/bulanan berdasarkan zona waktu WIB.
             </p>
           </div>
-          <div class="inline-flex rounded border border-outline-variant bg-surface-container-low p-0.5 self-start">
+          <div
+            class="inline-flex rounded border border-outline-variant bg-surface-container-low p-0.5 self-start"
+          >
             <button
               v-for="opt in RANGE_OPTIONS"
               :key="opt.value"

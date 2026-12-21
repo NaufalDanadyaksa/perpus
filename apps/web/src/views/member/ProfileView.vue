@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { changePasswordSchema, updateProfileSchema } from '@perpus/shared';
-import { KeyRound, Save } from 'lucide-vue-next';
+import { Camera, KeyRound, Save, Trash2 } from 'lucide-vue-next';
 import { onMounted, ref } from 'vue';
 import QrCodeText from '@/components/qr/QrCodeText.vue';
 import BaseButton from '@/components/ui/BaseButton.vue';
@@ -8,13 +8,23 @@ import BaseInput from '@/components/ui/BaseInput.vue';
 import BaseTextarea from '@/components/ui/BaseTextarea.vue';
 import FormField from '@/components/ui/FormField.vue';
 import StatusBadge from '@/components/ui/StatusBadge.vue';
+import UserAvatar from '@/components/ui/UserAvatar.vue';
 import { authApi } from '@/services/auth.api';
 import { useAuthStore } from '@/stores/auth';
 import { useToastStore } from '@/stores/toast';
 import { extractApiError, zodIssuesToFieldErrors } from '@/utils/api-error';
 
+const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
+const ALLOWED_AVATAR_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+const ALLOWED_AVATAR_EXT = /\.(jpe?g|png|webp)$/i;
+
 const auth = useAuthStore();
 const toast = useToastStore();
+
+const avatarInputRef = ref<HTMLInputElement | null>(null);
+const avatarUploading = ref(false);
+const avatarDeleting = ref(false);
+const avatarError = ref<string | null>(null);
 
 const name = ref('');
 const phone = ref('');
@@ -37,6 +47,56 @@ function hydrateProfile(): void {
   address.value = auth.user.address ?? '';
 }
 
+async function handleAvatarChange(event: Event): Promise<void> {
+  avatarError.value = null;
+  const input = event.target as HTMLInputElement;
+  const file = input.files?.[0];
+  input.value = '';
+  if (!file) {
+    return;
+  }
+  if (!ALLOWED_AVATAR_TYPES.has(file.type) && !ALLOWED_AVATAR_EXT.test(file.name)) {
+    avatarError.value = 'Format foto harus JPG, PNG, atau WebP.';
+    return;
+  }
+  if (file.size > MAX_AVATAR_BYTES) {
+    avatarError.value = 'Ukuran foto melebihi batas maksimal 2 MB.';
+    return;
+  }
+
+  avatarUploading.value = true;
+  try {
+    const updated = await authApi.uploadAvatar(file);
+    auth.applyUpdatedUser(updated);
+    toast.success('Foto profil diperbarui', 'Foto profil baru Anda telah disimpan.');
+  } catch (err) {
+    const apiErr = extractApiError(err);
+    avatarError.value = apiErr.message;
+    toast.error('Gagal mengunggah foto profil', apiErr.message);
+  } finally {
+    avatarUploading.value = false;
+  }
+}
+
+async function handleDeleteAvatar(): Promise<void> {
+  if (!auth.user?.avatarUrl) {
+    return;
+  }
+  avatarError.value = null;
+  avatarDeleting.value = true;
+  try {
+    const updated = await authApi.deleteAvatar();
+    auth.applyUpdatedUser(updated);
+    toast.success('Foto profil dihapus', 'Foto profil Anda dikembalikan ke inisial nama.');
+  } catch (err) {
+    const apiErr = extractApiError(err);
+    avatarError.value = apiErr.message;
+    toast.error('Gagal menghapus foto profil', apiErr.message);
+  } finally {
+    avatarDeleting.value = false;
+  }
+}
+
 async function handleSaveProfile(): Promise<void> {
   profileErrors.value = {};
   const parsed = updateProfileSchema.safeParse({
@@ -53,9 +113,7 @@ async function handleSaveProfile(): Promise<void> {
   profileSaving.value = true;
   try {
     const updated = await authApi.updateMe(parsed.data);
-    if (auth.accessToken) {
-      auth.setSession({ user: updated, accessToken: auth.accessToken });
-    }
+    auth.applyUpdatedUser(updated);
     toast.success('Profil diperbarui', 'Perubahan data diri Anda telah disimpan.');
   } catch (err) {
     const apiErr = extractApiError(err);
@@ -117,16 +175,76 @@ onMounted(async () => {
       </p>
     </header>
 
+    <!-- Kartu Foto Profil -->
+    <section
+      class="bg-surface-container-lowest p-6 rounded border border-outline-variant/50 flex flex-col sm:flex-row items-center gap-5"
+    >
+      <UserAvatar :src="auth.user.avatarUrl" :name="auth.user.name" size="xl" />
+
+      <div class="flex-1 flex flex-col gap-2 text-center sm:text-left min-w-0">
+        <div>
+          <h2 class="text-title-lg text-on-surface">Foto profil</h2>
+          <p class="text-body-sm text-on-surface-variant">
+            Gunakan foto format JPG, PNG, atau WebP dengan ukuran maksimal 2 MB.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2.5 pt-1">
+          <input
+            ref="avatarInputRef"
+            type="file"
+            accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+            class="hidden"
+            :disabled="avatarUploading || avatarDeleting"
+            @change="handleAvatarChange"
+          />
+          <BaseButton
+            variant="secondary"
+            size="sm"
+            :loading="avatarUploading"
+            :disabled="avatarDeleting"
+            @click="avatarInputRef?.click()"
+          >
+            <template #icon>
+              <Camera class="w-4 h-4" aria-hidden="true" />
+            </template>
+            {{ auth.user.avatarUrl ? 'Ganti foto' : 'Pilih foto' }}
+          </BaseButton>
+          <BaseButton
+            v-if="auth.user.avatarUrl"
+            variant="ghost"
+            size="sm"
+            :loading="avatarDeleting"
+            :disabled="avatarUploading"
+            @click="handleDeleteAvatar"
+          >
+            <template #icon>
+              <Trash2 class="w-4 h-4" aria-hidden="true" />
+            </template>
+            Hapus foto
+          </BaseButton>
+        </div>
+
+        <p v-if="avatarError" role="alert" class="text-body-sm text-error">
+          {{ avatarError }}
+        </p>
+      </div>
+    </section>
+
     <!-- Ringkasan Identitas Read-Only -->
     <section
       class="bg-surface-container-low p-5 rounded border border-outline-variant/60 grid grid-cols-1 sm:grid-cols-3 gap-4"
     >
       <div>
         <span class="text-label-sm uppercase text-on-surface-variant block">Email</span>
-        <span class="text-body-md text-on-surface font-medium break-all">{{ auth.user.email }}</span>
+        <span class="text-body-md text-on-surface font-medium break-all">{{
+          auth.user.email
+        }}</span>
       </div>
       <div>
-        <span class="text-label-sm uppercase text-on-surface-variant block">Peran &amp; Status</span>
+        <span class="text-label-sm uppercase text-on-surface-variant block"
+          >Peran &amp; Status</span
+        >
         <div class="flex items-center gap-2 mt-1">
           <StatusBadge kind="role" :value="auth.user.role" />
           <StatusBadge kind="user" :value="auth.user.status" />
@@ -147,12 +265,7 @@ onMounted(async () => {
 
       <FormField label="Nama Lengkap" :error="profileErrors['name']" required>
         <template #default="{ id, invalid, describedBy }">
-          <BaseInput
-            :id="id"
-            v-model="name"
-            :invalid="invalid"
-            :described-by="describedBy"
-          />
+          <BaseInput :id="id" v-model="name" :invalid="invalid" :described-by="describedBy" />
         </template>
       </FormField>
 

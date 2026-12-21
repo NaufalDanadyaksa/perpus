@@ -6,14 +6,7 @@ import {
   type CopyDto,
   type PaginatedMeta,
 } from '@perpus/shared';
-import {
-  ArrowLeft,
-  Pencil,
-  Plus,
-  Printer,
-  Trash2,
-  Wrench,
-} from 'lucide-vue-next';
+import { ArrowLeft, Pencil, Plus, Printer, Trash2, Wrench } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
 import BookCover from '@/components/book/BookCover.vue';
@@ -466,11 +459,7 @@ watch(
     <!-- Modal Tambah Eksemplar -->
     <BaseModal :open="addModalOpen" title="Tambah eksemplar baru" @close="addModalOpen = false">
       <form class="flex flex-col gap-4" @submit.prevent="handleAddCopies">
-        <FormField
-          label="Jumlah Eksemplar (1–100)"
-          :error="addErrors['quantity']"
-          required
-        >
+        <FormField label="Jumlah Eksemplar (1–100)" :error="addErrors['quantity']" required>
           <template #default="{ id, invalid, describedBy }">
             <BaseInput
               :id="id"
@@ -492,7 +481,12 @@ watch(
 
         <FormField label="Catatan Kondisi (opsional)" :error="addErrors['conditionNotes']">
           <template #default="{ id }">
-            <BaseTextarea :id="id" v-model="addNotes" :rows="2" placeholder="Contoh: Cetakan baru" />
+            <BaseTextarea
+              :id="id"
+              v-model="addNotes"
+              :rows="2"
+              placeholder="Contoh: Cetakan baru"
+            />
           </template>
         </FormField>
       </form>

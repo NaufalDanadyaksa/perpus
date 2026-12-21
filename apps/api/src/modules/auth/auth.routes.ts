@@ -35,12 +35,7 @@ authRouter.post('/logout', logoutController);
 
 authRouter.get('/me', authenticate, getMeController);
 authRouter.patch('/me', authenticate, validate({ body: updateProfileSchema }), updateMeController);
-authRouter.put(
-  '/me/avatar',
-  authenticate,
-  avatarUpload.single('avatar'),
-  updateMyAvatarController,
-);
+authRouter.put('/me/avatar', authenticate, avatarUpload.single('avatar'), updateMyAvatarController);
 authRouter.delete('/me/avatar', authenticate, deleteMyAvatarController);
 authRouter.patch(
   '/change-password',

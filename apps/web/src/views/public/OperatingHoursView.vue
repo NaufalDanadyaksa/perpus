@@ -51,23 +51,32 @@ onMounted(() => {
           />
           <div>
             <p class="text-headline-sm">
-              {{ operating.status.isOpenNow ? 'Perpustakaan sedang buka' : 'Perpustakaan sedang tutup' }}
+              {{
+                operating.status.isOpenNow
+                  ? 'Perpustakaan sedang buka'
+                  : 'Perpustakaan sedang tutup'
+              }}
             </p>
-            <p
-              v-if="operating.status.today.holidayName"
-              class="text-body-md mt-1 opacity-90"
-            >
+            <p v-if="operating.status.today.holidayName" class="text-body-md mt-1 opacity-90">
               Hari ini libur: <strong>{{ operating.status.today.holidayName }}</strong>
             </p>
             <p
-              v-else-if="operating.status.today.isOpen && operating.status.today.openTime && operating.status.today.closeTime"
+              v-else-if="
+                operating.status.today.isOpen &&
+                operating.status.today.openTime &&
+                operating.status.today.closeTime
+              "
               class="text-body-md mt-1 tabular opacity-90"
             >
               Jadwal hari ini ({{ DAY_OF_WEEK_LABEL[operating.status.today.dayOfWeek] }}):
               {{ operating.status.today.openTime }} – {{ operating.status.today.closeTime }} WIB
             </p>
-            <p v-if="!operating.status.isOpenNow && operating.status.nextOpenDate" class="text-body-sm mt-1">
-              Buka kembali pada <DateText :value="operating.status.nextOpenDate" class="font-semibold" />
+            <p
+              v-if="!operating.status.isOpenNow && operating.status.nextOpenDate"
+              class="text-body-sm mt-1"
+            >
+              Buka kembali pada
+              <DateText :value="operating.status.nextOpenDate" class="font-semibold" />
             </p>
           </div>
         </div>
@@ -76,7 +85,9 @@ onMounted(() => {
       <!-- Tabel Senin - Minggu -->
       <section class="flex flex-col gap-3">
         <h2 class="text-headline-sm text-on-surface">Jadwal mingguan</h2>
-        <div class="bg-surface-container-lowest rounded border border-outline-variant/50 overflow-hidden">
+        <div
+          class="bg-surface-container-lowest rounded border border-outline-variant/50 overflow-hidden"
+        >
           <table class="w-full text-left border-collapse">
             <thead>
               <tr class="bg-surface-container-low border-b border-outline-variant">

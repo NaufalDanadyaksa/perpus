@@ -9,7 +9,6 @@ import {
   LogOut,
   MapPin,
   Menu,
-  User,
   X,
 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
@@ -17,6 +16,7 @@ import { RouterLink, useRoute, useRouter } from 'vue-router';
 import NotificationBell from '@/components/layout/NotificationBell.vue';
 import OperatingStatusBadge from '@/components/layout/OperatingStatusBadge.vue';
 import BaseButton from '@/components/ui/BaseButton.vue';
+import UserAvatar from '@/components/ui/UserAvatar.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useSettingsStore } from '@/stores/settings';
 import { useToastStore } from '@/stores/toast';
@@ -48,8 +48,12 @@ async function handleLogout(): Promise<void> {
 <template>
   <div class="min-h-screen flex flex-col bg-surface text-on-surface">
     <!-- Top Navigation Header (matching design/home.html) -->
-    <header class="sticky top-0 z-30 bg-surface/95 backdrop-blur border-b border-outline-variant/60">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-6">
+    <header
+      class="sticky top-0 z-30 bg-surface/95 backdrop-blur border-b border-outline-variant/60"
+    >
+      <div
+        class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-6"
+      >
         <div class="flex items-center gap-8">
           <RouterLink
             to="/"
@@ -125,11 +129,12 @@ async function handleLogout(): Promise<void> {
             </RouterLink>
 
             <RouterLink
+              v-if="auth.user"
               to="/profile"
-              class="inline-flex items-center gap-1.5 px-3 py-2 rounded text-label-md text-on-surface-variant hover:bg-surface-container-low"
+              class="inline-flex items-center gap-2 pl-2 pr-3 py-1.5 rounded text-label-md text-on-surface-variant hover:bg-surface-container-low"
             >
-              <User class="w-4 h-4" aria-hidden="true" />
-              <span class="max-w-32 truncate">{{ auth.user?.name }}</span>
+              <UserAvatar :src="auth.user.avatarUrl" :name="auth.user.name" size="xs" />
+              <span class="max-w-32 truncate">{{ auth.user.name }}</span>
             </RouterLink>
 
             <button
@@ -218,12 +223,13 @@ async function handleLogout(): Promise<void> {
             <span>Kartu Perpus Digital</span>
           </RouterLink>
           <RouterLink
+            v-if="auth.user"
             to="/profile"
             class="flex items-center gap-2.5 px-3 py-2.5 rounded text-label-lg text-on-surface hover:bg-surface-container-low"
             @click="mobileMenuOpen = false"
           >
-            <User class="w-4 h-4 text-primary" aria-hidden="true" />
-            <span>Profil ({{ auth.user?.name }})</span>
+            <UserAvatar :src="auth.user.avatarUrl" :name="auth.user.name" size="xs" />
+            <span>Profil ({{ auth.user.name }})</span>
           </RouterLink>
           <BaseButton variant="secondary" full-width @click="handleLogout">
             <template #icon>
@@ -246,9 +252,7 @@ async function handleLogout(): Promise<void> {
 
     <main
       :class="
-        isFullBleed
-          ? 'flex-1 w-full'
-          : 'flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8'
+        isFullBleed ? 'flex-1 w-full' : 'flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8'
       "
     >
       <slot />

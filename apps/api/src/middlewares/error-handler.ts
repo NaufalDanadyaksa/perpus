@@ -92,7 +92,9 @@ export const errorHandler: ErrorRequestHandler = (err, req, res, next) => {
     }));
     res
       .status(ERROR_CODES.VALIDATION_ERROR.status)
-      .json(buildErrorBody('VALIDATION_ERROR', 'Mohon periksa kembali data yang Anda isi', details));
+      .json(
+        buildErrorBody('VALIDATION_ERROR', 'Mohon periksa kembali data yang Anda isi', details),
+      );
     return;
   }
 

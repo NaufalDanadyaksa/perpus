@@ -59,7 +59,11 @@ function parsedNominal(): number {
 
 <template>
   <div class="flex flex-col gap-4">
-    <div role="radiogroup" aria-label="Kondisi pengembalian buku" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+    <div
+      role="radiogroup"
+      aria-label="Kondisi pengembalian buku"
+      class="grid grid-cols-1 sm:grid-cols-3 gap-3"
+    >
       <button
         v-for="opt in OPTIONS"
         :key="opt.value"
@@ -87,7 +91,11 @@ function parsedNominal(): number {
       class="bg-surface-container-low p-4 rounded border border-outline-variant/60 grid grid-cols-1 sm:grid-cols-2 gap-4"
     >
       <FormField
-        :label="props.condition === 'DAMAGED' ? 'Nominal Denda Kerusakan (Rp)' : 'Nominal Denda Kehilangan (Rp)'"
+        :label="
+          props.condition === 'DAMAGED'
+            ? 'Nominal Denda Kerusakan (Rp)'
+            : 'Nominal Denda Kehilangan (Rp)'
+        "
         :hint="`Pratinjau: ${formatRupiah(parsedNominal())}`"
         :error="props.fineError"
         required

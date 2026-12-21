@@ -329,11 +329,7 @@ onMounted(async () => {
             <BookCard v-for="book in books" :key="book.id" :book="book" />
           </div>
 
-          <PaginationBar
-            :meta="meta"
-            @update:page="onPageChange"
-            @update:limit="onLimitChange"
-          />
+          <PaginationBar :meta="meta" @update:page="onPageChange" @update:limit="onLimitChange" />
         </template>
       </div>
     </div>

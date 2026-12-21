@@ -6,6 +6,7 @@ import { ref } from 'vue';
 import QrCodeText from '@/components/qr/QrCodeText.vue';
 import BaseInput from '@/components/ui/BaseInput.vue';
 import StatusBadge from '@/components/ui/StatusBadge.vue';
+import UserAvatar from '@/components/ui/UserAvatar.vue';
 import { usersApi } from '@/services/users.api';
 
 const emit = defineEmits<{
@@ -92,9 +93,7 @@ function onKeydown(event: KeyboardEvent): void {
       v-if="open"
       class="bg-surface-container-lowest rounded border border-outline-variant divide-y divide-outline-variant/50 max-h-64 overflow-y-auto z-20"
     >
-      <p v-if="loading" class="px-4 py-3 text-body-sm text-on-surface-variant">
-        Mencari member...
-      </p>
+      <p v-if="loading" class="px-4 py-3 text-body-sm text-on-surface-variant">Mencari member...</p>
       <p v-else-if="results.length === 0" class="px-4 py-3 text-body-sm text-on-surface-variant">
         Tidak ditemukan member yang cocok.
       </p>
@@ -108,9 +107,12 @@ function onKeydown(event: KeyboardEvent): void {
         ]"
         @click="chooseMember(item)"
       >
-        <div class="min-w-0">
-          <p class="text-title-md text-on-surface truncate">{{ item.name }}</p>
-          <p class="text-body-sm text-on-surface-variant truncate">{{ item.email }}</p>
+        <div class="flex items-center gap-2.5 min-w-0">
+          <UserAvatar :src="item.avatarUrl" :name="item.name" size="sm" />
+          <div class="min-w-0">
+            <p class="text-title-md text-on-surface truncate">{{ item.name }}</p>
+            <p class="text-body-sm text-on-surface-variant truncate">{{ item.email }}</p>
+          </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
           <QrCodeText v-if="item.memberQrCode" :code="item.memberQrCode" size="sm" />

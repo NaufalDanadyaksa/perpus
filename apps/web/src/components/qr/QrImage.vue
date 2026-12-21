@@ -63,9 +63,7 @@ watch(
       :alt="`Kode QR ${props.code}`"
       class="block select-none"
     />
-    <span v-else-if="failed" class="text-body-sm text-error px-3 py-6">
-      Gagal memuat QR
-    </span>
+    <span v-else-if="failed" class="text-body-sm text-error px-3 py-6"> Gagal memuat QR </span>
     <div
       v-else
       :style="{ width: `${String(props.size)}px`, height: `${String(props.size)}px` }"

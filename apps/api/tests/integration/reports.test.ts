@@ -192,7 +192,9 @@ describe('Dashboard, Reports & CSV Export integration (/api/reports)', () => {
     );
     expect(finesCsvRes.text.startsWith('\uFEFF')).toBe(true);
     expect(finesCsvRes.text).toContain('"LAPORAN DENDA & PENDAPATAN PERPUSTAKAAN"');
-    expect(finesCsvRes.text).toContain('"No.","No. Struk","Kode Pinjam","Tanggal Denda","Nama Member"');
+    expect(finesCsvRes.text).toContain(
+      '"No.","No. Struk","Kode Pinjam","Tanggal Denda","Nama Member"',
+    );
     expect(finesCsvRes.text).toContain(`"${loan.loanCode}"`);
     expect(finesCsvRes.text).toContain('"RINGKASAN DENDA & PENDAPATAN"');
     expect(finesCsvRes.text).toContain('"Total Keseluruhan","3","21000","Rp 21.000"');

@@ -23,8 +23,12 @@ const sampleQr = ref('0O1lI');
       </p>
     </header>
 
-    <section class="bg-surface-container-lowest p-6 rounded border border-outline-variant/40 flex flex-col gap-4">
-      <h2 class="text-headline-sm text-on-surface">Keterbacaan Kode QR 5 Karakter (Case-Sensitive)</h2>
+    <section
+      class="bg-surface-container-lowest p-6 rounded border border-outline-variant/40 flex flex-col gap-4"
+    >
+      <h2 class="text-headline-sm text-on-surface">
+        Keterbacaan Kode QR 5 Karakter (Case-Sensitive)
+      </h2>
       <div class="flex flex-wrap items-center gap-6">
         <QrImage code="0O1lI" :size="140" />
         <div class="flex flex-col gap-2">
@@ -37,7 +41,9 @@ const sampleQr = ref('0O1lI');
       </div>
     </section>
 
-    <section class="bg-surface-container-lowest p-6 rounded border border-outline-variant/40 flex flex-col gap-4">
+    <section
+      class="bg-surface-container-lowest p-6 rounded border border-outline-variant/40 flex flex-col gap-4"
+    >
       <h2 class="text-headline-sm text-on-surface">Tombol &amp; Badge Kanonik</h2>
       <div class="flex flex-wrap items-center gap-3">
         <BaseButton variant="primary">Cari Katalog</BaseButton>
@@ -65,7 +71,9 @@ const sampleQr = ref('0O1lI');
       </div>
     </section>
 
-    <section class="bg-surface-container-lowest p-6 rounded border border-outline-variant/40 grid grid-cols-1 md:grid-cols-2 gap-6">
+    <section
+      class="bg-surface-container-lowest p-6 rounded border border-outline-variant/40 grid grid-cols-1 md:grid-cols-2 gap-6"
+    >
       <FormField label="Cari Katalog Buku" hint="Masukkan judul, penulis, atau ISBN">
         <template #default="{ id, describedBy }">
           <BaseInput

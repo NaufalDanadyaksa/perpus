@@ -169,7 +169,9 @@ const LOAN_CSV_COLUMNS: ReadonlyArray<CsvColumn<LoanReportRow>> = [
   {
     header: 'Tanggal Kembali',
     value: (r) =>
-      r.returnedAt ? formatDateId(toLocalDateString(r.returnedAt, env.APP_TIMEZONE)) : EMPTY_CSV_CELL,
+      r.returnedAt
+        ? formatDateId(toLocalDateString(r.returnedAt, env.APP_TIMEZONE))
+        : EMPTY_CSV_CELL,
   },
   { header: 'Status', value: (r) => LOAN_STATUS_CSV_LABEL[r.status] },
   { header: 'Nama Member', value: (r) => r.member.name },

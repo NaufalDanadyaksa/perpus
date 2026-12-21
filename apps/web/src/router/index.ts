@@ -61,7 +61,12 @@ const routes: RouteRecordRaw[] = [
     path: '/member/card',
     name: 'member-card',
     component: () => import('@/views/member/MemberCardView.vue'),
-    meta: { layout: 'member', title: 'Kartu Perpus Digital', requiresAuth: true, roles: ['MEMBER'] },
+    meta: {
+      layout: 'member',
+      title: 'Kartu Perpus Digital',
+      requiresAuth: true,
+      roles: ['MEMBER'],
+    },
   },
   {
     path: '/member/loans',

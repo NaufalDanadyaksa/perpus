@@ -1,10 +1,5 @@
 <script setup lang="ts">
-import {
-  createBookSchema,
-  updateBookSchema,
-  type CategoryDto,
-  type RackDto,
-} from '@perpus/shared';
+import { createBookSchema, updateBookSchema, type CategoryDto, type RackDto } from '@perpus/shared';
 import { ArrowLeft, Save, Search } from 'lucide-vue-next';
 import { computed, onMounted, ref } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';

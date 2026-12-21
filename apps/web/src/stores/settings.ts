@@ -1,8 +1,4 @@
-import {
-  DEFAULT_SETTINGS,
-  type PublicSettingsDto,
-  type SystemSettingsDto,
-} from '@perpus/shared';
+import { DEFAULT_SETTINGS, type PublicSettingsDto, type SystemSettingsDto } from '@perpus/shared';
 import { defineStore } from 'pinia';
 import { computed, ref } from 'vue';
 import { settingsApi } from '@/services/settings.api';

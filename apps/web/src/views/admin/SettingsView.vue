@@ -124,7 +124,9 @@ onMounted(() => {
 
     <form v-else class="flex flex-col gap-6" @submit.prevent="handleSave">
       <!-- Identitas -->
-      <section class="bg-surface-container-lowest p-6 rounded border border-outline-variant/60 flex flex-col gap-4">
+      <section
+        class="bg-surface-container-lowest p-6 rounded border border-outline-variant/60 flex flex-col gap-4"
+      >
         <h3 class="text-title-lg text-on-surface">Identitas Perpustakaan</h3>
 
         <FormField label="Nama Perpustakaan" :error="fieldErrors['libraryName']" required>
@@ -154,7 +156,9 @@ onMounted(() => {
       </section>
 
       <!-- Aturan Peminjaman -->
-      <section class="bg-surface-container-lowest p-6 rounded border border-outline-variant/60 flex flex-col gap-4">
+      <section
+        class="bg-surface-container-lowest p-6 rounded border border-outline-variant/60 flex flex-col gap-4"
+      >
         <h3 class="text-title-lg text-on-surface">Aturan Peminjaman</h3>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -176,11 +180,7 @@ onMounted(() => {
             </template>
           </FormField>
 
-          <FormField
-            label="Durasi Pinjam (Hari)"
-            :error="fieldErrors['loanDurationDays']"
-            required
-          >
+          <FormField label="Durasi Pinjam (Hari)" :error="fieldErrors['loanDurationDays']" required>
             <template #default="{ id, invalid, describedBy }">
               <BaseInput
                 :id="id"
@@ -194,11 +194,7 @@ onMounted(() => {
             </template>
           </FormField>
 
-          <FormField
-            label="Maksimal Perpanjangan"
-            :error="fieldErrors['maxRenewals']"
-            required
-          >
+          <FormField label="Maksimal Perpanjangan" :error="fieldErrors['maxRenewals']" required>
             <template #default="{ id, invalid, describedBy }">
               <BaseInput
                 :id="id"
@@ -233,7 +229,9 @@ onMounted(() => {
       </section>
 
       <!-- Tarif Denda -->
-      <section class="bg-surface-container-lowest p-6 rounded border border-outline-variant/60 flex flex-col gap-4">
+      <section
+        class="bg-surface-container-lowest p-6 rounded border border-outline-variant/60 flex flex-col gap-4"
+      >
         <h3 class="text-title-lg text-on-surface">Tarif Denda Standar</h3>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">

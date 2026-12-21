@@ -43,7 +43,12 @@ const bookBaseFields = {
     .trim()
     .min(1, 'Nama penulis wajib diisi')
     .max(150, 'Nama penulis maksimal 150 karakter'),
-  publisher: z.string().trim().max(150, 'Nama penerbit maksimal 150 karakter').nullable().optional(),
+  publisher: z
+    .string()
+    .trim()
+    .max(150, 'Nama penerbit maksimal 150 karakter')
+    .nullable()
+    .optional(),
   publishYear: z
     .number()
     .int('Tahun terbit harus berupa angka bulat')

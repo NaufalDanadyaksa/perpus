@@ -24,6 +24,7 @@ import FormField from '@/components/ui/FormField.vue';
 import PaginationBar from '@/components/ui/PaginationBar.vue';
 import StatusBadge from '@/components/ui/StatusBadge.vue';
 import TabNav from '@/components/ui/TabNav.vue';
+import UserAvatar from '@/components/ui/UserAvatar.vue';
 import { usersApi } from '@/services/users.api';
 import { useAuthStore } from '@/stores/auth';
 import { useToastStore } from '@/stores/toast';
@@ -304,13 +305,18 @@ onMounted(() => {
       @retry="fetchUsers"
     >
       <template #cell-name="{ row }">
-        <RouterLink
-          :to="`/admin/users/${row.id}`"
-          class="text-title-md text-on-surface hover:text-primary block"
-        >
-          {{ row.name }}
-        </RouterLink>
-        <span class="text-body-sm text-on-surface-variant block">{{ row.email }}</span>
+        <div class="flex items-center gap-2.5 min-w-0">
+          <UserAvatar :src="row.avatarUrl" :name="row.name" size="sm" />
+          <div class="min-w-0">
+            <RouterLink
+              :to="`/admin/users/${row.id}`"
+              class="text-title-md text-on-surface hover:text-primary block truncate"
+            >
+              {{ row.name }}
+            </RouterLink>
+            <span class="text-body-sm text-on-surface-variant block truncate">{{ row.email }}</span>
+          </div>
+        </div>
       </template>
 
       <template #cell-memberQrCode="{ row }">
@@ -379,12 +385,7 @@ onMounted(() => {
       <form class="flex flex-col gap-4" @submit.prevent="handleSaveForm">
         <FormField label="Nama Lengkap" :error="formErrors['name']" required>
           <template #default="{ id, invalid, describedBy }">
-            <BaseInput
-              :id="id"
-              v-model="formName"
-              :invalid="invalid"
-              :described-by="describedBy"
-            />
+            <BaseInput :id="id" v-model="formName" :invalid="invalid" :described-by="describedBy" />
           </template>
         </FormField>
 

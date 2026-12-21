@@ -32,7 +32,9 @@ async function loadLabels(): Promise<void> {
           .filter(Boolean)
       : [];
 
-  const validIds = rawIds.filter((id) => uuidSchema.safeParse(id).success).slice(0, MAX_PRINT_LABELS);
+  const validIds = rawIds
+    .filter((id) => uuidSchema.safeParse(id).success)
+    .slice(0, MAX_PRINT_LABELS);
 
   if (validIds.length === 0) {
     labels.value = [];

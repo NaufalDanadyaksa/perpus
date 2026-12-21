@@ -191,10 +191,7 @@ onMounted(() => {
             class="grid grid-cols-12 gap-2.5 items-center py-2 border-b border-outline-variant/40 last:border-0"
           >
             <div class="col-span-4">
-              <BaseCheckbox
-                v-model="row.isOpen"
-                :label="DAY_OF_WEEK_LABEL[row.dayOfWeek]"
-              />
+              <BaseCheckbox v-model="row.isOpen" :label="DAY_OF_WEEK_LABEL[row.dayOfWeek]" />
             </div>
             <div class="col-span-4">
               <input
@@ -310,7 +307,10 @@ onMounted(() => {
           :description="`Belum ada hari libur terdaftar untuk tahun ${selectedYear}.`"
         />
 
-        <ul v-else class="divide-y divide-outline-variant/50 border border-outline-variant/40 rounded">
+        <ul
+          v-else
+          class="divide-y divide-outline-variant/50 border border-outline-variant/40 rounded"
+        >
           <li
             v-for="hol in holidays"
             :key="hol.id"

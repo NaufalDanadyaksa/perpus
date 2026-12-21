@@ -394,3 +394,96 @@ pnpm lint                            # 0 errors, 0 warnings
 pnpm format:check                    # All matched files use Prettier code style!
 pnpm test                            # @perpus/shared 29/29 (6 files) + @perpus/api 113/113 (26 files) = 142/142 passed
 ```
+
+
+---
+
+## Revisi v1.1 — Bug Fixes, Validasi Non-Teknis, Format Laporan CSV & Foto Profil (Fase 18–23)
+
+### 1. Ringkasan Perubahan Utama
+1. **Isolasi Cetak Struk Pembayaran Denda (`FineReceiptModal`):**
+   - Menambahkan prop `printOnly` pada `apps/web/src/components/ui/BaseModal.vue` (`data-print-only="true"` + manajemen aman class `has-print-only-modal` pada `document.body` per instance modal), aturan `@media print` di `apps/web/src/assets/main.css`, dan mengaktifkannya pada `FineReceiptModal.vue` agar cetak nota dari `/admin/fines` (maupun counter/detail pinjaman/portal member) hanya mencetak struk tanpa memengaruhi `/admin/print-labels`.
+2. **Query `?all=true` untuk Master Kategori & Rak:**
+   - Menambahkan `all: booleanQuerySchema.optional()` pada `listCategoriesQuerySchema` & `listRacksQuerySchema` (`packages/shared`) serta melewati cabang paginasi di `categories.service.ts` & `racks.service.ts` saat `query.all === true` sehingga `/admin/books/new` dan `/admin/books/:id/edit` memuat kategori & rak dengan status `200 OK`.
+3. **Field Opsional Nullable pada Form Create:**
+   - Menyeragamkan `.nullable().optional()` pada `createCategorySchema.description` serta seluruh skema create/action serupa (`registerSchema`, `createUserSchema`, `createHolidaySchema`, `addCopiesSchema`, `returnSchema`, `upsertReviewSchema`, `moderateReviewSchema`) agar field opsional kosong tidak memicu error validasi.
+4. **Lokasi Fisik Rak Wajib Diisi (`/admin/racks`):**
+   - Mewajibkan `location` non-kosong pada `createRackSchema` & `updateRackSchema` (`'Lokasi fisik rak wajib diisi'`) serta menandai field `Lokasi Fisik` sebagai `required` di `apps/web/src/views/admin/RacksView.vue`.
+5. **Kartu Member Digital tanpa Teks `(Case-Sensitive)`:**
+   - Mengubah label pada `apps/web/src/components/loan/DigitalLibraryCard.vue` menjadi `"Kode QR Anggota"` dengan tetap menjaga invarian *case-sensitive* di domain dan API.
+6. **Pesan Validasi Ramah Pengguna Non-Teknis:**
+   - Menambahkan `packages/shared/src/errors/validation-messages.ts` (`friendlyIndonesianErrorMap`, `configureZodLocale`, `humanizeValidationMessage`), memperbarui seluruh pesan eksplisit pada skema `@perpus/shared`, middleware `validate.ts` & `error-handler.ts`, serta client `apps/web/src/utils/api-error.ts` sehingga tidak ada lagi istilah teknis seperti `"Invalid input: expected string, received null"`, `"NaN"`, `"UUID"`, `"field"`, atau `"JSON"`.
+7. **Format Laporan CSV Terstruktur:**
+   - Menambahkan `toCsvReport` di `apps/api/src/utils/csv.ts` (tetap mempertahankan UTF-8 BOM `\uFEFF`, pemisah koma `,`, CRLF `\r\n`, serta sanitasi *formula injection* `=`, `+`, `-`, `@`, `\t`, `\r`) dan memperbarui `exportLoanReportCsv` & `exportFineReportCsv` di `apps/api/src/modules/reports/reports.service.ts` dengan blok judul/identitas perpustakaan/periode/filter/waktu ekspor WIB, kolom `No.`, tanggal format Indonesia, kolom `Kode Pinjam` pada laporan denda, placeholder kosong `—`, nominal angka + terformat Rupiah, serta blok ringkasan total di bagian bawah.
+8. **Upload & Hapus Foto Profil (`avatarUrl`):**
+   - Migrasi database `20261221034000_add_user_avatar_url` (`users.avatarUrl VARCHAR(255)`), penyimpanan lokal `apps/api/uploads/avatars/`, Multer `avatarUpload` (JPG/PNG/WebP maks. 2 MB, nama UUID), proteksi path traversal `deleteAvatarFile`, endpoint `PUT /api/auth/me/avatar` & `DELETE /api/auth/me/avatar`, komponen `UserAvatar.vue`, panel kelola foto di `ProfileView.vue`, serta integrasi di Kartu Member Digital, ketiga layout Header/Navbar (`PublicLayout`, `MemberLayout`, `StaffAdminLayout`), Master Pengguna (`UsersView`, `UserDetailView`), dan pencarian member counter (`MemberAutocomplete`).
+
+### 2. Hasil Audit (`perpus-bug-audit`) & Verifikasi Otomatis
+
+```bash
+pnpm format               # Semua file sesuai gaya Prettier
+pnpm build                # @perpus/shared + @perpus/api + @perpus/web sukses
+pnpm typecheck            # 0 error di @perpus/shared, @perpus/api, @perpus/web
+pnpm lint                 # 0 error, 0 warning
+pnpm format:check         # All matched files use Prettier code style!
+pnpm --filter @perpus/shared test  # 6/6 file, 33/33 test lulus
+pnpm --filter @perpus/api test     # 26/26 file, 115/115 test lulus
+pnpm --filter @perpus/web test     # 3/3 file, 8/8 test lulus
+# Total: 35/35 file test, 156/156 test lulus (0 gagal)
+```
+
+- **Audit QR Case-Sensitivity:** `grep -rnE "toUpperCase|toLowerCase" apps/api/src apps/web/src packages/shared/src` — 0 transformasi huruf pada `memberQrCode` maupun `qrCode`.
+- **Audit Emotikon UI:** pemindaian regex `\p{Extended_Pictographic}` pada `apps/web/src` — **0 emotikon/emoji**.
+- **Audit Keamanan & Query:** 0 query Prisma di dalam loop (zero N+1), `passwordHash` & `refreshTokens` tetap tidak pernah terekspos, file avatar yatim/lama dibersihkan aman dengan pengecekan `isInsideDirectory`, dan seluruh sel CSV (metadata, baris data, dan ringkasan) melalui `sanitizeCsvCell`.
+- **Temuan Audit yang Diperbaiki:**
+  - `apps/api/tests/integration/health.test.ts` masih memeriksa pesan lama `"Format JSON pada body permintaan tidak valid"` → diperbarui ke `"Format data permintaan tidak dapat diproses"`.
+  - `apps/web/src/views/admin/ReviewsModerationView.vue` melabeli alasan penyembunyian ulasan `(opsional)` padahal skema mewajibkan minimal 3 karakter → diperbarui menjadi `Alasan Penyembunyian` (`required`) dengan tampilan error field.
+
+### 3. Panduan Verifikasi API (`curl`)
+
+```bash
+# 1. Daftar kategori & rak lengkap (?all=true) → 200 OK
+curl -i "http://localhost:5173/api/categories?all=true"
+curl -i "http://localhost:5173/api/racks?all=true"
+
+# 2. Login sebagai Staff/Admin (ganti kredensial seed) untuk mendapatkan accessToken
+TOKEN=$(curl -s -X POST "http://localhost:5173/api/auth/login" \
+  -H "Content-Type: application/json" \
+  -d '{"email":"admin@perpus.local","password":"<PASSWORD_ADMIN>"}' \
+  | node -e "const d = JSON.parse(require('fs').readFileSync(0,'utf8')); console.log(d.data.accessToken)")
+
+# 3. Buat kategori dengan deskripsi kosong (null) → 201 Created
+curl -i -X POST "http://localhost:5173/api/categories" \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"name":"Uji Kategori Kosong","description":null}'
+
+# 4. Buat rak tanpa lokasi fisik → 400 VALIDATION_ERROR dengan pesan ramah pengguna
+curl -i -X POST "http://localhost:5173/api/racks" \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"code":"Z-99","name":"Rak Uji","location":"   "}'
+# Harapan: details[0].message = "Lokasi fisik rak wajib diisi"
+
+# 5. Ekspor CSV laporan peminjaman & denda (format terstruktur + ringkasan total)
+curl -s -H "Authorization: Bearer $TOKEN" \
+  "http://localhost:5173/api/reports/loans?from=2026-12-01&to=2026-12-31&export=csv" | head -n 15
+curl -s -H "Authorization: Bearer $TOKEN" \
+  "http://localhost:5173/api/reports/fines?from=2026-12-01&to=2026-12-31&export=csv" | tail -n 10
+
+# 6. Upload & hapus foto profil sendiri
+curl -i -X PUT "http://localhost:5173/api/auth/me/avatar" \
+  -H "Authorization: Bearer $TOKEN" \
+  -F "avatar=@/path/ke/foto.png;type=image/png"
+
+curl -i -X DELETE "http://localhost:5173/api/auth/me/avatar" \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+### 4. Panduan Uji Manual UI End-to-End (8 Poin Revisi)
+1. **Cetak Nota Denda (`/admin/fines`):** Buka tab **Lunas** → klik **Struk** → klik **Cetak bukti** (`Cmd+P`/`Ctrl+P`). Pastikan pratinjau cetak **hanya menampilkan nota pembayaran** (sidebar, header, filter, dan tabel tidak ikut tercetak). Tutup modal, lalu buka `/admin/print-labels?ids=...` dan pastikan cetak label QR A4 tetap berjalan normal.
+2. **Tambah Buku (`/admin/books/new`):** Buka halaman tambah buku → pastikan tidak ada error `400` di Network tab pada `/api/categories?all=true` dan `/api/racks?all=true`; daftar kategori dan pilihan rak tampil lengkap.
+3. **Tambah Kategori dengan Deskripsi Kosong (`/admin/categories`):** Klik **Tambah kategori**, isi hanya **Nama Kategori** dan biarkan **Deskripsi (opsional)** kosong → klik **Simpan** → berhasil tersimpan tanpa error validasi.
+4. **Tambah Rak Wajib Lokasi Fisik (`/admin/racks`):** Klik **Tambah rak**, isi Kode & Nama Rak tanpa mengisi **Lokasi Fisik** → klik **Simpan** → muncul pesan `"Lokasi fisik rak wajib diisi"`. Isi Lokasi Fisik → berhasil tersimpan.
+5. **Kartu Member Digital (`/member/card`):** Pastikan label di bawah QR hanya bertuliskan **"KODE QR ANGGOTA"** (tanpa `(CASE-SENSITIVE)`), termasuk saat mengunduh PNG.
+6. **Pesan Validasi Non-Teknis:** Uji mengosongkan input wajib atau memasukkan nilai tidak valid pada form Kategori, Rak, Buku, Moderasi Ulasan, dan Pengaturan → pastikan seluruh pesan error berbahasa Indonesia yang mudah dipahami orang awam.
+7. **Laporan CSV (`/admin/reports`):** Ekspor CSV pada tab **Transaksi Peminjaman** maupun **Denda & Pendapatan**, lalu buka di Excel / Google Sheets / LibreOffice → verifikasi judul laporan, identitas perpustakaan, periode, waktu ekspor WIB, kolom `No.`, tanggal format Indonesia, kolom `Kode Pinjam` pada laporan denda, nilai kosong `—`, nominal angka & Rupiah, serta blok ringkasan total di bagian bawah.
+8. **Upload & Hapus Foto Profil (`/profile`):** Unggah foto JPG/PNG/WebP (≤ 2 MB), pastikan foto langsung tampil di halaman Profil, Header/Navbar, Kartu Member Digital (`/member/card`), daftar & detail Master Pengguna (`/admin/users`), serta pencarian member counter. Uji unggah file non-gambar / > 2 MB (pesan error ramah tampil), ganti foto, lalu klik **Hapus foto** hingga kembali ke inisial nama.

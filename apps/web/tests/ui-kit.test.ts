@@ -1,7 +1,11 @@
+import { createRackSchema } from '@perpus/shared';
 import { mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
+import BaseModal from '@/components/ui/BaseModal.vue';
 import PaginationBar from '@/components/ui/PaginationBar.vue';
 import StatusBadge from '@/components/ui/StatusBadge.vue';
+import UserAvatar from '@/components/ui/UserAvatar.vue';
+import { extractApiError, zodIssuesToFieldErrors } from '@/utils/api-error';
 
 describe('StatusBadge mapping', () => {
   it('maps copy, loan, fine, and user enum values to Indonesian labels', () => {
@@ -46,5 +50,89 @@ describe('PaginationBar range calculation', () => {
     const buttons = wrapper.findAll('button');
     await buttons[1]?.trigger('click');
     expect(wrapper.emitted('update:page')?.[0]).toEqual([3]);
+  });
+});
+
+describe('BaseModal printOnly isolation', () => {
+  it('toggles has-print-only-modal on document.body only for printOnly modals and cleans up on unmount', async () => {
+    const receiptModal = mount(BaseModal, {
+      props: { open: true, title: 'Struk', printOnly: true },
+      attachTo: document.body,
+    });
+    const otherModal = mount(BaseModal, {
+      props: { open: false, title: 'Lainnya', printOnly: false },
+      attachTo: document.body,
+    });
+
+    expect(document.body.classList.contains('has-print-only-modal')).toBe(true);
+    expect(document.body.querySelector('[data-print-only="true"]')).not.toBeNull();
+
+    // Menutup/unmount modal non-printOnly tidak boleh menghapus class milik modal struk
+    otherModal.unmount();
+    expect(document.body.classList.contains('has-print-only-modal')).toBe(true);
+
+    await receiptModal.setProps({ open: false });
+    expect(document.body.classList.contains('has-print-only-modal')).toBe(false);
+
+    await receiptModal.setProps({ open: true });
+    expect(document.body.classList.contains('has-print-only-modal')).toBe(true);
+
+    receiptModal.unmount();
+    expect(document.body.classList.contains('has-print-only-modal')).toBe(false);
+  });
+});
+
+describe('Friendly client validation error mapping', () => {
+  it('humanizes Zod and server validation errors into non-technical Indonesian', () => {
+    const parsed = createRackSchema.safeParse({ code: 'A-01', name: 'Rak', location: null });
+    expect(parsed.success).toBe(false);
+    if (!parsed.success) {
+      const errors = zodIssuesToFieldErrors(parsed.error);
+      expect(errors['location']).toBe('Lokasi fisik rak wajib diisi');
+      expect(errors['location']).not.toMatch(/invalid input|expected|null/i);
+    }
+
+    const fakeAxiosError = {
+      isAxiosError: true,
+      response: {
+        status: 400,
+        data: {
+          success: false,
+          error: {
+            code: 'VALIDATION_ERROR',
+            message: 'Mohon periksa kembali data yang Anda isi',
+            details: [
+              { path: 'description', message: 'Invalid input: expected string, received null' },
+            ],
+          },
+        },
+      },
+    };
+    const apiErr = extractApiError(fakeAxiosError);
+    expect(apiErr.fieldErrors['description']).toBe('Bagian ini wajib diisi');
+  });
+});
+
+describe('UserAvatar component', () => {
+  it('renders initials when src is null and falls back to initials if image fails to load', async () => {
+    const noPhoto = mount(UserAvatar, {
+      props: { name: 'Nadia Kusuma', src: null, size: 'lg' },
+    });
+    expect(noPhoto.find('img').exists()).toBe(false);
+    expect(noPhoto.text()).toBe('NK');
+
+    const withPhoto = mount(UserAvatar, {
+      props: { name: 'Nadia Kusuma', src: '/uploads/avatars/sample.png', size: 'md' },
+    });
+    const img = withPhoto.find('img');
+    expect(img.exists()).toBe(true);
+    expect(img.attributes('src')).toBe('/uploads/avatars/sample.png');
+
+    await img.trigger('error');
+    expect(withPhoto.find('img').exists()).toBe(false);
+    expect(withPhoto.text()).toBe('NK');
+
+    await withPhoto.setProps({ src: '/uploads/avatars/fresh.webp' });
+    expect(withPhoto.find('img').exists()).toBe(true);
   });
 });

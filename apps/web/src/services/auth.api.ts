@@ -43,6 +43,18 @@ export const authApi = {
     return data.data.user;
   },
 
+  async uploadAvatar(file: File): Promise<AuthUserDto> {
+    const formData = new FormData();
+    formData.append('avatar', file);
+    const { data } = await http.put<ApiSuccess<{ user: AuthUserDto }>>('/auth/me/avatar', formData);
+    return data.data.user;
+  },
+
+  async deleteAvatar(): Promise<AuthUserDto> {
+    const { data } = await http.delete<ApiSuccess<{ user: AuthUserDto }>>('/auth/me/avatar');
+    return data.data.user;
+  },
+
   async changePassword(input: ChangePasswordInput): Promise<string> {
     const { data } = await http.patch<ApiSuccess<{ accessToken: string }>>(
       '/auth/change-password',

@@ -315,9 +315,7 @@ describe('Auth module integration (/api/auth)', () => {
     const token = (loginRes.body as { data: { accessToken: string } }).data.accessToken;
 
     // Tanpa file → 400 BAD_REQUEST
-    const missingFile = await request(app)
-      .put('/api/auth/me/avatar')
-      .set(authHeader(token));
+    const missingFile = await request(app).put('/api/auth/me/avatar').set(authHeader(token));
     expect(missingFile.status).toBe(400);
     expect(missingFile.body).toMatchObject({
       success: false,
@@ -403,9 +401,7 @@ describe('Auth module integration (/api/auth)', () => {
     await expect(fs.stat(secondFilePath)).resolves.toBeDefined();
 
     // DELETE /api/auth/me/avatar → avatarUrl kembali null & file dihapus dari disk
-    const deleteRes = await request(app)
-      .delete('/api/auth/me/avatar')
-      .set(authHeader(token));
+    const deleteRes = await request(app).delete('/api/auth/me/avatar').set(authHeader(token));
     expect(deleteRes.status).toBe(200);
     expect(deleteRes.body).toMatchObject({
       success: true,
