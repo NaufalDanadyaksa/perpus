@@ -1469,15 +1469,15 @@
 ## Fase 33 — Frontend Service & Store (`apps/web`)
 
 ### 33.1 Service API
-- [ ] Buat `apps/web/src/services/chat.api.ts` (`getChatStatus`, `sendChatMessage`, `getAiAdminStatus`, `runAiHealthCheck`).
+- [x] Buat `apps/web/src/services/chat.api.ts` (`getChatStatus`, `sendChatMessage`, `getAiAdminStatus`, `runAiHealthCheck`).
 
 ### 33.2 Store Pinia
-- [ ] Buat `apps/web/src/stores/chatAssistant.ts`: state (`assistantName`, `available`, `isOpen`, `isSending`, `messages`), aksi `loadStatus`, `toggle`, `send`, `retryLast`, `reset`.
-- [ ] Respons `busy` → balasan Sastra netral; error jaringan/429/5xx/tak terduga → balasan lokal `CHAT_BUSY_MESSAGE`; 400 → pesan validasi.
-- [ ] Pesan `busy` tidak ikut riwayat; kirim maks 12 pesan; `sessionStorage` per `userId|guest`; reset saat ganti user.
+- [x] Buat `apps/web/src/stores/chatAssistant.ts`: state (`assistantName`, `available`, `isOpen`, `isSending`, `messages`), aksi `loadStatus`, `toggle`, `send`, `retryLast`, `reset`.
+- [x] Respons `busy` → balasan Sastra netral; error jaringan/429/5xx/tak terduga → balasan lokal `CHAT_BUSY_MESSAGE`; 400 → pesan validasi.
+- [x] Pesan `busy` tidak ikut riwayat; kirim maks 12 pesan; `sessionStorage` per `userId|guest`; reset saat ganti user.
 
 ### 33.3 Test store
-- [ ] Buat `apps/web/tests/chat-assistant-store.test.ts` (answered, busy server, fallback jaringan/429/500, retry, reset ganti user, pemotongan riwayat).
+- [x] Buat `apps/web/tests/chat-assistant-store.test.ts` (answered, busy server, fallback jaringan/429/500, retry, reset ganti user, pemotongan riwayat).
 - **Gate Fase 33:** `pnpm --filter @perpus/web typecheck && pnpm --filter @perpus/web test` hijau.
 
 ---
@@ -1485,18 +1485,18 @@
 ## Fase 34 — Widget Sastra & Integrasi Layout
 
 ### 34.1 Komponen chat
-- [ ] Buat `apps/web/src/components/chat/ChatMessageBubble.vue` (teks polos, **tanpa `v-html`**, label "Sastra", bubble busy netral + "Coba lagi").
-- [ ] Buat `ChatBookCard.vue` (sampul/fallback `BookOpen`, stok, rak `font-mono`, `RouterLink` `/books/:id`).
-- [ ] Buat `ChatSuggestionChips.vue` (sapaan `CHAT_GREETING` + chips guest/member).
-- [ ] Buat `ChatAssistantWidget.vue`: tombol `MessageCircle` (`aria-label="Buka chat dengan Sastra"`), header avatar "S" + nama **Sastra** + tagline + indikator *"Siap membantu"* / *"Sedang sibuk"*, panel desktop 380×560 / bottom sheet mobile, indikator mengetik `Loader2`, input + `Send` (Enter kirim, Shift+Enter baris baru), `Esc`, `role="dialog"`, `aria-live="polite"`, catatan kaki sumber data.
+- [x] Buat `apps/web/src/components/chat/ChatMessageBubble.vue` (teks polos, **tanpa `v-html`**, label "Sastra", bubble busy netral + "Coba lagi").
+- [x] Buat `ChatBookCard.vue` (sampul/fallback `BookOpen`, stok, rak `font-mono`, `RouterLink` `/books/:id`).
+- [x] Buat `ChatSuggestionChips.vue` (sapaan `CHAT_GREETING` + chips guest/member).
+- [x] Buat `ChatAssistantWidget.vue`: tombol `MessageCircle` (`aria-label="Buka chat dengan Sastra"`), header avatar "S" + nama **Sastra** + tagline + indikator *"Siap membantu"* / *"Sedang sibuk"*, panel desktop 380×560 / bottom sheet mobile, indikator mengetik `Loader2`, input + `Send` (Enter kirim, Shift+Enter baris baru), `Esc`, `role="dialog"`, `aria-live="polite"`, catatan kaki sumber data.
 - **Verifikasi:** ikon `lucide-vue-next`, 0 emoji, token warna design system.
 
 ### 34.2 Integrasi layout
-- [ ] Pasang widget di `apps/web/src/layouts/PublicLayout.vue` & `MemberLayout.vue` (tetap tampil saat Sastra sibuk/nonaktif; posisi di atas bottom-nav member mobile).
-- [ ] Pastikan tidak tampil di `StaffAdminLayout`, `AuthLayout`, `PrintLayout`.
+- [x] Pasang widget di `apps/web/src/layouts/PublicLayout.vue` & `MemberLayout.vue` (tetap tampil saat Sastra sibuk/nonaktif; posisi di atas bottom-nav member mobile).
+- [x] Pastikan tidak tampil di `StaffAdminLayout`, `AuthLayout`, `PrintLayout`.
 
 ### 34.3 Test widget
-- [ ] Buat `apps/web/tests/chat-widget.test.ts` (nama Sastra, chips, kirim → bubble + kartu buku, bubble busy + "Coba lagi", `<script>` tampil sebagai teks).
+- [x] Buat `apps/web/tests/chat-widget.test.ts` (nama Sastra, chips, kirim → bubble + kartu buku, bubble busy + "Coba lagi", `<script>` tampil sebagai teks).
 - **Gate Fase 34:** typecheck, lint, test web hijau; responsif 360px+ tanpa *horizontal overflow*.
 
 ---
@@ -1504,14 +1504,14 @@
 ## Fase 35 — Kartu "Asisten CS AI — Sastra" di Pengaturan Admin
 
 ### 35.1 UI pengaturan
-- [ ] Perbarui `apps/web/src/views/admin/SettingsView.vue`: section baru dengan saklar `role="switch"` *"Aktifkan Sastra"* (disimpan via alur `PATCH /api/settings` yang ada, field `aiChatEnabled`), toast sukses aktif/nonaktif.
-- [ ] Tampilkan status konfigurasi server dari `getAiAdminStatus()` (badge *"Siap"* / *"Belum dikonfigurasi"*, model `font-mono`, host provider); saklar `disabled` + catatan langkah konfigurasi bila belum siap.
-- [ ] Tombol **"Uji Koneksi"** (`PlugZap`, loading `Loader2`) → `runAiHealthCheck()`, tampilkan hasil & latensi non-teknis.
-- [ ] Tangani `422 AI_NOT_CONFIGURED` dengan pesan server; state loading/error konsisten dengan halaman.
-- [ ] Perbarui `apps/web/src/stores/settings.ts` bila tipe/form setting perlu menyertakan `aiChatEnabled`.
+- [x] Perbarui `apps/web/src/views/admin/SettingsView.vue`: section baru dengan saklar `role="switch"` *"Aktifkan Sastra"* (disimpan via alur `PATCH /api/settings` yang ada, field `aiChatEnabled`), toast sukses aktif/nonaktif.
+- [x] Tampilkan status konfigurasi server dari `getAiAdminStatus()` (badge *"Siap"* / *"Belum dikonfigurasi"*, model `font-mono`, host provider); saklar `disabled` + catatan langkah konfigurasi bila belum siap.
+- [x] Tombol **"Uji Koneksi"** (`PlugZap`, loading `Loader2`) → `runAiHealthCheck()`, tampilkan hasil & latensi non-teknis.
+- [x] Tangani `422 AI_NOT_CONFIGURED` dengan pesan server; state loading/error konsisten dengan halaman.
+- [x] Perbarui `apps/web/src/stores/settings.ts` bila tipe/form setting perlu menyertakan `aiChatEnabled`.
 
 ### 35.2 Test view
-- [ ] Tambah test `apps/web/tests/settings-ai-chat.test.ts` (saklar disabled saat belum dikonfigurasi, toggle memanggil update setting, uji koneksi menampilkan hasil).
+- [x] Tambah test `apps/web/tests/settings-ai-chat.test.ts` (saklar disabled saat belum dikonfigurasi, toggle memanggil update setting, uji koneksi menampilkan hasil).
 - **Gate Fase 35:** typecheck, lint, test web hijau; 0 emoji.
 
 ---
@@ -1519,17 +1519,17 @@
 ## Fase 36 — Bug Audit (`perpus-bug-audit`), Verifikasi & `walkthrough.md`
 
 ### 36.1 Post-coding bug audit
-- [ ] Checklist `perpus-bug-audit` untuk Fase 27–35: RBAC endpoint admin & tool member, PII di hasil tool & log, kebocoran `AI_API_KEY`/detail teknis ke pelanggan, N+1, loop tool, timeout, timezone, XSS (`v-html`), state UI (kirim ganda, reset logout), saklar berlaku seketika.
-- [ ] Perbaiki seluruh temuan.
+- [x] Checklist `perpus-bug-audit` untuk Fase 27–35: RBAC endpoint admin & tool member, PII di hasil tool & log, kebocoran `AI_API_KEY`/detail teknis ke pelanggan, N+1, loop tool, timeout, timezone, XSS (`v-html`), state UI (kirim ganda, reset logout), saklar berlaku seketika.
+- [x] Perbaiki seluruh temuan.
 
 ### 36.2 Verifikasi otomatis (tanpa `build`)
-- [ ] `pnpm typecheck`
-- [ ] `pnpm lint`
-- [ ] `pnpm format:check` (jalankan `pnpm format` bila perlu)
-- [ ] `pnpm test`
+- [x] `pnpm typecheck`
+- [x] `pnpm lint`
+- [x] `pnpm format:check` (jalankan `pnpm format` bila perlu)
+- [x] `pnpm test`
 - **Verifikasi:** seluruh perintah exit code `0`.
 
 ### 36.3 Dokumentasi pengujian
-- [ ] Tambah bagian **"Revisi v1.3 — Asisten CS AI Sastra"** di `walkthrough.md`: setup `.env` (Gemini/OpenAI/Ollama), aktivasi dari Pengaturan Admin, uji koneksi, skenario guest & member, nonaktifkan → balasan *"Pustakawan sedang sibuk, mohon coba beberapa saat lagi."*, API key salah/provider mati/limit → balasan sama, prompt injection, di luar topik.
-- [ ] Tandai seluruh checklist Fase 27–36 menjadi `[x]`.
+- [x] Tambah bagian **"Revisi v1.3 — Asisten CS AI Sastra"** di `walkthrough.md`: setup `.env` (Gemini/OpenAI/Ollama), aktivasi dari Pengaturan Admin, uji koneksi, skenario guest & member, nonaktifkan → balasan *"Pustakawan sedang sibuk, mohon coba beberapa saat lagi."*, API key salah/provider mati/limit → balasan sama, prompt injection, di luar topik.
+- [x] Tandai seluruh checklist Fase 27–36 menjadi `[x]`.
 - **Gate Fase 36:** Sastra teruji, aman, dan terdokumentasi.

@@ -202,6 +202,14 @@ describe('chat.service (Sastra orchestrator & busy fallback)', () => {
         scope: 'guest',
       });
     }
+
+    // Null content without toolCalls must not burn an extra toolChoice:'none' round
+    const nullComplete = vi.fn().mockResolvedValue({ content: null, toolCalls: [] });
+    setAiClientForTesting({ complete: nullComplete });
+    const nullRes = await runChat(null, [{ role: 'user', content: 'Tes null reply' }]);
+    expect(nullRes.status).toBe('busy');
+    expect(nullRes.reply).toBe(CHAT_BUSY_MESSAGE);
+    expect(nullComplete).toHaveBeenCalledTimes(1);
   });
 
   it('reports public status, admin status, and non-technical health check results', async () => {

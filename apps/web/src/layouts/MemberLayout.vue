@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { BookMarked, BookOpen, CreditCard, Home, Library, LogOut, User } from 'lucide-vue-next';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
+import ChatAssistantWidget from '@/components/chat/ChatAssistantWidget.vue';
 import NotificationBell from '@/components/layout/NotificationBell.vue';
 import OperatingStatusBadge from '@/components/layout/OperatingStatusBadge.vue';
 import UserAvatar from '@/components/ui/UserAvatar.vue';
@@ -126,5 +127,7 @@ async function handleLogout(): Promise<void> {
         </RouterLink>
       </div>
     </nav>
+
+    <ChatAssistantWidget above-bottom-nav />
   </div>
 </template>

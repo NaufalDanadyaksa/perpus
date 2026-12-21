@@ -13,6 +13,7 @@ import {
 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
+import ChatAssistantWidget from '@/components/chat/ChatAssistantWidget.vue';
 import NotificationBell from '@/components/layout/NotificationBell.vue';
 import OperatingStatusBadge from '@/components/layout/OperatingStatusBadge.vue';
 import BaseButton from '@/components/ui/BaseButton.vue';
@@ -281,5 +282,7 @@ async function handleLogout(): Promise<void> {
         </div>
       </div>
     </footer>
+
+    <ChatAssistantWidget />
   </div>
 </template>

@@ -154,7 +154,7 @@ export async function runChat(
       }
 
       if (completion.toolCalls.length === 0) {
-        finalReply = completion.content?.trim() ?? null;
+        finalReply = completion.content?.trim() ?? '';
         break;
       }
 
