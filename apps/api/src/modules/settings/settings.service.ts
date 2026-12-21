@@ -11,8 +11,10 @@ import {
   type SystemSettingsDto,
   type UpdateSettingsInput,
 } from '@perpus/shared';
+import { isAiConfigured } from '../../config/env.js';
 import { prisma } from '../../config/prisma.js';
 import type { Prisma } from '../../generated/prisma/client.js';
+import { AppError } from '../../lib/app-error.js';
 import type { Db } from '../../lib/db-types.js';
 import { logger } from '../../lib/logger.js';
 
@@ -26,6 +28,24 @@ const NUMERIC_SETTING_FIELDS: ReadonlySet<SettingField> = new Set<SettingField>(
   'lostFineDefault',
 ]);
 
+const BOOLEAN_SETTING_FIELDS: ReadonlySet<SettingField> = new Set<SettingField>(['aiChatEnabled']);
+
+function parseRawSettingCandidate(field: SettingField, rawValue: string): unknown {
+  if (NUMERIC_SETTING_FIELDS.has(field)) {
+    return Number(rawValue);
+  }
+  if (BOOLEAN_SETTING_FIELDS.has(field)) {
+    if (rawValue === 'true') {
+      return true;
+    }
+    if (rawValue === 'false') {
+      return false;
+    }
+    return rawValue;
+  }
+  return rawValue;
+}
+
 function parseSettingValue<K extends SettingField>(
   key: SettingKey,
   field: K,
@@ -35,7 +55,7 @@ function parseSettingValue<K extends SettingField>(
     return DEFAULT_SETTINGS[field];
   }
 
-  const candidate: unknown = NUMERIC_SETTING_FIELDS.has(field) ? Number(rawValue) : rawValue;
+  const candidate = parseRawSettingCandidate(field, rawValue);
   const fieldSchema = systemSettingsSchema.shape[field];
   const parsed = fieldSchema.safeParse(candidate);
 
@@ -101,6 +121,11 @@ export async function getSettings(db: Db = prisma): Promise<SystemSettingsDto> {
       'lostFineDefault',
       valueByKey.get('lost_fine_default'),
     ),
+    aiChatEnabled: parseSettingValue(
+      'ai_chat_enabled',
+      'aiChatEnabled',
+      valueByKey.get('ai_chat_enabled'),
+    ),
   };
 
   return settings;
@@ -128,9 +153,13 @@ export async function updateSettings(
   input: UpdateSettingsInput,
   ip: string | null,
 ): Promise<SystemSettingsDto> {
+  if (input.aiChatEnabled === true && !isAiConfigured()) {
+    throw new AppError('AI_NOT_CONFIGURED');
+  }
+
   const current = await getSettings(prisma);
-  const before: Record<string, string | number> = {};
-  const after: Record<string, string | number> = {};
+  const before: Record<string, string | number | boolean> = {};
+  const after: Record<string, string | number | boolean> = {};
   const upserts: Array<Prisma.PrismaPromise<unknown>> = [];
 
   for (const key of SETTING_KEYS) {

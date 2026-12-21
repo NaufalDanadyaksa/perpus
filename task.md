@@ -1380,15 +1380,15 @@
 ## Fase 28 — Env & Adapter AI OpenAI-Compatible (`apps/api`)
 
 ### 28.1 Dependensi & environment
-- [ ] `pnpm --filter @perpus/api add openai`.
-- [ ] Perbarui `apps/api/src/config/env.ts`: `AI_BASE_URL`, `AI_API_KEY` (opsional), `AI_MODEL`, `AI_TEMPERATURE`, `AI_MAX_OUTPUT_TOKENS`, `AI_TIMEOUT_MS`, `AI_MAX_TOOL_ROUNDS`, `CHAT_RATE_LIMIT_PER_10_MIN` + helper `isAiConfigured()` & `getAiProviderHost()`.
-- [ ] Perbarui `apps/api/.env.example`: blok Gemini default + contoh OpenAI & Ollama + catatan "aktifkan Sastra dari menu Pengaturan Admin".
+- [x] `pnpm --filter @perpus/api add openai`.
+- [x] Perbarui `apps/api/src/config/env.ts`: `AI_BASE_URL`, `AI_API_KEY` (opsional), `AI_MODEL`, `AI_TEMPERATURE`, `AI_MAX_OUTPUT_TOKENS`, `AI_TIMEOUT_MS`, `AI_MAX_TOOL_ROUNDS`, `CHAT_RATE_LIMIT_PER_10_MIN` + helper `isAiConfigured()` & `getAiProviderHost()`.
+- [x] Perbarui `apps/api/.env.example`: blok Gemini default + contoh OpenAI & Ollama + catatan "aktifkan Sastra dari menu Pengaturan Admin".
 - **Verifikasi:** `AI_API_KEY` kosong → server tetap boot, `isAiConfigured() === false`.
 
 ### 28.2 Adapter `ai-client.ts`
-- [ ] Buat `apps/api/src/lib/ai-client.ts`: `AiChatClient`, tipe pesan/tool, `AiUnavailableError` (`reason`: `TIMEOUT | PROVIDER_RATE_LIMITED | PROVIDER_ERROR`), `createOpenAiCompatibleClient`, `getAiClient`, `setAiClientForTesting`.
-- [ ] Normalisasi respons lintas provider; `timeout`, `maxRetries: 1`; log error tanpa API key.
-- [ ] Unit test `apps/api/src/lib/__tests__/ai-client.test.ts` (normalisasi, pemetaan timeout/429/5xx).
+- [x] Buat `apps/api/src/lib/ai-client.ts`: `AiChatClient`, tipe pesan/tool, `AiUnavailableError` (`reason`: `TIMEOUT | PROVIDER_RATE_LIMITED | PROVIDER_ERROR`), `createOpenAiCompatibleClient`, `getAiClient`, `setAiClientForTesting`.
+- [x] Normalisasi respons lintas provider; `timeout`, `maxRetries: 1`; log error tanpa API key.
+- [x] Unit test `apps/api/src/lib/__tests__/ai-client.test.ts` (normalisasi, pemetaan timeout/429/5xx).
 - **Gate Fase 28:** `pnpm --filter @perpus/api typecheck` bersih & test adapter hijau.
 
 ---
@@ -1396,14 +1396,14 @@
 ## Fase 29 — Backend Saklar Sastra di Pengaturan Admin
 
 ### 29.1 Settings service
-- [ ] Perbarui `apps/api/src/modules/settings/settings.service.ts`: `BOOLEAN_SETTING_FIELDS`, parse `'true'/'false'` (nilai rusak → `false` + warn), mapping `ai_chat_enabled` di `getSettings()`, `pickPublicSettings()` tetap tanpa `aiChatEnabled`.
-- [ ] `updateSettings()`: tolak `aiChatEnabled: true` bila `!isAiConfigured()` → `AppError('AI_NOT_CONFIGURED')`; audit log tetap tercatat lewat alur yang ada.
+- [x] Perbarui `apps/api/src/modules/settings/settings.service.ts`: `BOOLEAN_SETTING_FIELDS`, parse `'true'/'false'` (nilai rusak → `false` + warn), mapping `ai_chat_enabled` di `getSettings()`, `pickPublicSettings()` tetap tanpa `aiChatEnabled`.
+- [x] `updateSettings()`: tolak `aiChatEnabled: true` bila `!isAiConfigured()` → `AppError('AI_NOT_CONFIGURED')`; audit log tetap tercatat lewat alur yang ada.
 
 ### 29.2 Seed
-- [ ] Verifikasi `apps/api/prisma/seed-data/settings.ts` menambahkan `ai_chat_enabled = 'false'` dan memakai `skipDuplicates` (DB lama tidak tertimpa); sesuaikan bila perlu.
+- [x] Verifikasi `apps/api/prisma/seed-data/settings.ts` menambahkan `ai_chat_enabled = 'false'` dan memakai `skipDuplicates` (DB lama tidak tertimpa); sesuaikan bila perlu.
 
 ### 29.3 Test settings
-- [ ] Tambah test (unit/integrasi settings): GET admin memuat `aiChatEnabled`, GET publik tidak memuatnya, PATCH aktivasi tanpa konfigurasi → 422, PATCH oleh STAFF/MEMBER → 403, PATCH nonaktif selalu boleh.
+- [x] Tambah test (unit/integrasi settings): GET admin memuat `aiChatEnabled`, GET publik tidak memuatnya, PATCH aktivasi tanpa konfigurasi → 422, PATCH oleh STAFF/MEMBER → 403, PATCH nonaktif selalu boleh.
 - **Gate Fase 29:** test settings hijau & test lama tidak regresi.
 
 ---
@@ -1411,16 +1411,16 @@
 ## Fase 30 — Repository & Tool Publik (`apps/api/src/modules/chat/`)
 
 ### 30.1 Repository chat
-- [ ] Buat `chat.repository.ts`: `searchBooksForChat`, `getBookDetailForChat`, `listCategoriesForChat` (select minimal, `take ≤ 5`, stok via `countAvailableByBookIds`).
+- [x] Buat `chat.repository.ts`: `searchBooksForChat`, `getBookDetailForChat`, `listCategoriesForChat` (select minimal, `take ≤ 5`, stok via `countAvailableByBookIds`).
 - **Verifikasi:** tidak ada query di dalam loop; tidak memilih `qrCode`.
 
 ### 30.2 Pengetahuan statis & tool publik
-- [ ] Buat `chat.knowledge.ts` (SOP perpustakaan; angka kebijakan dari `getPublicSettings()`).
-- [ ] Buat `chat.tools.ts`: tipe `ChatToolDefinition` + `search_books`, `get_book_detail`, `list_categories`, `get_library_schedule`, `get_library_rules`; helper `getToolsForActor` & `executeToolCall` (whitelist, `safeParse`, `TOOL_FAILED`).
+- [x] Buat `chat.knowledge.ts` (SOP perpustakaan; angka kebijakan dari `getPublicSettings()`).
+- [x] Buat `chat.tools.ts`: tipe `ChatToolDefinition` + `search_books`, `get_book_detail`, `list_categories`, `get_library_schedule`, `get_library_rules`; helper `getToolsForActor` & `executeToolCall` (whitelist, `safeParse`, `TOOL_FAILED`).
 - **Verifikasi:** JSON Schema tanpa `$schema/$ref/oneOf/anyOf`; output tanpa PII.
 
 ### 30.3 Test tool publik & repository
-- [ ] Buat `apps/api/src/modules/chat/__tests__/chat.tools.test.ts` & `chat.repository.test.ts` (kata kunci, kategori, `availableOnly`, stok, argumen invalid, jadwal libur/tutup).
+- [x] Buat `apps/api/src/modules/chat/__tests__/chat.tools.test.ts` & `chat.repository.test.ts` (kata kunci, kategori, `availableOnly`, stok, argumen invalid, jadwal libur/tutup).
 - **Gate Fase 30:** test hijau, typecheck & lint bersih.
 
 ---
@@ -1428,15 +1428,15 @@
 ## Fase 31 — Tool Member & Isolasi Kepemilikan Data
 
 ### 31.1 Query & aturan bersama
-- [ ] Tambah `getActiveLoansForMember` & `getFinesForMember` di `chat.repository.ts`.
-- [ ] Ekstrak aturan perpanjangan (`RenewRule`) dari `loans.service.ts` menjadi fungsi murni bersama tanpa mengubah perilaku `renewLoan`.
+- [x] Tambah `getActiveLoansForMember` & `getFinesForMember` di `chat.repository.ts`.
+- [x] Ekstrak aturan perpanjangan (`RenewRule`) dari `loans.service.ts` menjadi fungsi murni bersama tanpa mengubah perilaku `renewLoan`.
 - **Verifikasi:** test loans lama tetap hijau.
 
 ### 31.2 Tool member
-- [ ] Implementasikan `get_my_active_loans`, `get_my_fines`, `get_my_borrow_eligibility` (`memberId` dari `ctx.actor.id`; hanya `role === 'MEMBER'`, selain itu `LOGIN_REQUIRED`).
+- [x] Implementasikan `get_my_active_loans`, `get_my_fines`, `get_my_borrow_eligibility` (`memberId` dari `ctx.actor.id`; hanya `role === 'MEMBER'`, selain itu `LOGIN_REQUIRED`).
 
 ### 31.3 Test kepemilikan
-- [ ] Member A hanya melihat datanya sendiri; guest & staff ditolak; tanpa email/telepon/alamat/`memberQrCode`.
+- [x] Member A hanya melihat datanya sendiri; guest & staff ditolak; tanpa email/telepon/alamat/`memberQrCode`.
 - **Gate Fase 31:** test chat + test loans/fines lama hijau.
 
 ---
@@ -1444,24 +1444,24 @@
 ## Fase 32 — Orkestrator Sastra, Fallback Busy, Middleware & Endpoint
 
 ### 32.1 System prompt & orkestrator
-- [ ] Buat `chat.prompt.ts` (`buildSystemPrompt`) dengan persona **Sastra**, grounding ketat, read-only, lingkup, anti-injeksi, tanpa emoji, tidak menyebut nama model/vendor.
-- [ ] Buat `chat.service.ts`:
+- [x] Buat `chat.prompt.ts` (`buildSystemPrompt`) dengan persona **Sastra**, grounding ketat, read-only, lingkup, anti-injeksi, tanpa emoji, tidak menyebut nama model/vendor.
+- [x] Buat `chat.service.ts`:
   - `runChat`: cek `aiChatEnabled` & `isAiConfigured()` → `busyReply()` tanpa memanggil LLM; loop tool (maks `AI_MAX_TOOL_ROUNDS`, 4 call/putaran); panggilan final `toolChoice: 'none'`; bangun `books[]`/`links[]` dari hasil tool.
   - **Fallback terpusat:** `AiUnavailableError` & error tak terduga → `busyReply()` (HTTP 200, `CHAT_BUSY_MESSAGE`) + log `reason`.
   - `getChatStatus()` → `{ assistantName: 'Sastra', available }`; `getAiAdminStatus()`; `runAiHealthCheck()` (prompt singkat tanpa tools, latensi, pesan non-teknis).
 
 ### 32.2 Middleware & rate limit
-- [ ] Tambah `authenticateIfPresent` di `apps/api/src/middlewares/authenticate.ts`.
-- [ ] Tambah `chatLimiter` (handler `CHAT_RATE_LIMITED`) & `aiHealthCheckLimiter` di `apps/api/src/middlewares/rate-limit.ts`.
-- [ ] Tambah test middleware di `apps/api/src/middlewares/__tests__/auth-middleware.test.ts`.
+- [x] Tambah `authenticateIfPresent` di `apps/api/src/middlewares/authenticate.ts`.
+- [x] Tambah `chatLimiter` (handler `CHAT_RATE_LIMITED`) & `aiHealthCheckLimiter` di `apps/api/src/middlewares/rate-limit.ts`.
+- [x] Tambah test middleware di `apps/api/src/middlewares/__tests__/auth-middleware.test.ts`.
 
 ### 32.3 Routes & controller
-- [ ] Buat `chat.controller.ts` & `chat.routes.ts` (`GET /status`, `POST /`, `GET /admin-status` ADMIN, `POST /health-check` ADMIN).
-- [ ] Daftarkan `apiRouter.use('/chat', chatRouter)` di `apps/api/src/routes.ts`.
+- [x] Buat `chat.controller.ts` & `chat.routes.ts` (`GET /status`, `POST /`, `GET /admin-status` ADMIN, `POST /health-check` ADMIN).
+- [x] Daftarkan `apiRouter.use('/chat', chatRouter)` di `apps/api/src/routes.ts`.
 
 ### 32.4 Test orkestrator & integrasi
-- [ ] Unit `chat.service.test.ts` (fake `AiChatClient`): jawaban langsung, putaran tool, batas putaran, setting nonaktif → busy & LLM tidak dipanggil, timeout/429/provider error/error tak terduga → busy dengan `CHAT_BUSY_MESSAGE`.
-- [ ] Integrasi `apps/api/tests/chat.test.ts`: status mengikuti setting, guest vs member, isolasi A/B, token expired → 401, body invalid → 400, endpoint admin hanya ADMIN.
+- [x] Unit `chat.service.test.ts` (fake `AiChatClient`): jawaban langsung, putaran tool, batas putaran, setting nonaktif → busy & LLM tidak dipanggil, timeout/429/provider error/error tak terduga → busy dengan `CHAT_BUSY_MESSAGE`.
+- [x] Integrasi `apps/api/tests/chat.test.ts`: status mengikuti setting, guest vs member, isolasi A/B, token expired → 401, body invalid → 400, endpoint admin hanya ADMIN.
 - **Gate Fase 32:** `pnpm --filter @perpus/api typecheck && pnpm --filter @perpus/api lint && pnpm --filter @perpus/api test` hijau.
 
 ---

@@ -1,4 +1,4 @@
-import { QR_CODE_REGEX } from '@perpus/shared';
+import { QR_CODE_REGEX, SETTING_KEYS } from '@perpus/shared';
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import { createApp } from '../../src/app.js';
@@ -78,7 +78,7 @@ describe('API Health, Error Format & Test Harness Integration', () => {
       prisma.systemSetting.count(),
       prisma.operatingHour.count(),
     ]);
-    expect(settingsCount).toBe(9);
+    expect(settingsCount).toBe(SETTING_KEYS.length);
     expect(hoursCount).toBe(7);
 
     const adminSession = await loginAs('ADMIN');
