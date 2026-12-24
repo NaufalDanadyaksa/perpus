@@ -6,6 +6,7 @@ import type {
   Paginated,
   PaginatedMeta,
   PrintLabelDto,
+  PrintLabelsResponseDto,
   UpdateCopyInput,
 } from '@perpus/shared';
 import { http } from './http';
@@ -49,9 +50,15 @@ export const copiesApi = {
   },
 
   async getPrintLabels(copyIds: string[]): Promise<PrintLabelDto[]> {
-    const { data } = await http.post<ApiSuccess<PrintLabelDto[]>>('/copies/print-labels', {
-      copyIds,
-    });
-    return data.data;
+    const { data } = await http.post<ApiSuccess<PrintLabelsResponseDto | PrintLabelDto[]>>(
+      '/copies/print-labels',
+      {
+        copyIds,
+      },
+    );
+    if (Array.isArray(data.data)) {
+      return data.data;
+    }
+    return Array.isArray(data.data.labels) ? data.data.labels : [];
   },
 };

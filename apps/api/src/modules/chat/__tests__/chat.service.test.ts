@@ -90,16 +90,25 @@ describe('chat.service (Sastra orchestrator & busy fallback)', () => {
     }
   });
 
-  it('runs multi-round tool calls and constructs book cards & links from tool results', async () => {
+  it('runs multi-round tool calls, replays extraContent (thought_signature) without leaking it, and constructs book cards & links', async () => {
+    const toolExtraContent = {
+      google: { thought_signature: 'secret-gemini-thought-sig-123' },
+    };
+    const msgExtraContent = {
+      google: { thought_signature: 'secret-gemini-msg-sig-456' },
+    };
+
     const completeMock = vi
       .fn()
       .mockResolvedValueOnce({
         content: null,
+        extraContent: msgExtraContent,
         toolCalls: [
           {
             id: 'call_search',
             name: 'search_books',
             arguments: JSON.stringify({ query: 'Filosofi Teras' }),
+            extraContent: toolExtraContent,
           },
         ],
       })
@@ -125,6 +134,19 @@ describe('chat.service (Sastra orchestrator & busy fallback)', () => {
       },
     ]);
     expect(completeMock).toHaveBeenCalledTimes(2);
+
+    // Verify round 2 replays assistant & tool_call extraContent verbatim
+    const round2Input = completeMock.mock.calls[1]?.[0] as AiCompleteInput;
+    const replayedAssistant = round2Input.messages.find((m) => m.role === 'assistant');
+    expect(replayedAssistant).toBeDefined();
+    if (replayedAssistant?.role === 'assistant') {
+      expect(replayedAssistant.extraContent).toEqual(msgExtraContent);
+      expect(replayedAssistant.toolCalls?.[0]?.extraContent).toEqual(toolExtraContent);
+    }
+
+    // Never leak thought_signature into ChatReplyDto
+    expect(JSON.stringify(reply)).not.toContain('thought_signature');
+    expect(JSON.stringify(reply)).not.toContain('secret-gemini');
   });
 
   it('enforces AI_MAX_TOOL_ROUNDS and performs a final completion with toolChoice=none', async () => {

@@ -158,12 +158,18 @@ describe('Dashboard, Reports & CSV Export integration (/api/reports)', () => {
     );
     expect(loansCsvRes.text.startsWith('\uFEFF')).toBe(true);
     expect(loansCsvRes.text).toContain('"LAPORAN TRANSAKSI PEMINJAMAN & PENGEMBALIAN BUKU"');
+    expect(loansCsvRes.text).toContain('"[A] INFORMASI LAPORAN"');
+    expect(loansCsvRes.text).toContain('"Parameter Laporan","Keterangan"');
     expect(loansCsvRes.text).toContain('"Periode Laporan","1 Des 2026 s/d 31 Des 2026"');
-    expect(loansCsvRes.text).toContain('"No.","Kode Pinjam","Tanggal Pinjam"');
+    expect(loansCsvRes.text).toContain('"[B] RINGKASAN REKAPITULASI PEMINJAMAN"');
+    expect(loansCsvRes.text).toContain(
+      '"Kategori Status Pinjaman","Jumlah Transaksi","Persentase","Keterangan"',
+    );
+    expect(loansCsvRes.text).toContain('"[C] DAFTAR RINCIAN TRANSAKSI PEMINJAMAN"');
+    expect(loansCsvRes.text).toContain('"No.","Kode Pinjam","Tgl. Pinjam","Tgl. Jatuh Tempo"');
     expect(loansCsvRes.text).toContain('"\'=CMD|calc"');
     expect(loansCsvRes.text).toContain('"Buku ""Uji"", CSV"');
-    expect(loansCsvRes.text).toContain('"RINGKASAN LAPORAN"');
-    expect(loansCsvRes.text).toContain('"Total Transaksi"');
+    expect(loansCsvRes.text).toContain('"TOTAL"');
 
     // JSON laporan denda menyertakan totals per status (termasuk denda dari test sebelumnya di file ini)
     const finesJsonRes = await request(app)
@@ -192,11 +198,17 @@ describe('Dashboard, Reports & CSV Export integration (/api/reports)', () => {
     );
     expect(finesCsvRes.text.startsWith('\uFEFF')).toBe(true);
     expect(finesCsvRes.text).toContain('"LAPORAN DENDA & PENDAPATAN PERPUSTAKAAN"');
+    expect(finesCsvRes.text).toContain('"[A] INFORMASI LAPORAN"');
+    expect(finesCsvRes.text).toContain('"[B] RINGKASAN DENDA & PENDAPATAN"');
     expect(finesCsvRes.text).toContain(
-      '"No.","No. Struk","Kode Pinjam","Tanggal Denda","Nama Member"',
+      '"Kategori Status Denda","Jumlah Transaksi","Total Nominal (Rp)","Nominal Terformat"',
+    );
+    expect(finesCsvRes.text).toContain('"TOTAL KESELURUHAN",3,21000,"Rp 21.000"');
+    expect(finesCsvRes.text).toContain('"[C] DAFTAR RINCIAN TRANSAKSI DENDA"');
+    expect(finesCsvRes.text).toContain(
+      '"No.","No. Struk","Kode Pinjam","Tgl. Denda","Nama Anggota","Kode QR Anggota"',
     );
     expect(finesCsvRes.text).toContain(`"${loan.loanCode}"`);
-    expect(finesCsvRes.text).toContain('"RINGKASAN DENDA & PENDAPATAN"');
-    expect(finesCsvRes.text).toContain('"Total Keseluruhan","3","21000","Rp 21.000"');
+    expect(finesCsvRes.text).toContain('"TOTAL","3 denda"');
   });
 });

@@ -1,7 +1,9 @@
 import OpenAI from 'openai';
 import type {
   ChatCompletion,
+  ChatCompletionAssistantMessageParam,
   ChatCompletionCreateParamsNonStreaming,
+  ChatCompletionMessageFunctionToolCall,
   ChatCompletionMessageParam,
   ChatCompletionTool,
 } from 'openai/resources/chat/completions';
@@ -10,16 +12,24 @@ import { logger } from './logger.js';
 
 export type AiUnavailableReason = 'TIMEOUT' | 'PROVIDER_RATE_LIMITED' | 'PROVIDER_ERROR';
 
+export type AiExtraContent = Record<string, unknown>;
+
 export interface AiToolCall {
   id: string;
   name: string;
   arguments: string;
+  extraContent?: AiExtraContent;
 }
 
 export type AiMessage =
   | { role: 'system'; content: string }
   | { role: 'user'; content: string }
-  | { role: 'assistant'; content: string | null; toolCalls?: AiToolCall[] }
+  | {
+      role: 'assistant';
+      content: string | null;
+      toolCalls?: AiToolCall[];
+      extraContent?: AiExtraContent;
+    }
   | { role: 'tool'; toolCallId: string; content: string };
 
 export interface AiToolDefinition {
@@ -37,6 +47,7 @@ export interface AiUsage {
 export interface AiCompletion {
   content: string | null;
   toolCalls: AiToolCall[];
+  extraContent?: AiExtraContent;
   usage?: AiUsage;
 }
 
@@ -91,6 +102,22 @@ function sanitizeSecret(text: string, secret: string): string {
   return text.split(trimmed).join('[REDACTED]');
 }
 
+type OpenAiToolCallWithExtra = ChatCompletionMessageFunctionToolCall & {
+  extra_content?: AiExtraContent;
+};
+
+type OpenAiAssistantMessageWithExtra = ChatCompletionAssistantMessageParam & {
+  extra_content?: AiExtraContent;
+};
+
+function extractExtraContent(raw: unknown): AiExtraContent | undefined {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
+    return undefined;
+  }
+  const record = raw as AiExtraContent;
+  return Object.keys(record).length > 0 ? record : undefined;
+}
+
 function toOpenAiMessages(messages: AiMessage[]): ChatCompletionMessageParam[] {
   return messages.map((message): ChatCompletionMessageParam => {
     if (message.role === 'system') {
@@ -108,24 +135,29 @@ function toOpenAiMessages(messages: AiMessage[]): ChatCompletionMessageParam[] {
     }
 
     if (message.toolCalls && message.toolCalls.length > 0) {
-      return {
+      const assistantMsg: OpenAiAssistantMessageWithExtra = {
         role: 'assistant',
         content: message.content,
-        tool_calls: message.toolCalls.map((toolCall) => ({
+        tool_calls: message.toolCalls.map((toolCall): OpenAiToolCallWithExtra => ({
           id: toolCall.id,
-          type: 'function' as const,
+          type: 'function',
           function: {
             name: toolCall.name,
             arguments: toolCall.arguments,
           },
+          ...(toolCall.extraContent ? { extra_content: toolCall.extraContent } : {}),
         })),
+        ...(message.extraContent ? { extra_content: message.extraContent } : {}),
       };
+      return assistantMsg;
     }
 
-    return {
+    const assistantMsg: OpenAiAssistantMessageWithExtra = {
       role: 'assistant',
       content: message.content,
+      ...(message.extraContent ? { extra_content: message.extraContent } : {}),
     };
+    return assistantMsg;
   });
 }
 
@@ -205,11 +237,13 @@ function normalizeToolCalls(rawToolCalls: unknown): AiToolCall[] {
     const rawId = record['id'];
     const id =
       typeof rawId === 'string' && rawId.trim().length > 0 ? rawId.trim() : `call_${String(index)}`;
+    const extraContent = extractExtraContent(record['extra_content']);
 
     normalized.push({
       id,
       name: rawName.trim(),
       arguments: normalizeToolArguments(fnRecord['arguments']),
+      ...(extraContent ? { extraContent } : {}),
     });
   }
 
@@ -309,6 +343,8 @@ export function createOpenAiCompatibleClient(
 
         const content = normalizeMessageContent(firstChoice.message.content);
         const toolCalls = normalizeToolCalls(firstChoice.message.tool_calls);
+        const rawMessage = firstChoice.message as unknown as Record<string, unknown>;
+        const extraContent = extractExtraContent(rawMessage['extra_content']);
 
         const usage: AiUsage | undefined = response.usage
           ? {
@@ -321,6 +357,7 @@ export function createOpenAiCompatibleClient(
         return {
           content,
           toolCalls,
+          ...(extraContent ? { extraContent } : {}),
           ...(usage ? { usage } : {}),
         };
       } catch (error: unknown) {

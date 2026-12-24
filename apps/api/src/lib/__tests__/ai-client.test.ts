@@ -240,6 +240,107 @@ describe('createOpenAiCompatibleClient', () => {
     const [requestBody] = createMock.mock.calls[0] as [Record<string, unknown>];
     expect(requestBody['tool_choice']).toBe('auto');
     expect(Array.isArray(requestBody['tools'])).toBe(true);
+    // Standard messages without extraContent must not include extra_content
+    const sentMessages = requestBody['messages'] as Array<Record<string, unknown>>;
+    const sentAssistant = sentMessages[1];
+    expect(sentAssistant?.['extra_content']).toBeUndefined();
+    const sentToolCalls = sentAssistant?.['tool_calls'] as Array<Record<string, unknown>>;
+    expect(sentToolCalls[0]?.['extra_content']).toBeUndefined();
+  });
+
+  it('preserves Gemini extra_content (thought_signature) on tool_calls and assistant message across turns', async () => {
+    const toolExtraContent = {
+      google: { thought_signature: 'opaque-thought-sig-tool-1' },
+    };
+    const messageExtraContent = {
+      google: { thought_signature: 'opaque-thought-sig-msg-1' },
+    };
+
+    const rawGeminiMessage = {
+      role: 'assistant' as const,
+      content: null,
+      refusal: null,
+      extra_content: messageExtraContent,
+      tool_calls: [
+        {
+          id: 'call_gemini_1',
+          type: 'function' as const,
+          function: {
+            name: 'search_books',
+            arguments: '{"query":"fiksi"}',
+          },
+          extra_content: toolExtraContent,
+        },
+      ],
+    };
+
+    const createMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        makeFakeCompletion({
+          choices: [
+            {
+              index: 0,
+              finish_reason: 'tool_calls',
+              logprobs: null,
+              message: rawGeminiMessage,
+            },
+          ],
+        }),
+      )
+      .mockResolvedValueOnce(makeFakeCompletion());
+
+    const client = createOpenAiCompatibleClient(BASE_CONFIG, {
+      chat: { completions: { create: createMock } },
+    });
+
+    const round1 = await client.complete({
+      messages: [{ role: 'user', content: 'Carikan buku fiksi' }],
+      tools: [
+        {
+          name: 'search_books',
+          description: 'Cari buku',
+          parameters: { type: 'object', properties: { query: { type: 'string' } } },
+        },
+      ],
+    });
+
+    expect(round1.extraContent).toEqual(messageExtraContent);
+    expect(round1.toolCalls).toEqual([
+      {
+        id: 'call_gemini_1',
+        name: 'search_books',
+        arguments: '{"query":"fiksi"}',
+        extraContent: toolExtraContent,
+      },
+    ]);
+
+    await client.complete({
+      messages: [
+        { role: 'user', content: 'Carikan buku fiksi' },
+        {
+          role: 'assistant',
+          content: round1.content,
+          toolCalls: round1.toolCalls,
+          ...(round1.extraContent ? { extraContent: round1.extraContent } : {}),
+        },
+        { role: 'tool', toolCallId: 'call_gemini_1', content: '{"totalFound":1}' },
+      ],
+      tools: [
+        {
+          name: 'search_books',
+          description: 'Cari buku',
+          parameters: { type: 'object', properties: { query: { type: 'string' } } },
+        },
+      ],
+    });
+
+    const [round2Body] = createMock.mock.calls[1] as [Record<string, unknown>];
+    const round2Messages = round2Body['messages'] as Array<Record<string, unknown>>;
+    const replayedAssistant = round2Messages[1];
+    expect(replayedAssistant?.['extra_content']).toEqual(messageExtraContent);
+    const replayedToolCalls = replayedAssistant?.['tool_calls'] as Array<Record<string, unknown>>;
+    expect(replayedToolCalls[0]?.['extra_content']).toEqual(toolExtraContent);
   });
 
   it('maps timeout and abort errors to AiUnavailableError(TIMEOUT)', async () => {

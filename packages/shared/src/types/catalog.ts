@@ -90,3 +90,8 @@ export interface PrintLabelDto {
   rackCode: string | null;
   libraryName: string;
 }
+
+export interface PrintLabelsResponseDto {
+  libraryName: string;
+  labels: PrintLabelDto[];
+}

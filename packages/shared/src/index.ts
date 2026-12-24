@@ -300,6 +300,7 @@ export type {
   CopyActiveLoanSummaryDto,
   CopyDto,
   PrintLabelDto,
+  PrintLabelsResponseDto,
   RackDto,
 } from './types/catalog.js';
 

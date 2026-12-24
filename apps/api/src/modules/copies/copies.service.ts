@@ -9,6 +9,7 @@ import {
   type ListCopiesQuery,
   type PaginatedMeta,
   type PrintLabelDto,
+  type PrintLabelsResponseDto,
   type UpdateCopyInput,
 } from '@perpus/shared';
 import { prisma } from '../../config/prisma.js';
@@ -258,12 +259,7 @@ export async function deleteCopy(
   });
 }
 
-export interface PrintLabelsResult {
-  libraryName: string;
-  labels: PrintLabelDto[];
-}
-
-export async function printLabels(copyIds: string[]): Promise<PrintLabelsResult> {
+export async function printLabels(copyIds: string[]): Promise<PrintLabelsResponseDto> {
   const [rows, settings] = await Promise.all([
     prisma.bookCopy.findMany({
       where: { id: { in: copyIds } },

@@ -163,6 +163,7 @@ export async function runChat(
         role: 'assistant',
         content: completion.content,
         toolCalls: batch,
+        ...(completion.extraContent ? { extraContent: completion.extraContent } : {}),
       });
 
       const results = await Promise.all(batch.map((call) => executeToolCall({ actor }, call)));

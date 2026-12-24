@@ -1,13 +1,15 @@
 <script setup lang="ts">
 import { FINE_TYPE_LABEL, type FineReceiptDto } from '@perpus/shared';
 import { Printer } from 'lucide-vue-next';
-import QrCodeText from '@/components/qr/QrCodeText.vue';
 import BaseButton from '@/components/ui/BaseButton.vue';
 import BaseModal from '@/components/ui/BaseModal.vue';
 import DateText from '@/components/ui/DateText.vue';
 import ErrorState from '@/components/ui/ErrorState.vue';
 import MoneyText from '@/components/ui/MoneyText.vue';
 import SkeletonBlock from '@/components/ui/SkeletonBlock.vue';
+import { usePrintPageStyle } from '@/composables/usePrintPageStyle';
+
+const THERMAL_RECEIPT_PAGE_CSS = '@page { size: 58mm auto; margin: 0mm; }';
 
 const props = defineProps<{
   open: boolean;
@@ -21,6 +23,8 @@ const emit = defineEmits<{
   retry: [];
 }>();
 
+usePrintPageStyle('thermal-receipt', THERMAL_RECEIPT_PAGE_CSS, () => props.open);
+
 function handlePrint(): void {
   window.print();
 }
@@ -30,7 +34,7 @@ function handlePrint(): void {
   <BaseModal
     :open="props.open"
     title="Bukti Pembayaran Denda"
-    max-width-class="max-w-md"
+    max-width-class="max-w-sm"
     print-only
     @close="emit('close')"
   >
@@ -38,81 +42,132 @@ function handlePrint(): void {
 
     <div v-else-if="props.loading" class="flex flex-col gap-3">
       <SkeletonBlock class-name="h-6 w-2/3" />
-      <SkeletonBlock class-name="h-32 w-full" />
+      <SkeletonBlock class-name="h-44 w-full" />
     </div>
 
     <div
       v-else-if="props.receipt"
-      class="bg-surface-container-low p-5 rounded border border-outline-variant/60 flex flex-col gap-4 print:bg-[#FFFFFF] print:text-[#000000] print:border print:border-dashed print:border-neutral-400 print:p-4 print:w-[80mm] print:max-w-full print:mx-auto print:rounded-none"
+      data-thermal-receipt="58mm"
+      class="thermal-receipt mx-auto w-full max-w-[260px] bg-[#FFFFFF] text-on-surface border border-dashed border-outline-variant rounded-sm px-4 py-4 flex flex-col gap-2.5 text-[11px] leading-[1.4] print:max-w-none print:w-[54mm] print:mx-0 print:px-[3mm] print:py-[2.5mm] print:border-0 print:rounded-none print:text-[#000000] print:text-[8.5pt] print:leading-[1.35]"
     >
-      <header class="text-center pb-3 border-b border-dashed border-outline-variant">
-        <p class="font-serif text-2xl text-on-surface">{{ props.receipt.libraryName }}</p>
-        <p class="text-body-sm text-on-surface-variant">{{ props.receipt.libraryAddress }}</p>
-        <p class="text-label-md font-mono text-primary mt-2 tabular">
-          {{ props.receipt.receiptNumber }}
+      <!-- Kop Perpustakaan -->
+      <header class="text-center pb-2 border-b border-dashed border-outline print:border-[#000000]">
+        <p class="font-bold uppercase tracking-wide text-[13px] leading-snug print:text-[10.5pt]">
+          {{ props.receipt.libraryName }}
+        </p>
+        <p
+          v-if="props.receipt.libraryAddress"
+          class="mt-0.5 text-[10px] text-on-surface-variant print:text-[#000000] print:text-[7.5pt] leading-tight text-pretty"
+        >
+          {{ props.receipt.libraryAddress }}
         </p>
       </header>
 
-      <dl class="flex flex-col gap-2 text-body-sm">
-        <div class="flex items-center justify-between gap-2">
-          <dt class="text-on-surface-variant">Tanggal Bayar</dt>
-          <dd class="text-on-surface font-medium">
+      <!-- Judul & Nomor Struk -->
+      <div class="text-center pb-2 border-b border-dashed border-outline print:border-[#000000]">
+        <p class="font-bold uppercase tracking-[0.06em] text-[10.5px] print:text-[8.5pt]">
+          BUKTI PEMBAYARAN DENDA
+        </p>
+        <p class="font-mono font-semibold text-[11px] print:text-[8.5pt] mt-0.5 tabular">
+          No: {{ props.receipt.receiptNumber }}
+        </p>
+      </div>
+
+      <!-- Informasi Transaksi (Ramah 48mm) -->
+      <dl
+        class="flex flex-col gap-1 pb-2 border-b border-dashed border-outline print:border-[#000000]"
+      >
+        <div class="flex items-start justify-between gap-2">
+          <dt class="shrink-0 text-on-surface-variant print:text-[#000000]">Tgl Bayar</dt>
+          <dd class="text-right font-medium tabular">
             <DateText :value="props.receipt.paidAt" with-time />
           </dd>
         </div>
-        <div class="flex items-center justify-between gap-2">
-          <dt class="text-on-surface-variant">Member</dt>
-          <dd class="text-on-surface font-medium text-right">
-            {{ props.receipt.memberName }}
-            <QrCodeText
-              v-if="props.receipt.memberQrCode"
-              :code="props.receipt.memberQrCode"
-              size="sm"
-              class="ml-1"
-            />
-          </dd>
-        </div>
-        <div class="flex items-center justify-between gap-2">
-          <dt class="text-on-surface-variant">Kode Pinjam</dt>
-          <dd class="font-mono text-mono-sm text-on-surface tabular">
+        <div class="flex items-start justify-between gap-2">
+          <dt class="shrink-0 text-on-surface-variant print:text-[#000000]">Kode Pinjam</dt>
+          <dd class="text-right font-mono font-medium tabular">
             {{ props.receipt.fine.loanCode }}
           </dd>
         </div>
         <div class="flex items-start justify-between gap-2">
-          <dt class="text-on-surface-variant shrink-0">Judul Buku</dt>
-          <dd class="text-on-surface text-right">{{ props.receipt.fine.bookTitle }}</dd>
-        </div>
-        <div class="flex items-center justify-between gap-2">
-          <dt class="text-on-surface-variant">Jenis Denda</dt>
-          <dd class="text-on-surface">
-            {{ FINE_TYPE_LABEL[props.receipt.fine.type] }}
-            <span v-if="props.receipt.fine.overdueDays > 0" class="tabular">
-              ({{ props.receipt.fine.overdueDays }} hari)
+          <dt class="shrink-0 text-on-surface-variant print:text-[#000000]">Anggota</dt>
+          <dd class="text-right font-medium break-words min-w-0">
+            <span>{{ props.receipt.memberName }}</span>
+            <span
+              v-if="props.receipt.memberQrCode"
+              class="block font-mono font-semibold tracking-wider text-[10.5px] print:text-[8pt]"
+            >
+              [{{ props.receipt.memberQrCode }}]
             </span>
           </dd>
         </div>
-        <div v-if="props.receipt.staffName" class="flex items-center justify-between gap-2">
-          <dt class="text-on-surface-variant">Petugas Penerima</dt>
-          <dd class="text-on-surface">{{ props.receipt.staffName }}</dd>
+        <div v-if="props.receipt.staffName" class="flex items-start justify-between gap-2">
+          <dt class="shrink-0 text-on-surface-variant print:text-[#000000]">Petugas</dt>
+          <dd class="text-right break-words min-w-0">{{ props.receipt.staffName }}</dd>
         </div>
       </dl>
 
+      <!-- Detail Buku & Denda (Stacked penuh lebar 48mm) -->
       <div
-        class="pt-3 border-t border-dashed border-outline-variant flex items-center justify-between"
+        class="flex flex-col gap-1.5 pb-2 border-b border-dashed border-outline print:border-[#000000]"
       >
-        <span class="text-title-md text-on-surface">Total Dibayar (LUNAS)</span>
-        <MoneyText :amount="props.receipt.fine.amount" class="text-headline-sm text-success" />
+        <div>
+          <p class="text-[10px] text-on-surface-variant print:text-[#000000] print:text-[7.5pt]">
+            Judul Buku
+          </p>
+          <p class="font-semibold break-words leading-snug">
+            {{ props.receipt.fine.bookTitle }}
+          </p>
+        </div>
+        <div class="flex items-start justify-between gap-2">
+          <span class="shrink-0 text-on-surface-variant print:text-[#000000]">Jenis Denda</span>
+          <span class="text-right font-medium">
+            {{ FINE_TYPE_LABEL[props.receipt.fine.type] }}
+            <span v-if="props.receipt.fine.overdueDays > 0" class="tabular">
+              ({{ props.receipt.fine.overdueDays }} hr)
+            </span>
+          </span>
+        </div>
       </div>
+
+      <!-- Blok Total & Status Lunas -->
+      <div
+        class="flex flex-col gap-1 pb-2 border-b-2 border-double border-on-surface print:border-[#000000]"
+      >
+        <div class="flex items-baseline justify-between gap-2">
+          <span class="font-bold uppercase text-[11px] print:text-[8.5pt]">TOTAL DIBAYAR</span>
+          <MoneyText
+            :amount="props.receipt.fine.amount"
+            class="font-mono font-bold text-[14px] text-success print:text-[#000000] print:text-[10.5pt]"
+          />
+        </div>
+        <div class="flex items-center justify-between text-[10px] print:text-[8pt]">
+          <span class="text-on-surface-variant print:text-[#000000]">Status</span>
+          <span class="font-bold tracking-wider uppercase">LUNAS (TUNAI)</span>
+        </div>
+      </div>
+
+      <!-- Catatan Kaki & Ruang Sobek (Tear-off) -->
+      <footer class="text-center pt-0.5 print:pb-[4mm]">
+        <p class="text-[9.5px] text-on-surface-variant print:text-[#000000] print:text-[7.5pt]">
+          Terima kasih. Simpan struk ini sebagai bukti pembayaran yang sah.
+        </p>
+      </footer>
     </div>
 
     <template #footer>
-      <BaseButton variant="secondary" @click="emit('close')">Tutup</BaseButton>
-      <BaseButton v-if="props.receipt" variant="primary" @click="handlePrint">
-        <template #icon>
-          <Printer class="w-4 h-4" aria-hidden="true" />
-        </template>
-        Cetak bukti
-      </BaseButton>
+      <div class="w-full flex flex-wrap items-center justify-between gap-2">
+        <span class="text-label-sm text-on-surface-variant">Format Termal 55/58 mm</span>
+        <div class="flex items-center gap-2">
+          <BaseButton variant="secondary" @click="emit('close')">Tutup</BaseButton>
+          <BaseButton v-if="props.receipt" variant="primary" @click="handlePrint">
+            <template #icon>
+              <Printer class="w-4 h-4" aria-hidden="true" />
+            </template>
+            Cetak struk
+          </BaseButton>
+        </div>
+      </div>
     </template>
   </BaseModal>
 </template>
