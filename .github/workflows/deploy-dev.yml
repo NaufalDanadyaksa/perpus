@@ -1,0 +1,107 @@
+name: Deploy Dev to VPS
+
+on:
+  push:
+    branches:
+      - deploy/dev
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-dev
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Verify (Typecheck & Lint)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate Prisma Client
+        env:
+          DATABASE_URL: postgresql://ci:ci@localhost:5432/ci?schema=public
+        run: pnpm --filter @perpus/api db:generate
+
+      - name: Build shared package
+        run: pnpm --filter @perpus/shared build
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Lint
+        run: pnpm lint
+
+  deploy:
+    name: Deploy to VPS (dev)
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@v1.2.2
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          port: ${{ secrets.VPS_PORT || 22 }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          envs: VPS_APP_DIR
+          script_stop: true
+          script: |
+            set -euo pipefail
+
+            # Pastikan PATH mencakup pnpm, node, pm2 di sesi non-interactive SSH
+            export PATH="$HOME/.local/share/pnpm:/usr/local/bin:/usr/bin:/bin:$PATH"
+            if [ -d "$HOME/.nvm/versions/node" ]; then
+              NODE_BIN="$(ls -d "$HOME/.nvm/versions/node"/*/bin 2>/dev/null | tail -n 1)"
+              [ -n "$NODE_BIN" ] && export PATH="$NODE_BIN:$PATH"
+            fi
+
+            APP_DIR="${VPS_APP_DIR:-/var/www/perpus}"
+            cd "$APP_DIR"
+
+            echo "==> 1. Pull kode terbaru dari branch deploy/dev..."
+            git fetch origin deploy/dev
+            git reset --hard origin/deploy/dev
+
+            echo "==> 2. Install dependencies..."
+            pnpm install --frozen-lockfile
+
+            echo "==> 3. Generate Prisma Client..."
+            pnpm --filter @perpus/api db:generate
+
+            echo "==> 4. Jalankan migrasi database..."
+            pnpm db:deploy
+
+            echo "==> 5. Build monorepo..."
+            NODE_OPTIONS="--max-old-space-size=1024" pnpm build
+
+            echo "==> 6. Restart backend via PM2..."
+            if pm2 describe perpus-api >/dev/null 2>&1; then
+              pm2 restart perpus-api --update-env
+            else
+              pm2 start node \
+                --name perpus-api \
+                --cwd "$APP_DIR/apps/api" \
+                -- --env-file=.env dist/server.js
+            fi
+            pm2 save
+
+            echo "==> 7. Health check API..."
+            sleep 3
+            curl -fsS http://127.0.0.1:3000/api/health
+            echo ""
+            echo "==> Deploy dev berhasil!"
+        env:
+          VPS_APP_DIR: ${{ secrets.VPS_APP_DIR }}

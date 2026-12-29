@@ -309,6 +309,41 @@ pm2 restart perpus-api
 
 ---
 
+## Tahap 10 — Auto-Deploy dengan GitHub Actions
+
+Workflow CI/CD sudah tersedia di `.github/workflows/deploy-dev.yml`. Setiap kali Anda melakukan **push** atau **merge PR** ke branch **`deploy/dev`**, GitHub Actions akan otomatis:
+1. Menjalankan `typecheck` & `lint` di runner GitHub (agar kode yang error tidak ikut ter-deploy).
+2. Login ke VPS via SSH, pull `deploy/dev`, install dependencies, generate Prisma, `db:deploy`, `pnpm build`, restart `perpus-api` di PM2, lalu cek `/api/health`.
+*(Proses `perpus-tunnel` dan `nginx` tidak di-restart sehingga URL Cloudflare Tunnel tidak berubah.)*
+
+### 1. Buat SSH Key khusus untuk GitHub Actions (di VPS)
+Jalankan di VPS:
+```bash
+ssh-keygen -t ed25519 -C "github-actions-perpus-dev" -f ~/.ssh/github_actions_perpus -N ""
+cat ~/.ssh/github_actions_perpus.pub >> ~/.ssh/authorized_keys
+chmod 600 ~/.ssh/authorized_keys
+
+# Tampilkan PRIVATE KEY untuk disalin ke GitHub Secrets
+cat ~/.ssh/github_actions_perpus
+```
+> Salin seluruh isi private key (mulai dari `-----BEGIN OPENSSH PRIVATE KEY-----` sampai `-----END OPENSSH PRIVATE KEY-----`).
+
+### 2. Tambahkan Secrets di Repository GitHub
+Buka repository GitHub Anda → **Settings** → **Secrets and variables** → **Actions** → **New repository secret**, lalu tambahkan:
+
+| Nama Secret | Wajib? | Contoh Nilai |
+|---|---|---|
+| `VPS_HOST` | Wajib | IP publik VPS (atau hostname SSH Altare) |
+| `VPS_USER` | Wajib | `root` (atau `ubuntu`) |
+| `VPS_SSH_KEY` | Wajib | Isi lengkap private key dari `~/.ssh/github_actions_perpus` |
+| `VPS_PORT` | Opsional | Port SSH VPS (kosongkan jika standar `22`, isi jika Altare memakai port khusus) |
+| `VPS_APP_DIR` | Opsional | `/var/www/perpus` (default `/var/www/perpus`) |
+
+### 3. Uji Coba
+- Merge atau push commit ke branch `deploy/dev`, atau buka tab **Actions** → **Deploy Dev to VPS** → klik **Run workflow** untuk trigger manual.
+
+---
+
 ## Troubleshooting Cepat
 
 | Gejala | Penyebab Umum & Solusi |
