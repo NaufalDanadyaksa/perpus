@@ -34,9 +34,11 @@ const sharedStrictRules = {
 export default [
   {
     ignores: [
+      '.agents/**',
       '**/dist/**',
       '**/node_modules/**',
       'apps/api/prisma/migrations/**',
+      'apps/api/src/generated/**',
       '**/coverage/**',
     ],
   },
@@ -81,7 +83,18 @@ export default [
     plugins: {
       '@typescript-eslint': tseslint.plugin,
     },
-    rules: sharedStrictRules,
+    rules: {
+      ...sharedStrictRules,
+      'no-unused-vars': 'off',
+      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
+      'vue/require-default-prop': 'off',
+    },
+  },
+  {
+    files: ['apps/api/prisma/seed.ts', 'apps/api/scripts/**/*.ts'],
+    rules: {
+      'no-console': 'off',
+    },
   },
   eslintConfigPrettier,
 ];

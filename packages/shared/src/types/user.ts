@@ -9,6 +9,7 @@ export interface AuthUserDto {
   memberQrCode: string | null;
   phone: string | null;
   address: string | null;
+  avatarUrl: string | null;
   createdAt: string;
 }
 
@@ -18,6 +19,7 @@ export interface MemberCardDto {
   email: string;
   status: UserStatus;
   memberQrCode: string;
+  avatarUrl: string | null;
   activeLoansCount: number;
   maxBooksPerMember: number;
   joinedAt: string;
@@ -32,6 +34,7 @@ export interface UserListItemDto {
   status: UserStatus;
   memberQrCode: string | null;
   phone: string | null;
+  avatarUrl: string | null;
   createdAt: string;
 }
 

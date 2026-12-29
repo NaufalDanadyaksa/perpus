@@ -1,11 +1,13 @@
+import { CHAT_BUSY_MESSAGE } from '../constants/chat.js';
+
 export const ERROR_CODES = {
-  VALIDATION_ERROR: { status: 400, message: 'Data permintaan tidak valid' },
+  VALIDATION_ERROR: { status: 400, message: 'Mohon periksa kembali data yang Anda isi' },
   BAD_REQUEST: { status: 400, message: 'Permintaan tidak dapat diproses' },
   INVALID_FILE_TYPE: {
     status: 400,
     message: 'Format file tidak didukung. Gunakan JPG, PNG, atau WebP',
   },
-  FILE_TOO_LARGE: { status: 400, message: 'Ukuran file melebihi batas maksimal 2 MB' },
+  FILE_TOO_LARGE: { status: 413, message: 'Ukuran file melebihi batas maksimal 2 MB' },
   UNAUTHENTICATED: {
     status: 401,
     message: 'Autentikasi diperlukan untuk mengakses sumber daya ini',
@@ -20,12 +22,28 @@ export const ERROR_CODES = {
   },
   NOT_FOUND: { status: 404, message: 'Data tidak ditemukan' },
   QR_NOT_FOUND: { status: 404, message: 'Kode QR tidak terdaftar' },
+  NO_ACTIVE_LOAN: { status: 404, message: 'Eksemplar ini tidak sedang dipinjam' },
   EMAIL_TAKEN: { status: 409, message: 'Email sudah terdaftar' },
   ISBN_TAKEN: { status: 409, message: 'ISBN sudah terdaftar pada buku lain' },
+  HOLIDAY_EXISTS: { status: 409, message: 'Tanggal hari libur sudah terdaftar' },
+  CATEGORY_EXISTS: { status: 409, message: 'Nama kategori sudah terdaftar' },
+  RACK_CODE_EXISTS: { status: 409, message: 'Kode rak sudah terdaftar' },
   DUPLICATE_RESOURCE: { status: 409, message: 'Data sudah terdaftar' },
   COPY_NOT_AVAILABLE: { status: 409, message: 'Eksemplar buku tidak tersedia untuk dipinjam' },
+  COPY_IS_BORROWED: {
+    status: 409,
+    message: 'Eksemplar sedang dipinjam; proses melalui pengembalian',
+  },
   LOAN_ALREADY_RETURNED: { status: 409, message: 'Peminjaman ini sudah dikembalikan' },
+  RENEWAL_CONFLICT: {
+    status: 409,
+    message: 'Peminjaman sedang diperbarui oleh permintaan lain, silakan coba lagi',
+  },
   FINE_NOT_UNPAID: { status: 409, message: 'Denda sudah lunas atau dibebaskan' },
+  FINE_NOT_PAID: {
+    status: 409,
+    message: 'Bukti pembayaran hanya tersedia untuk denda yang sudah lunas',
+  },
   BOOK_HAS_ACTIVE_LOANS: {
     status: 409,
     message: 'Buku tidak dapat dihapus karena masih ada eksemplar yang dipinjam',
@@ -67,7 +85,13 @@ export const ERROR_CODES = {
     status: 422,
     message: 'Batas maksimal perpanjangan pinjaman telah tercapai',
   },
+  AI_NOT_CONFIGURED: {
+    status: 422,
+    message:
+      'Sastra belum dapat diaktifkan karena layanan AI di server belum disiapkan. Hubungi pengelola teknis untuk melengkapi konfigurasi.',
+  },
   RATE_LIMITED: { status: 429, message: 'Terlalu banyak percobaan, silakan coba lagi nanti' },
+  CHAT_RATE_LIMITED: { status: 429, message: CHAT_BUSY_MESSAGE },
   QR_GENERATION_FAILED: {
     status: 500,
     message: 'Gagal membuat kode QR unik setelah beberapa percobaan',

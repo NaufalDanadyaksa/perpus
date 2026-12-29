@@ -1,9 +1,10 @@
 # Dependencies
 node_modules/
 
-# Build outputs
+# Build outputs & generated code
 dist/
 .vite/
+apps/api/src/generated/
 
 # Environment variables
 .env
@@ -14,6 +15,8 @@ dist/
 # Uploaded files (keep directory placeholder)
 apps/api/uploads/covers/*
 !apps/api/uploads/covers/.gitkeep
+apps/api/uploads/avatars/*
+!apps/api/uploads/avatars/.gitkeep
 
 # Test & coverage
 coverage/
@@ -21,3 +24,5 @@ coverage/
 # OS & logs
 .DS_Store
 *.log
+
+.agents/plugins/*

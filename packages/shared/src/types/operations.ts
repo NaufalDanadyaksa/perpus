@@ -1,4 +1,5 @@
 import type { AuditAction } from '../constants/audit.js';
+import type { Role } from '../constants/enums.js';
 import type { DateString, DayOfWeek } from '../utils/date.js';
 import type { OperatingStatusResult } from '../utils/operational-day.js';
 
@@ -29,6 +30,7 @@ export interface SystemSettingsDto {
   lateFinePerDay: number;
   damagedFineDefault: number;
   lostFineDefault: number;
+  aiChatEnabled: boolean;
 }
 
 export type PublicSettingsDto = Pick<
@@ -60,10 +62,13 @@ export interface DashboardOverdueLoanDto {
   loanId: string;
   loanCode: string;
   bookTitle: string;
+  copyQrCode: string;
   memberName: string;
+  memberEmail: string;
   memberPhone: string | null;
   dueDate: DateString;
   overdueDays: number;
+  estimatedFine: number;
 }
 
 export interface DashboardDto {
@@ -89,6 +94,7 @@ export interface AuditLogDto {
   id: string;
   actorId: string | null;
   actorName: string | null;
+  actorRole: Role | null;
   action: AuditAction;
   entityType: string;
   entityId: string | null;

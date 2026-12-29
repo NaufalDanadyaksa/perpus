@@ -9,12 +9,13 @@ description: "Sistem desain editorial arsip berwarna krem hangat dan terakota un
 
 - **Kepribadian Merek**: Hangat, terstruktur, dan berwibawa secara editorial—terinspirasi dari kertas arsip, cap perpustakaan klasik, dan indeks katalog yang rapi.
 - **Target Pengguna**: Pengunjung dan anggota perpustakaan yang mencari buku secara cepat, serta petugas dan admin yang memantau sirkulasi, denda, dan stok eksemplar.
-- **Gaya Desain**: *Crisp Minimal* dengan lapisan tonal hangat (*tonal layering*) tanpa bayangan berlebih, sudut tajam (`2px`–`4px`), dan hierarki tipografi serif-sans yang kontras.
+- **Gaya Desain**: *Crisp Editorial & Soft Tactile* dengan lapisan tonal hangat (*tonal layering*) tanpa bayangan berlebih, sudut ramah terukur (`6px`–`16px`), dan hierarki tipografi serif-sans yang kontras.
+- **Referensi Stitch MCP**: Sinkron dengan Stitch project **"Perpus"** (`projects/17771122183570387992`, Design System `assets/canvas_node_node_16368209039723465107`, serta screen *Beranda & Katalog Buku Publik*, *Dashboard Statistik Admin*, dan *Halaman Login*).
 
 ### Do's and Don'ts
 
-- **Jangan gunakan emoji** di seluruh antarmuka (judul, badge status, tombol, tabel, atau notifikasi). Gunakan ikon vektor bersih dari `Material Symbols Outlined`.
-- **Gunakan `tabular-nums`** dan font monospaced untuk seluruh kode QR 5 karakter (`aB12c`), nominal Rupiah, tanggal jatuh tempo, dan angka KPI.
+- **Jangan gunakan emoji** di seluruh antarmuka (judul, badge status, tombol, tabel, atau notifikasi). Gunakan ikon vektor bersih dari `lucide-vue-next` (`stroke-width: 1.75`, ukuran konsisten `16px`/`20px`; selaras dengan aturan wajib `GEMINI.md` menggantikan `Material Symbols Outlined` pada prototipe HTML Stitch).
+- **Gunakan `tabular-nums`** untuk nominal Rupiah, tanggal jatuh tempo, dan angka KPI, serta font monospaced **`JetBrains Mono`** untuk seluruh kode QR 5 karakter (`aB12c`) agar karakter `0`/`O` dan `1`/`l`/`I` tidak pernah tertukar.
 - **Hindari dekorasi generik** seperti gradien ungu-biru, teks bergradien, kartu dengan garis aksen kiri tebal (`border-l-4`), atau bayangan berat. Pisahkan hierarki dengan ruang kosong dan perbedaan permukaan tonal.
 
 ---
@@ -113,7 +114,7 @@ colors:
 
 ## Typography
 
-Sistem tipografi memadukan **Instrument Serif** untuk judul editorial dan penekanan naratif, **Instrument Sans** untuk antarmuka fungsional dan tabel, serta **Spline Sans Mono** untuk kode QR 5 karakter yang peka huruf besar-kecil (`aB12c`) dan angka statistik.
+Sistem tipografi memadukan **Instrument Serif** untuk judul editorial dan penekanan naratif, **Instrument Sans** untuk antarmuka fungsional dan tabel, serta **JetBrains Mono** (mengikuti standar `GEMINI.md`, menggantikan `Spline Sans Mono` pada kanvas Stitch) untuk kode QR 5 karakter yang peka huruf besar-kecil (`aB12c`).
 
 ```yaml
 typography:
@@ -214,13 +215,13 @@ typography:
     lineHeight: 14px
     letterSpacing: 0.3px
   mono-md:
-    fontFamily: "Spline Sans Mono"
+    fontFamily: "JetBrains Mono"
     fontSize: 13px
     fontWeight: 500
     lineHeight: 18px
     letterSpacing: 0.4px
   mono-sm:
-    fontFamily: "Spline Sans Mono"
+    fontFamily: "JetBrains Mono"
     fontSize: 11px
     fontWeight: 500
     lineHeight: 16px
@@ -296,14 +297,26 @@ motion:
 - **Label Aksi**: Gunakan kata kerja yang jelas (`Cari Katalog`, `Pinjam di Counter`, `Lihat Detail`, `Ekspor CSV`, `Tandai Lunas`).
 - **Angka & Tanggal**: Format mata uang selalu `Rp 10.000` dengan pemisah titik; tanggal menggunakan format `14 Des 2026`; kode QR 5 karakter ditampilkan persis apa adanya (*case-sensitive*, misal `aB12c`) dengan font monospaced.
 
-## Components
+## Components (Stitch Canonical Specs → Vue 3 `apps/web`)
 
-Component implementations live as individual HTML sticker sheet files in
-`components/`. Each file contains the canonical, styled HTML components with
-`<!-- COMPONENT: name -->` comment markers. Read each file before use.
+Spesifikasi komponen kanonik diambil dari sticker sheet Stitch project **"Perpus"** (`assets/canvas_node_node_16368209039723465107`) dan diwujudkan sebagai komponen Vue 3 bertipe ketat di `apps/web/src/components/`:
 
-- **Badge** → `@components/badge.html` — `badge-numeric`, `badge-dot`
-- **Button** → `@components/button.html` — `button-primary`, `button-icon`, `button-with-icon`
-- **Card** → `@components/card.html` — `card-elevated`, `card-action`, `card-interactive`, `card-interactive-2`
-- **Input Field** → `@components/input-field.html` — `input-field-text`, `input-field-icon`
-- **Table** → `@components/table.html` — `table-standard`, `table-interactive`, `table-selectable`
+- **Badge (`StatusBadge`, `OperatingStatusBadge`, `StockBadge`)**:
+  - *Numeric*: `min-w-5 h-5 px-1.5 rounded-full bg-primary text-on-primary text-label-sm tabular-nums`
+  - *Status Semantic*: `inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-label-md` dengan varian `bg-success-container text-on-success-container` (+ dot `w-1.5 h-1.5 rounded-full bg-success` untuk status aktif/buka), `bg-warning-container text-on-warning-container`, `bg-error-container text-on-error-container tabular-nums`, dan *Rack/Code Pill* `bg-surface-container-high text-on-surface-variant font-mono text-mono-sm`.
+- **Button (`BaseButton`)**:
+  - *Primary*: `px-5 py-2.5 rounded bg-primary text-on-primary hover:bg-primary-container text-label-lg`
+  - *Secondary*: `px-5 py-2.5 rounded bg-surface-container-lowest text-on-surface border border-outline-variant hover:bg-surface-container-low text-label-lg`
+  - *Tertiary / Ghost*: `px-3 py-2 rounded text-primary hover:bg-surface-variant/40 text-label-lg`
+  - *Danger*: `px-5 py-2.5 rounded bg-error text-on-error hover:opacity-90 text-label-lg`
+  - *Icon*: `w-10 h-10 rounded bg-surface-container-lowest text-on-surface border border-outline-variant hover:bg-surface-container-low`
+  - *Disabled*: `bg-surface-container-highest text-on-surface-variant opacity-60 cursor-not-allowed`
+- **Card (`KpiCard`, `BookCard`, surface containers)**:
+  - *Elevated KPI Metric Card*: `bg-surface-container-lowest p-6 rounded flex flex-col justify-between gap-4` — header `text-label-lg text-on-surface-variant` + ikon `text-primary`; nilai utama `font-serif text-display-md text-on-surface tabular-nums` + sub-indikator kanan `text-body-sm tabular-nums`.
+  - *Action Summary Card*: `bg-surface-container-lowest p-6 rounded flex flex-col gap-4` dengan footer `pt-2 border-t border-outline-variant/50`.
+  - *Interactive Book Catalog Card*: `group bg-surface-container-lowest p-4 rounded flex flex-col gap-3 hover:bg-surface-container-low transition-colors` — cover `aspect-[2/3] bg-surface-container rounded-sm overflow-hidden`, judul `text-title-md text-on-surface group-hover:text-primary`, penulis `text-body-sm text-on-surface-variant`, footer `StockBadge` + bintang `text-warning` & skor `text-label-md tabular-nums`.
+- **Input Field (`BaseInput`, `BaseSelect`, `BaseTextarea`, `QrScanInput`)**:
+  - *Text / Select*: label `text-label-md text-on-surface`, kontrol `w-full px-3.5 py-2.5 rounded bg-surface-container-lowest text-on-surface placeholder:text-on-surface-variant/70 border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary`, teks petunjuk `text-body-sm text-on-surface-variant`.
+  - *Search Input with Icon*: ikon kiri `left-3.5 text-on-surface-variant`, input `pl-11 pr-4 py-3`.
+- **Table (`DataTable`)**:
+  - Kontainer `w-full overflow-x-auto bg-surface-container-lowest rounded`, header `bg-surface-container-low border-b border-outline-variant` dengan `py-3 px-4 text-label-md text-on-surface-variant`, body `divide-y divide-outline-variant/50` dengan baris `hover:bg-surface-container-low/60 transition-colors` dan sel `py-3.5 px-4` (teks utama + sub-baris kode QR `font-mono text-mono-sm text-on-surface-variant`).

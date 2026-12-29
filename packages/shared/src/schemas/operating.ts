@@ -17,7 +17,7 @@ export const operatingHourItemSchema = z
       }
       return true;
     },
-    { message: 'Jam buka harus lebih awal daripada jam tutup', path: ['closeTime'] },
+    { error: 'Jam buka harus lebih awal daripada jam tutup', path: ['closeTime'] },
   );
 
 export const updateOperatingHoursSchema = z
@@ -39,8 +39,17 @@ export const updateOperatingHoursSchema = z
 export const createHolidaySchema = z
   .object({
     date: dateStringSchema,
-    name: z.string().trim().min(2, 'Nama hari libur minimal 2 karakter').max(120),
-    description: z.string().trim().max(500).optional(),
+    name: z
+      .string()
+      .trim()
+      .min(2, 'Nama hari libur minimal 2 karakter')
+      .max(120, 'Nama hari libur maksimal 120 karakter'),
+    description: z
+      .string()
+      .trim()
+      .max(500, 'Keterangan hari libur maksimal 500 karakter')
+      .nullable()
+      .optional(),
   })
   .strict();
 
@@ -58,7 +67,7 @@ export const listHolidaysQuerySchema = z
       }
       return true;
     },
-    { message: 'Tanggal awal harus lebih kecil atau sama dengan tanggal akhir', path: ['to'] },
+    { error: 'Tanggal awal harus lebih kecil atau sama dengan tanggal akhir', path: ['to'] },
   );
 
 export type OperatingHourItemInput = z.infer<typeof operatingHourItemSchema>;

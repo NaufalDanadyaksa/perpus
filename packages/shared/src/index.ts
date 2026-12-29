@@ -33,6 +33,24 @@ export {
 } from './constants/limits.js';
 
 export {
+  CHAT_ASSISTANT_NAME,
+  CHAT_ASSISTANT_TAGLINE,
+  CHAT_BUSY_MESSAGE,
+  CHAT_GREETING,
+  CHAT_LIMITS,
+  CHAT_REPLY_STATUSES,
+  CHAT_ROLES,
+  CHAT_SCOPES,
+  CHAT_SUGGESTIONS_GUEST,
+  CHAT_SUGGESTIONS_MEMBER,
+  CHAT_TOOL_NAMES,
+  type ChatReplyStatus,
+  type ChatRole,
+  type ChatScope,
+  type ChatToolName,
+} from './constants/chat.js';
+
+export {
   DEFAULT_SETTINGS,
   FIELD_TO_SETTING_KEY,
   PUBLIC_SETTING_KEYS,
@@ -58,6 +76,11 @@ export {
 
 // Errors
 export { ERROR_CODES, type ApiErrorBody, type ErrorCode } from './errors/error-codes.js';
+export {
+  configureZodLocale,
+  friendlyIndonesianErrorMap,
+  humanizeValidationMessage,
+} from './errors/validation-messages.js';
 
 // Utilities
 export {
@@ -114,6 +137,7 @@ export {
   csvUuidArraySchema,
   dateRangeQuerySchema,
   dateStringSchema,
+  emailSchema,
   idParamSchema,
   paginationQuerySchema,
   qrCodeSchema,
@@ -238,6 +262,13 @@ export {
 } from './schemas/operating.js';
 
 export {
+  chatMessageSchema,
+  chatRequestSchema,
+  type ChatMessageInput,
+  type ChatRequestInput,
+} from './schemas/chat.js';
+
+export {
   systemSettingsSchema,
   updateSettingsSchema,
   type SystemSettingsInput,
@@ -262,16 +293,19 @@ export type { AuthUserDto, MemberCardDto, UserDetailDto, UserListItemDto } from 
 
 export type {
   BookCopiesSummaryDto,
+  BookDetailCopyDto,
   BookDetailDto,
   BookListItemDto,
   CategoryDto,
   CopyActiveLoanSummaryDto,
   CopyDto,
   PrintLabelDto,
+  PrintLabelsResponseDto,
   RackDto,
 } from './types/catalog.js';
 
 export type {
+  EligibilityBlockReason,
   FineDto,
   FineReceiptDto,
   LoanDetailDto,
@@ -286,6 +320,15 @@ export type {
 } from './types/circulation.js';
 
 export type { NotificationDto, RecommendationDto, ReviewDto } from './types/engagement.js';
+
+export type {
+  AiChatAdminStatusDto,
+  AiChatHealthCheckDto,
+  ChatBookCardDto,
+  ChatLinkDto,
+  ChatReplyDto,
+  ChatStatusDto,
+} from './types/chat.js';
 
 export type {
   AuditLogDto,

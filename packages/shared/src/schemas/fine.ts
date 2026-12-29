@@ -28,7 +28,7 @@ export const listFinesQuerySchema = z
       }
       return true;
     },
-    { message: 'Tanggal awal harus lebih kecil atau sama dengan tanggal akhir', path: ['to'] },
+    { error: 'Tanggal awal harus lebih kecil atau sama dengan tanggal akhir', path: ['to'] },
   );
 
 export const waiveFineSchema = z

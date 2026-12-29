@@ -13,7 +13,9 @@
   "files": [
     "dist"
   ],
-  "sideEffects": false,
+  "sideEffects": [
+    "./dist/index.js"
+  ],
   "scripts": {
     "build": "tsup src/index.ts --format esm --dts --clean --no-config",
     "dev": "tsup src/index.ts --format esm --dts --watch --no-config",
@@ -22,7 +24,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "zod": "^3.25.76"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "tsup": "^9.0.0",

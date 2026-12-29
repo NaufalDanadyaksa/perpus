@@ -8,7 +8,7 @@
 | **Status** | Disetujui untuk Implementasi (Baseline PRD) |
 | **Tanggal** | 14 Desember 2026 |
 | **Arsitektur** | Monorepo TypeScript (`apps/web`, `apps/api`, `packages/shared`) |
-| **Tech Stack** | Vue 3 + Vite + Tailwind CSS, Express.js + Prisma ORM, PostgreSQL (Lokal, tanpa Docker) |
+| **Tech Stack** | Vue 3.5 + Vite 8 + Tailwind CSS v4, Express 5 + Prisma 7 (`@prisma/adapter-pg`), PostgreSQL 18 (Lokal, tanpa Docker) |
 
 ---
 
@@ -435,10 +435,10 @@ perpus/
 ```
 
 ### 5.3 Kebutuhan Lingkungan Lokal (Tanpa Docker)
-- **Node.js**: v20 LTS atau lebih baru.
-- **Package Manager**: `pnpm` (atau `npm`).
-- **PostgreSQL Lokal**: PostgreSQL 15+ terinstall langsung di mesin lokal (misal via Homebrew `brew install postgresql@16` + `brew services start postgresql@16` di macOS, atau installer resmi PostgreSQL).
-- **Konfigurasi Database**: Membuat database lokal `perpus_db` dan mengisi `DATABASE_URL="postgresql://user:password@localhost:5432/perpus_db?schema=public"` di `apps/api/.env`.
+- **Node.js**: v22 LTS atau lebih baru (terverifikasi lokal `v25.9.0`).
+- **Package Manager**: `pnpm` v10+ / v12 (`pnpm@12.4.2`).
+- **PostgreSQL Lokal**: PostgreSQL 15+ (direkomendasikan **PostgreSQL 18**, terverifikasi lokal `PostgreSQL 18.4` via `Postgres.app`, atau via Homebrew `brew install postgresql@18` + `brew services start postgresql@18`).
+- **Konfigurasi Database**: Membuat database lokal `perpus_db` & `perpus_test` dan mengisi `DATABASE_URL="postgresql://perpus:perpus@localhost:5432/perpus_db?schema=public"` di `apps/api/.env`.
 
 ---
 
