@@ -146,3 +146,42 @@
 - [x] Tambahkan bagian **"Revisi v1.4 — Struk Termal 55/58 mm, Cetak QR Eksemplar & Format Ekspor CSV"** di `walkthrough.md` (hasil automated checks + langkah uji cetak struk termal 55/58 mm, cetak QR eksemplar A4 & termal, serta buka hasil CSV di Excel/Google Sheets/LibreOffice).
 - [x] Tandai seluruh checklist Fase 39–42 menjadi `[x]` di `task.md`.
 - **Gate Fase 42:** ketiga poin revisi terverifikasi end-to-end dan terdokumentasi lengkap.
+
+---
+
+## Revisi v1.4.1 — Panduan Instalasi & Setup Lengkap di `README.md` (Fase 43–44)
+
+> Rujukan spesifikasi: `implementation_plan.md` §6. Semua item berstatus `[ ]` menunggu instruksi eksekusi dari user. **Dilarang menjalankan `build`** kecuali atas instruksi eksplisit user.
+
+---
+
+### Fase 43 — Penulisan Panduan Instalasi & Setup Berurutan di `README.md`
+
+#### 43.1 Ringkasan Proyek, Struktur Monorepo, Prasyarat & Setup Step-by-Step (Langkah 1–9)
+- [x] Perbarui `README.md` bagian atas:
+  - Gambaran umum proyek & daftar fitur utama (20 fitur inti, QR 5 karakter *case-sensitive*, cetak QR A4/Termal 55–58 mm, struk denda termal 55/58 mm, CSV terstruktur, foto profil, Asisten CS AI **Sastra**).
+  - Struktur monorepo & ringkasan tech stack aktual (`packages/shared`, `apps/api`, `apps/web`).
+  - Prasyarat sistem & panduan singkat pemasangan Node.js ≥ 22 LTS, `pnpm`, dan PostgreSQL 18 lokal (macOS/Linux/Windows, tanpa Docker).
+  - Urutan instalasi & setup langkah demi langkah (Langkah 1–9): clone → `pnpm install` → buat role/DB `perpus_db` & `perpus_test` + `pg_trgm` → salin & konfigurasi `.env` (lengkap dengan tabel variabel & contoh AI Sastra Gemini/OpenAI/Ollama) → build awal `@perpus/shared` & `db:generate` → `pnpm db:migrate` → `pnpm db:seed` → `pnpm dev` → aktivasi opsional **Sastra** di `/admin/settings`.
+
+#### 43.2 Akun Seed, Pengujian, Cron Manual, Produksi & Troubleshooting
+- [x] Lengkapi `README.md` bagian bawah:
+  - Tabel kredensial akun seed (`admin@perpus.local`, `staff@perpus.local`, `member1`–`member6@perpus.local`) & cara melihat kode QR hasil seed.
+  - Panduan menyiapkan database test (`pnpm --filter @perpus/api db:test:prepare`) serta menjalankan `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, dan `pnpm test`.
+  - Panduan memicu cron pengingat manual (`pnpm job:reminders -- --date=YYYY-MM-DD`) dan langkah build/menjalankan mode produksi.
+  - Tabel referensi seluruh script root `package.json`.
+  - Bagian Troubleshooting lengkap (port bentrok, izin ekstensi `pg_trgm`, cookie refresh token lewat proxy Vite `http://localhost:5173`, kamera QR di HP, paket `@perpus/shared/dist`, dan pengaturan margin cetak printer termal 55/58 mm).
+- **Gate Fase 43:** seluruh perintah, nama file, variabel `.env`, dan akun seed di `README.md` 100% cocok dengan codebase aktual.
+
+---
+
+### Fase 44 — Audit Akurasi Dokumentasi, Format Check & `walkthrough.md`
+
+#### 44.1 Audit Dokumentasi & Verifikasi Format (Tanpa `build`)
+- [ ] Verifikasi ulang seluruh perintah, path file, port, dan env var yang ditulis di `README.md` terhadap `package.json`, `apps/api/package.json`, `apps/web/package.json`, `.env.example`, dan `seed-data/users.ts`.
+- [ ] Jalankan `pnpm format:check` (dan `pnpm format` bila diperlukan) untuk memastikan gaya Markdown konsisten tanpa error.
+
+#### 44.2 Pembaruan `walkthrough.md` & Penutupan
+- [ ] Tambahkan catatan singkat Revisi v1.4.1 di `walkthrough.md`.
+- [ ] Tandai seluruh checklist Fase 43–44 menjadi `[x]` di `task.md`.
+- **Gate Fase 44:** `README.md` rapi, akurat, berurutan, dan lulus `pnpm format:check`.

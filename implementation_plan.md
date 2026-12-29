@@ -195,3 +195,43 @@ Implementasi end-to-end 20 fitur `PRD.md` §1.2: auth & kartu digital QR, katalo
 | **Fase 40** | Struk Pembayaran Denda Termal 55/58 mm (`FineReceiptModal.vue`, `main.css`, `@page 58mm auto`, area cetak 48 mm) + Unit Test | `typecheck`, `lint`, `test` web hijau; `@page` 58mm terisolasi saat modal buka & bersih saat tutup |
 | **Fase 41** | Perapian Ekspor CSV Multi-Seksi, Heading Tabel Lengkap, Grid Persegi & Tipe Numerik (`csv.ts`, `reports.service.ts`) + Unit & Integration Test | `csv.test.ts` & `reports.test.ts` hijau; setiap baris CSV memiliki jumlah kolom seragam & heading tabel lengkap |
 | **Fase 42** | Bug Audit (`perpus-bug-audit`), Verifikasi Menyeluruh Tanpa `build` & Dokumentasi `walkthrough.md` | `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test` lulus 100%; `walkthrough.md` terbarui |
+
+---
+
+## 6. Revisi v1.4.1 — Dokumentasi Instalasi & Setup Lengkap di `README.md` (29 Desember 2026)
+
+### 6.1 Tujuan & Latar Belakang
+- File `README.md` saat ini masih berupa draf awal (38 baris) dari Fase 1 yang belum mencakup langkah pembuatan database PostgreSQL (`perpus_db` & `perpus_test` beserta ekstensi `pg_trgm`), panduan konfigurasi `.env` lengkap (termasuk Asisten CS AI **Sastra**), urutan build awal `@perpus/shared` + generate Prisma Client + migrasi + seeding, tabel akun seed bawaan, cara menyiapkan database pengujian (`perpus_test`), eksekusi cron manual, hingga troubleshooting operasional.
+- Tujuan revisi ini adalah menulis ulang `README.md` secara komprehensif, berurutan, dan siap pakai agar pengembang atau operator baru dapat memasang dan menjalankan proyek dari nol (macOS, Linux, maupun Windows) tanpa hambatan.
+
+### 6.2 Berkas Terdampak
+- `README.md` (root) — penulisan ulang dokumentasi instalasi, konfigurasi, operasional, pengujian, dan troubleshooting yang 100% sinkron dengan `package.json`, `apps/api/package.json`, `apps/web/package.json`, `apps/api/.env.example`, `apps/web/.env.example`, `apps/api/prisma/seed-data/users.ts`, dan `apps/api/scripts/`.
+- `walkthrough.md` (root) — penambahan catatan verifikasi dokumentasi Revisi v1.4.1.
+
+*(Tidak ada perubahan pada kode aplikasi, skema database, ataupun dependensi.)*
+
+### 6.3 Struktur Konten `README.md`
+1. **Gambaran Umum & Fitur Utama:** Ringkasan kapabilitas sistem (20 fitur inti perpustakaan, QR 5 karakter *case-sensitive*, cetak label QR A4/Termal 55–58 mm, struk denda termal 55/58 mm, ekspor CSV terstruktur, upload foto profil, dan Asisten CS AI **Sastra**).
+2. **Struktur Monorepo & Tech Stack:** Ringkasan `packages/shared`, `apps/api`, `apps/web`, dan tooling root sesuai versi aktual `package.json`.
+3. **Prasyarat Sistem:** Node.js ≥ 22 LTS, `pnpm` 12 (via Corepack/npm), dan PostgreSQL 18 lokal (tanpa Docker) — mencakup petunjuk singkat instalasi di macOS (Postgres.app / Homebrew), Linux (Ubuntu/Debian), dan Windows.
+4. **Panduan Instalasi & Setup Berurutan (Langkah 1–9):**
+   - **Langkah 1:** Clone repositori & masuk ke folder proyek.
+   - **Langkah 2:** Instal dependensi workspace (`pnpm install`).
+   - **Langkah 3:** Persiapkan role (`perpus`), database utama (`perpus_db`), database test (`perpus_test`), dan ekstensi `pg_trgm` di PostgreSQL lokal (skrip SQL `psql` siap salin).
+   - **Langkah 4:** Salin dan isi file lingkungan (`apps/api/.env` & `apps/web/.env`), generate `JWT_ACCESS_SECRET` minimal 32 karakter (`openssl rand -base64 48`), lengkap dengan tabel penjelasan variabel lingkungan (termasuk opsi provider AI **Sastra**: Gemini, OpenAI, dan Ollama lokal).
+   - **Langkah 5:** Build awal paket shared & generate Prisma Client (`pnpm --filter @perpus/shared build` & `pnpm --filter @perpus/api db:generate`).
+   - **Langkah 6:** Jalankan migrasi database utama (`pnpm db:migrate` untuk dev / `pnpm db:deploy` untuk produksi).
+   - **Langkah 7:** Jalankan seeding data awal (`pnpm db:seed`) beserta informasi tabel kredensial & QR yang otomatis dicetak ke terminal.
+   - **Langkah 8:** Jalankan aplikasi mode development (`pnpm dev`), cek URL Frontend (`http://localhost:5173`), Health API (`http://localhost:3000/api/health`), dan Prisma Studio (`pnpm db:studio`).
+   - **Langkah 9 (Opsional):** Mengaktifkan dan menguji koneksi Asisten CS AI **Sastra** di `/admin/settings`.
+5. **Daftar Akun Seed Bawaan:** Tabel lengkap Role, Email, Password, Status, dan keterangan seluruh 8 akun seed (`admin@perpus.local`, `staff@perpus.local`, `member1`–`member6@perpus.local`).
+6. **Menjalankan Pengujian & Validasi Kualitas Kode:** Persiapan DB test (`pnpm --filter @perpus/api db:test:prepare`), perintah `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, dan `pnpm test`.
+7. **Cron Pengingat Manual & Deployment Produksi:** Perintah `pnpm job:reminders -- --date=YYYY-MM-DD`, alur `pnpm build`, `pnpm db:deploy`, dan `pnpm --filter @perpus/api start`.
+8. **Referensi Script Root & Troubleshooting:** Tabel semua script di root `package.json` + solusi kendala umum (`pg_trgm` permission, cookie refresh token wajib lewat proxy Vite port 5173, port 3000/5173 bentrok, `@perpus/shared/dist` belum terkompilasi, akses kamera QR di perangkat mobile, dan pengaturan cetak printer termal 55/58 mm).
+
+### 6.4 Pemetaan Fase Eksekusi (Detail di `task.md`)
+
+| Fase | Fokus Utama | Gate Kelulusan Fase |
+| :--- | :--- | :--- |
+| **Fase 43** | Penulisan ulang `README.md` secara detail, berurutan, dan sinkron dengan codebase aktual | Seluruh perintah, path, env var, dan kredensial seed terverifikasi akurat |
+| **Fase 44** | Audit akurasi dokumentasi, cek format Prettier (`pnpm format:check`), dan pembaruan `walkthrough.md` | `pnpm format:check` hijau (tanpa `build`); `task.md` & `walkthrough.md` terbarui |
