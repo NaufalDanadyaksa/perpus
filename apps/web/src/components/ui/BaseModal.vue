@@ -8,9 +8,11 @@ const props = withDefaults(
     title: string;
     description?: string;
     maxWidthClass?: string;
+    printOnly?: boolean;
   }>(),
   {
     maxWidthClass: 'max-w-lg',
+    printOnly: false,
   },
 );
 
@@ -21,6 +23,20 @@ const emit = defineEmits<{
 const titleId = `modal-title-${useId()}`;
 const dialogRef = ref<HTMLElement | null>(null);
 let previouslyFocused: HTMLElement | null = null;
+let addedPrintOnlyClass = false;
+
+function syncPrintOnlyBodyClass(active: boolean): void {
+  if (typeof document === 'undefined') {
+    return;
+  }
+  if (active && !addedPrintOnlyClass) {
+    document.body.classList.add('has-print-only-modal');
+    addedPrintOnlyClass = true;
+  } else if (!active && addedPrintOnlyClass) {
+    document.body.classList.remove('has-print-only-modal');
+    addedPrintOnlyClass = false;
+  }
+}
 
 function handleKeydown(event: KeyboardEvent): void {
   if (!props.open) {
@@ -73,7 +89,16 @@ watch(
   { immediate: true },
 );
 
+watch(
+  () => [props.open, props.printOnly] as const,
+  ([isOpen, isPrintOnly]) => {
+    syncPrintOnlyBodyClass(isOpen && isPrintOnly);
+  },
+  { immediate: true },
+);
+
 onBeforeUnmount(() => {
+  syncPrintOnlyBodyClass(false);
   if (typeof document !== 'undefined') {
     document.removeEventListener('keydown', handleKeydown);
   }
@@ -84,6 +109,7 @@ onBeforeUnmount(() => {
   <Teleport to="body">
     <div
       v-if="props.open"
+      :data-print-only="props.printOnly ? 'true' : undefined"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-inverse-surface/45 print:static print:p-0 print:bg-transparent"
       @mousedown.self="emit('close')"
     >
@@ -94,7 +120,7 @@ onBeforeUnmount(() => {
         :aria-labelledby="titleId"
         tabindex="-1"
         :class="[
-          'w-full bg-surface-container-lowest rounded-md border border-outline-variant/60 p-6 flex flex-col gap-4 max-h-[90vh] overflow-y-auto focus:outline-none print:max-h-none print:border-0 print:p-0',
+          'w-full bg-surface-container-lowest rounded-md border border-outline-variant/60 p-6 flex flex-col gap-4 max-h-[90vh] overflow-y-auto focus:outline-none print:max-w-none print:max-h-none print:overflow-visible print:border-0 print:p-0 print:bg-[#FFFFFF]',
           props.maxWidthClass,
         ]"
       >

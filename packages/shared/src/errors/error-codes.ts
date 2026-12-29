@@ -1,3 +1,5 @@
+import { CHAT_BUSY_MESSAGE } from '../constants/chat.js';
+
 export const ERROR_CODES = {
   VALIDATION_ERROR: { status: 400, message: 'Mohon periksa kembali data yang Anda isi' },
   BAD_REQUEST: { status: 400, message: 'Permintaan tidak dapat diproses' },
@@ -83,7 +85,13 @@ export const ERROR_CODES = {
     status: 422,
     message: 'Batas maksimal perpanjangan pinjaman telah tercapai',
   },
+  AI_NOT_CONFIGURED: {
+    status: 422,
+    message:
+      'Sastra belum dapat diaktifkan karena layanan AI di server belum disiapkan. Hubungi pengelola teknis untuk melengkapi konfigurasi.',
+  },
   RATE_LIMITED: { status: 429, message: 'Terlalu banyak percobaan, silakan coba lagi nanti' },
+  CHAT_RATE_LIMITED: { status: 429, message: CHAT_BUSY_MESSAGE },
   QR_GENERATION_FAILED: {
     status: 500,
     message: 'Gagal membuat kode QR unik setelah beberapa percobaan',

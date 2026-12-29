@@ -11,6 +11,7 @@ import { env } from '../../config/env.js';
 import { prisma } from '../../config/prisma.js';
 import { Prisma } from '../../generated/prisma/client.js';
 import { AppError } from '../../lib/app-error.js';
+import { deleteAvatarFile, deleteUploadedFile } from '../../lib/files.js';
 import { userPublicSelect } from '../../lib/selects.js';
 import { recordAudit } from '../audit-logs/audit.service.js';
 import { generateUniqueQrCodes } from '../qr/qr-code.service.js';
@@ -160,6 +161,7 @@ export async function getMe(userId: string): Promise<MePayload> {
           email: user.email,
           status: user.status,
           memberQrCode: user.memberQrCode,
+          avatarUrl: user.avatarUrl,
           activeLoansCount,
           maxBooksPerMember: settings.maxBooksPerMember,
           joinedAt: user.createdAt.toISOString(),
@@ -225,4 +227,93 @@ export async function changePassword(
     accessToken: signAccessToken(existing),
     rawRefreshToken: issued.rawToken,
   };
+}
+
+export async function updateAvatar(
+  userId: string,
+  file: Express.Multer.File | undefined,
+  ip: string | null,
+): Promise<AuthUserDto> {
+  if (!file) {
+    throw new AppError('BAD_REQUEST', 'Silakan pilih file foto profil terlebih dahulu');
+  }
+
+  const existing = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { id: true, avatarUrl: true },
+  });
+
+  if (!existing) {
+    await deleteUploadedFile(file.path);
+    throw new AppError('UNAUTHENTICATED');
+  }
+
+  const nextAvatarUrl = `/uploads/avatars/${file.filename}`;
+
+  let updated;
+  try {
+    updated = await prisma.$transaction(async (tx) => {
+      const user = await tx.user.update({
+        where: { id: userId },
+        data: { avatarUrl: nextAvatarUrl },
+        select: userPublicSelect,
+      });
+
+      await recordAudit(tx, {
+        actorId: userId,
+        action: 'USER_UPDATE',
+        entityType: 'User',
+        entityId: userId,
+        metadata: { self: true, changedFields: ['avatarUrl'] },
+        ip,
+      });
+
+      return user;
+    });
+  } catch (err) {
+    await deleteUploadedFile(file.path);
+    throw err;
+  }
+
+  if (existing.avatarUrl && existing.avatarUrl !== nextAvatarUrl) {
+    await deleteAvatarFile(existing.avatarUrl);
+  }
+
+  return toAuthUserDto(updated);
+}
+
+export async function deleteAvatar(userId: string, ip: string | null): Promise<AuthUserDto> {
+  const existing = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { id: true, avatarUrl: true },
+  });
+
+  if (!existing) {
+    throw new AppError('UNAUTHENTICATED');
+  }
+
+  const updated = await prisma.$transaction(async (tx) => {
+    const user = await tx.user.update({
+      where: { id: userId },
+      data: { avatarUrl: null },
+      select: userPublicSelect,
+    });
+
+    await recordAudit(tx, {
+      actorId: userId,
+      action: 'USER_UPDATE',
+      entityType: 'User',
+      entityId: userId,
+      metadata: { self: true, changedFields: ['avatarUrl'], removedAvatar: true },
+      ip,
+    });
+
+    return user;
+  });
+
+  if (existing.avatarUrl) {
+    await deleteAvatarFile(existing.avatarUrl);
+  }
+
+  return toAuthUserDto(updated);
 }

@@ -7,7 +7,9 @@ const settings = useSettingsStore();
 </script>
 
 <template>
-  <div class="min-h-screen bg-surface-container-low text-on-surface flex flex-col justify-between p-4 sm:p-8">
+  <div
+    class="min-h-screen bg-surface-container-low text-on-surface flex flex-col justify-between p-4 sm:p-8"
+  >
     <header class="max-w-5xl w-full mx-auto flex items-center justify-between">
       <RouterLink to="/" class="inline-flex items-center gap-2.5 group">
         <span
@@ -15,7 +17,9 @@ const settings = useSettingsStore();
         >
           <Library class="w-5 h-5" aria-hidden="true" />
         </span>
-        <span class="font-serif text-2xl text-on-surface group-hover:text-primary transition-colors">
+        <span
+          class="font-serif text-2xl text-on-surface group-hover:text-primary transition-colors"
+        >
           {{ settings.libraryName }}
         </span>
       </RouterLink>

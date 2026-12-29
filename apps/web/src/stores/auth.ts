@@ -1,10 +1,4 @@
-import type {
-  AuthUserDto,
-  LoginInput,
-  MemberCardDto,
-  RegisterInput,
-  Role,
-} from '@perpus/shared';
+import type { AuthUserDto, LoginInput, MemberCardDto, RegisterInput, Role } from '@perpus/shared';
 import { defineStore } from 'pinia';
 import { computed, ref } from 'vue';
 import { authApi } from '@/services/auth.api';
@@ -37,6 +31,19 @@ export const useAuthStore = defineStore('auth', () => {
   function setSession(session: SessionRefreshPayload): void {
     user.value = session.user;
     accessToken.value = session.accessToken;
+  }
+
+  function applyUpdatedUser(updatedUser: AuthUserDto): void {
+    user.value = updatedUser;
+    if (memberCard.value && memberCard.value.id === updatedUser.id) {
+      memberCard.value = {
+        ...memberCard.value,
+        name: updatedUser.name,
+        email: updatedUser.email,
+        status: updatedUser.status,
+        avatarUrl: updatedUser.avatarUrl,
+      };
+    }
   }
 
   function clearSession(): void {
@@ -115,6 +122,7 @@ export const useAuthStore = defineStore('auth', () => {
     isAdmin,
     hasRole,
     setSession,
+    applyUpdatedUser,
     clearSession,
     bootstrap,
     login,

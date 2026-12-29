@@ -27,7 +27,12 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <BaseModal :open="props.open" :title="props.title" max-width-class="max-w-md" @close="emit('close')">
+  <BaseModal
+    :open="props.open"
+    :title="props.title"
+    max-width-class="max-w-md"
+    @close="emit('close')"
+  >
     <p class="text-body-md text-on-surface-variant leading-relaxed">
       {{ props.message }}
     </p>

@@ -13,6 +13,7 @@ import { env } from '../../config/env.js';
 import { prisma } from '../../config/prisma.js';
 import { Prisma } from '../../generated/prisma/client.js';
 import { AppError } from '../../lib/app-error.js';
+import { deleteAvatarFile } from '../../lib/files.js';
 import { userPublicSelect, type PublicUserRecord } from '../../lib/selects.js';
 import type { AuthRequestUser } from '../../types/express.d.ts';
 import { recordAudit } from '../audit-logs/audit.service.js';
@@ -31,6 +32,7 @@ function toUserListItemDto(user: PublicUserRecord): UserListItemDto {
     status: user.status,
     memberQrCode: user.memberQrCode,
     phone: user.phone,
+    avatarUrl: user.avatarUrl,
     createdAt: user.createdAt.toISOString(),
   };
 }
@@ -323,7 +325,7 @@ export async function remove(actor: AuthRequestUser, id: string, ip: string | nu
 
   const target = await prisma.user.findUnique({
     where: { id },
-    select: { id: true, email: true, role: true },
+    select: { id: true, email: true, role: true, avatarUrl: true },
   });
 
   if (!target) {
@@ -357,4 +359,6 @@ export async function remove(actor: AuthRequestUser, id: string, ip: string | nu
       ip,
     });
   });
+
+  await deleteAvatarFile(target.avatarUrl);
 }

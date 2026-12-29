@@ -46,6 +46,9 @@ export const systemSettingsSchema = z
       .int('Nominal denda hilang harus berupa angka bulat')
       .min(0, 'Nominal denda hilang tidak boleh negatif')
       .max(10_000_000, 'Nominal denda hilang maksimal Rp 10.000.000'),
+    aiChatEnabled: z.boolean({
+      error: 'Status Asisten Sastra harus berupa aktif atau nonaktif',
+    }),
   })
   .strict();
 

@@ -190,7 +190,12 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <BaseModal :open="props.open" :title="props.title" max-width-class="max-w-md" @close="emit('close')">
+  <BaseModal
+    :open="props.open"
+    :title="props.title"
+    max-width-class="max-w-md"
+    @close="emit('close')"
+  >
     <div class="flex flex-col gap-4">
       <div v-if="cameras.length > 1">
         <label class="text-label-md text-on-surface block mb-1">Pilih Kamera</label>

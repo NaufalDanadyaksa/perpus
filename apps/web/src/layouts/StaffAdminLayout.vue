@@ -18,7 +18,6 @@ import {
   Receipt,
   Repeat,
   Settings,
-  User,
   Users,
   X,
   type LucideIcon,
@@ -26,6 +25,7 @@ import {
 import { computed, ref } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
 import NotificationBell from '@/components/layout/NotificationBell.vue';
+import UserAvatar from '@/components/ui/UserAvatar.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useSettingsStore } from '@/stores/settings';
 import { useToastStore } from '@/stores/toast';
@@ -46,9 +46,24 @@ const MENU_GROUPS: ReadonlyArray<SidebarGroup> = [
   {
     title: 'Sirkulasi',
     items: [
-      { to: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard, roles: ['STAFF', 'ADMIN'] },
-      { to: '/admin/counter/borrow', label: 'Counter Pinjam', icon: ArrowUpRight, roles: ['STAFF', 'ADMIN'] },
-      { to: '/admin/counter/return', label: 'Counter Kembali', icon: ArrowDownLeft, roles: ['STAFF', 'ADMIN'] },
+      {
+        to: '/admin/dashboard',
+        label: 'Dashboard',
+        icon: LayoutDashboard,
+        roles: ['STAFF', 'ADMIN'],
+      },
+      {
+        to: '/admin/counter/borrow',
+        label: 'Counter Pinjam',
+        icon: ArrowUpRight,
+        roles: ['STAFF', 'ADMIN'],
+      },
+      {
+        to: '/admin/counter/return',
+        label: 'Counter Kembali',
+        icon: ArrowDownLeft,
+        roles: ['STAFF', 'ADMIN'],
+      },
       { to: '/admin/loans', label: 'Transaksi Pinjaman', icon: Repeat, roles: ['STAFF', 'ADMIN'] },
       { to: '/admin/fines', label: 'Manajemen Denda', icon: Receipt, roles: ['STAFF', 'ADMIN'] },
     ],
@@ -65,21 +80,41 @@ const MENU_GROUPS: ReadonlyArray<SidebarGroup> = [
     title: 'Pengguna',
     items: [
       { to: '/admin/users', label: 'Master Pengguna', icon: Users, roles: ['STAFF', 'ADMIN'] },
-      { to: '/admin/reviews', label: 'Moderasi Ulasan', icon: MessageSquareWarning, roles: ['STAFF', 'ADMIN'] },
+      {
+        to: '/admin/reviews',
+        label: 'Moderasi Ulasan',
+        icon: MessageSquareWarning,
+        roles: ['STAFF', 'ADMIN'],
+      },
     ],
   },
   {
     title: 'Laporan',
     items: [
-      { to: '/admin/reports', label: 'Laporan & CSV', icon: FileBarChart2, roles: ['STAFF', 'ADMIN'] },
+      {
+        to: '/admin/reports',
+        label: 'Laporan & CSV',
+        icon: FileBarChart2,
+        roles: ['STAFF', 'ADMIN'],
+      },
       { to: '/admin/audit-logs', label: 'Audit Log', icon: FileClock, roles: ['ADMIN'] },
     ],
   },
   {
     title: 'Sistem',
     items: [
-      { to: '/admin/operating-hours', label: 'Jam & Hari Libur', icon: CalendarClock, roles: ['ADMIN'] },
-      { to: '/admin/settings', label: 'Pengaturan Sistem', icon: Settings, roles: ['STAFF', 'ADMIN'] },
+      {
+        to: '/admin/operating-hours',
+        label: 'Jam & Hari Libur',
+        icon: CalendarClock,
+        roles: ['ADMIN'],
+      },
+      {
+        to: '/admin/settings',
+        label: 'Pengaturan Sistem',
+        icon: Settings,
+        roles: ['STAFF', 'ADMIN'],
+      },
     ],
   },
 ];
@@ -182,9 +217,15 @@ async function handleLogout(): Promise<void> {
         class="lg:hidden fixed inset-0 z-50 flex bg-inverse-surface/45"
         @mousedown.self="drawerOpen = false"
       >
-        <aside class="w-64 bg-surface-container-low h-full flex flex-col border-r border-outline-variant">
-          <div class="h-16 px-4 flex items-center justify-between border-b border-outline-variant/60">
-            <span class="font-serif text-xl text-on-surface truncate">{{ settings.libraryName }}</span>
+        <aside
+          class="w-64 bg-surface-container-low h-full flex flex-col border-r border-outline-variant"
+        >
+          <div
+            class="h-16 px-4 flex items-center justify-between border-b border-outline-variant/60"
+          >
+            <span class="font-serif text-xl text-on-surface truncate">{{
+              settings.libraryName
+            }}</span>
             <button
               type="button"
               aria-label="Tutup navigasi"
@@ -240,11 +281,12 @@ async function handleLogout(): Promise<void> {
         <div class="flex items-center gap-2.5">
           <NotificationBell />
           <RouterLink
+            v-if="auth.user"
             to="/profile"
-            class="hidden sm:inline-flex items-center gap-2 px-3 py-2 rounded bg-surface-container-low hover:bg-surface-container text-label-md text-on-surface transition-colors"
+            class="hidden sm:inline-flex items-center gap-2 pl-2 pr-3 py-1.5 rounded bg-surface-container-low hover:bg-surface-container text-label-md text-on-surface transition-colors"
           >
-            <User class="w-4 h-4 text-primary" aria-hidden="true" />
-            <span class="max-w-36 truncate">{{ auth.user?.name }}</span>
+            <UserAvatar :src="auth.user.avatarUrl" :name="auth.user.name" size="xs" />
+            <span class="max-w-36 truncate">{{ auth.user.name }}</span>
           </RouterLink>
           <button
             type="button"

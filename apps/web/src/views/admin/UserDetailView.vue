@@ -15,6 +15,7 @@ import MoneyText from '@/components/ui/MoneyText.vue';
 import SkeletonBlock from '@/components/ui/SkeletonBlock.vue';
 import StatusBadge from '@/components/ui/StatusBadge.vue';
 import TabNav from '@/components/ui/TabNav.vue';
+import UserAvatar from '@/components/ui/UserAvatar.vue';
 import { finesApi } from '@/services/fines.api';
 import { loansApi } from '@/services/loans.api';
 import { usersApi } from '@/services/users.api';
@@ -145,18 +146,23 @@ watch(
     <SkeletonBlock v-else-if="loading" class-name="h-44 w-full" />
 
     <template v-else-if="user">
-      <section class="bg-surface-container-lowest p-6 rounded border border-outline-variant/60 flex flex-col gap-5">
+      <section
+        class="bg-surface-container-lowest p-6 rounded border border-outline-variant/60 flex flex-col gap-5"
+      >
         <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-          <div class="flex flex-col gap-1.5">
-            <div class="flex flex-wrap items-center gap-2">
-              <StatusBadge kind="role" :value="user.role" />
-              <StatusBadge kind="user" :value="user.status" />
+          <div class="flex items-start gap-4 min-w-0">
+            <UserAvatar :src="user.avatarUrl" :name="user.name" size="lg" />
+            <div class="flex flex-col gap-1.5 min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <StatusBadge kind="role" :value="user.role" />
+                <StatusBadge kind="user" :value="user.status" />
+              </div>
+              <h2 class="text-headline-md text-on-surface truncate">{{ user.name }}</h2>
+              <p class="text-body-md text-on-surface-variant truncate">{{ user.email }}</p>
+              <p v-if="user.suspendedReason" class="text-body-sm text-error mt-1">
+                Alasan penangguhan: {{ user.suspendedReason }}
+              </p>
             </div>
-            <h2 class="text-headline-md text-on-surface">{{ user.name }}</h2>
-            <p class="text-body-md text-on-surface-variant">{{ user.email }}</p>
-            <p v-if="user.suspendedReason" class="text-body-sm text-error mt-1">
-              Alasan penangguhan: {{ user.suspendedReason }}
-            </p>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
@@ -185,7 +191,9 @@ watch(
           </div>
         </div>
 
-        <dl class="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4 border-t border-outline-variant/50 text-body-sm">
+        <dl
+          class="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4 border-t border-outline-variant/50 text-body-sm"
+        >
           <div>
             <dt class="text-on-surface-variant">Kode QR</dt>
             <dd class="mt-0.5">
@@ -241,7 +249,10 @@ watch(
           empty-description="Member ini belum memiliki catatan peminjaman."
         >
           <template #cell-loanCode="{ row }">
-            <RouterLink :to="`/admin/loans/${row.id}`" class="font-mono text-mono-sm text-primary hover:underline">
+            <RouterLink
+              :to="`/admin/loans/${row.id}`"
+              class="font-mono text-mono-sm text-primary hover:underline"
+            >
               {{ row.loanCode }}
             </RouterLink>
           </template>

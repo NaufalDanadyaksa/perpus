@@ -23,7 +23,10 @@ export const dateStringSchema = z
 
 export const timeStringSchema = z
   .string()
-  .regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Waktu harus diisi dengan format jam yang benar (contoh: 08:00)');
+  .regex(
+    /^([01]\d|2[0-3]):[0-5]\d$/,
+    'Waktu harus diisi dengan format jam yang benar (contoh: 08:00)',
+  );
 
 export const paginationQuerySchema = z
   .object({

@@ -91,9 +91,7 @@ export function createHttpClient(baseURL?: string): {
       const errorCode = error.response?.data.error?.code;
 
       const isTokenError =
-        errorCode === 'TOKEN_EXPIRED' ||
-        errorCode === 'UNAUTHENTICATED' ||
-        errorCode === undefined;
+        errorCode === 'TOKEN_EXPIRED' || errorCode === 'UNAUTHENTICATED' || errorCode === undefined;
 
       if (
         status === 401 &&

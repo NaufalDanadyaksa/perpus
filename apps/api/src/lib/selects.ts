@@ -6,6 +6,7 @@ export const userPublicSelect = {
   email: true,
   phone: true,
   address: true,
+  avatarUrl: true,
   role: true,
   status: true,
   memberQrCode: true,

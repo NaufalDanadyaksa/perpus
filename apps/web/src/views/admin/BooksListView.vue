@@ -230,7 +230,7 @@ onMounted(async () => {
               <template #icon>
                 <Settings2 class="w-3.5 h-3.5" aria-hidden="true" />
               </template>
-              Eksemplar
+              Eksemplar &amp; QR
             </BaseButton>
           </RouterLink>
         </div>

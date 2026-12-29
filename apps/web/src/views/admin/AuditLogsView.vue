@@ -197,7 +197,9 @@ onMounted(() => {
     />
 
     <template v-else>
-      <div class="w-full overflow-x-auto bg-surface-container-lowest rounded border border-outline-variant/50">
+      <div
+        class="w-full overflow-x-auto bg-surface-container-lowest rounded border border-outline-variant/50"
+      >
         <table class="w-full text-left border-collapse text-body-sm">
           <thead>
             <tr class="bg-surface-container-low border-b border-outline-variant">
@@ -220,20 +222,24 @@ onMounted(() => {
                   <span class="text-body-md font-medium text-on-surface block">
                     {{ row.actorName ?? 'Sistem' }}
                   </span>
-                  <StatusBadge v-if="row.actorRole" kind="role" :value="row.actorRole" class="mt-0.5" />
+                  <StatusBadge
+                    v-if="row.actorRole"
+                    kind="role"
+                    :value="row.actorRole"
+                    class="mt-0.5"
+                  />
                 </td>
                 <td class="py-3 px-4">
                   <span class="text-body-md text-on-surface block">
                     {{ AUDIT_ACTION_LABEL[row.action] ?? row.action }}
                   </span>
-                  <span class="font-mono text-mono-sm text-on-surface-variant">{{ row.action }}</span>
+                  <span class="font-mono text-mono-sm text-on-surface-variant">{{
+                    row.action
+                  }}</span>
                 </td>
                 <td class="py-3 px-4">
                   <span class="font-medium text-on-surface block">{{ row.entityType }}</span>
-                  <span
-                    v-if="row.entityId"
-                    class="font-mono text-mono-sm text-on-surface-variant"
-                  >
+                  <span v-if="row.entityId" class="font-mono text-mono-sm text-on-surface-variant">
                     {{ row.entityId.slice(0, 8) }}…
                   </span>
                 </td>
@@ -251,7 +257,11 @@ onMounted(() => {
                     @click="toggleExpand(row.id)"
                   >
                     <span>JSON</span>
-                    <ChevronUp v-if="expandedIds.has(row.id)" class="w-3.5 h-3.5" aria-hidden="true" />
+                    <ChevronUp
+                      v-if="expandedIds.has(row.id)"
+                      class="w-3.5 h-3.5"
+                      aria-hidden="true"
+                    />
                     <ChevronDown v-else class="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
                   <span v-else class="text-outline">—</span>
@@ -261,7 +271,7 @@ onMounted(() => {
                 <td colspan="7" class="p-4">
                   <pre
                     class="font-mono text-mono-sm text-on-surface bg-surface-container-lowest p-3 rounded border border-outline-variant/50 overflow-x-auto"
-                  >{{ JSON.stringify(row.metadata, null, 2) }}</pre>
+                    >{{ JSON.stringify(row.metadata, null, 2) }}</pre>
                 </td>
               </tr>
             </template>

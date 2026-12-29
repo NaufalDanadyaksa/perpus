@@ -75,7 +75,8 @@ const props = defineProps<{
       <span class="text-body-md font-medium">Tidak ada denda untuk pengembalian ini.</span>
     </div>
     <span v-if="props.otherUnpaidFinesTotal > 0" class="text-body-sm">
-      Denda lain belum lunas: <MoneyText :amount="props.otherUnpaidFinesTotal" class="font-semibold" />
+      Denda lain belum lunas:
+      <MoneyText :amount="props.otherUnpaidFinesTotal" class="font-semibold" />
     </span>
   </section>
 </template>

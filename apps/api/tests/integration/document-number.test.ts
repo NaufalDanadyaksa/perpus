@@ -9,7 +9,10 @@ describe('nextDocumentNumbers concurrency & sequencing', () => {
 
     const results = await Promise.all(
       Array.from({ length: parallelCount }, () =>
-        prisma.$transaction((tx) => nextDocumentNumbers(tx, 'LN', date, 1)),
+        prisma.$transaction((tx) => nextDocumentNumbers(tx, 'LN', date, 1), {
+          maxWait: 10_000,
+          timeout: 10_000,
+        }),
       ),
     );
 

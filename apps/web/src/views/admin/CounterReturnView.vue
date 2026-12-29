@@ -8,12 +8,7 @@ import {
   type ReturnPreviewDto,
   type ReturnResultDto,
 } from '@perpus/shared';
-import {
-  ArrowDownLeft,
-  CheckCircle2,
-  Receipt,
-  RotateCcw,
-} from 'lucide-vue-next';
+import { ArrowDownLeft, CheckCircle2, Receipt, RotateCcw } from 'lucide-vue-next';
 import { computed, nextTick, ref, watch } from 'vue';
 import BookCover from '@/components/book/BookCover.vue';
 import FineReceiptModal from '@/components/loan/FineReceiptModal.vue';
@@ -127,7 +122,10 @@ async function handleScan(code: string): Promise<void> {
       preview.value = null;
       lastResult.value = null;
       if (lookup.activeLoans.length === 0) {
-        toast.info('Tidak ada pinjaman aktif', `${lookup.member.name} tidak memiliki buku yang sedang dipinjam.`);
+        toast.info(
+          'Tidak ada pinjaman aktif',
+          `${lookup.member.name} tidak memiliki buku yang sedang dipinjam.`,
+        );
       }
       return;
     }
@@ -234,7 +232,8 @@ function selectActiveLoan(loan: LoanDto): void {
       <div>
         <h2 class="text-headline-lg text-on-surface">Counter pengembalian buku</h2>
         <p class="text-body-md text-on-surface-variant">
-          Pindai label QR eksemplar buku atau kartu QR member untuk memproses pengembalian dan denda.
+          Pindai label QR eksemplar buku atau kartu QR member untuk memproses pengembalian dan
+          denda.
         </p>
       </div>
       <BaseButton
@@ -251,7 +250,9 @@ function selectActiveLoan(loan: LoanDto): void {
     </header>
 
     <!-- Input QR -->
-    <section class="bg-surface-container-lowest p-5 sm:p-6 rounded border border-outline-variant/60">
+    <section
+      class="bg-surface-container-lowest p-5 sm:p-6 rounded border border-outline-variant/60"
+    >
       <QrScanInput
         ref="scanInputRef"
         label="Pindai QR Eksemplar Buku atau Kartu Member"
@@ -323,8 +324,10 @@ function selectActiveLoan(loan: LoanDto): void {
           <div>
             <h3 class="text-title-lg">Pengembalian berhasil dicatat</h3>
             <p class="text-body-md mt-0.5">
-              {{ lastResult.loan.bookTitle }} (<QrCodeText :code="lastResult.loan.copyQrCode" size="sm" />)
-              oleh <strong>{{ lastResult.loan.memberName }}</strong>.
+              {{ lastResult.loan.bookTitle }} (<QrCodeText
+                :code="lastResult.loan.copyQrCode"
+                size="sm"
+              />) oleh <strong>{{ lastResult.loan.memberName }}</strong>.
             </p>
           </div>
         </div>
@@ -451,7 +454,9 @@ function selectActiveLoan(loan: LoanDto): void {
       />
 
       <!-- Tombol Konfirmasi -->
-      <footer class="pt-4 border-t border-outline-variant/50 flex flex-wrap items-center justify-end gap-3">
+      <footer
+        class="pt-4 border-t border-outline-variant/50 flex flex-wrap items-center justify-end gap-3"
+      >
         <template v-if="fineCalc.total > 0">
           <BaseButton
             variant="secondary"
@@ -460,11 +465,7 @@ function selectActiveLoan(loan: LoanDto): void {
           >
             Konfirmasi (denda belum dibayar)
           </BaseButton>
-          <BaseButton
-            variant="primary"
-            :loading="submitting"
-            @click="requestConfirmReturn(true)"
-          >
+          <BaseButton variant="primary" :loading="submitting" @click="requestConfirmReturn(true)">
             <template #icon>
               <ArrowDownLeft class="w-4 h-4" aria-hidden="true" />
             </template>

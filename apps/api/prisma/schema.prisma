@@ -67,6 +67,7 @@ model User {
   passwordHash    String     @db.VarChar(255)
   phone           String?    @db.VarChar(30)
   address         String?
+  avatarUrl       String?    @db.VarChar(255)
   role            Role       @default(MEMBER)
   status          UserStatus @default(ACTIVE)
   memberQrCode    String?    @unique @db.VarChar(5)

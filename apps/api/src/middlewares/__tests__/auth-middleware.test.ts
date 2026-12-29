@@ -3,7 +3,7 @@ import jwt from 'jsonwebtoken';
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import { env } from '../../config/env.js';
-import { authenticate, optionalAuth } from '../authenticate.js';
+import { authenticate, authenticateIfPresent, optionalAuth } from '../authenticate.js';
 import { errorHandler } from '../error-handler.js';
 import { requireRole } from '../require-role.js';
 
@@ -21,6 +21,10 @@ function createAuthTestApp(): express.Express {
   });
 
   app.get('/public-personalized', optionalAuth, (req, res) => {
+    res.json({ user: req.user ?? null });
+  });
+
+  app.get('/chat-auth', authenticateIfPresent, (req, res) => {
     res.json({ user: req.user ?? null });
   });
 
@@ -111,5 +115,52 @@ describe('authenticate, optionalAuth & requireRole middlewares', () => {
       .set('Authorization', `Bearer ${validToken}`);
     expect(authRes.status).toBe(200);
     expect(authRes.body).toEqual({ user: { id: USER_ID, role: 'STAFF' } });
+  });
+
+  it('handles authenticateIfPresent: allows guest, attaches valid user, rejects expired/invalid with 401', async () => {
+    const guestRes = await request(app).get('/chat-auth');
+    expect(guestRes.status).toBe(200);
+    expect(guestRes.body).toEqual({ user: null });
+
+    const validToken = jwt.sign({ role: 'MEMBER' }, env.JWT_ACCESS_SECRET, {
+      algorithm: 'HS256',
+      subject: USER_ID,
+      expiresIn: '15m',
+    });
+    const validRes = await request(app)
+      .get('/chat-auth')
+      .set('Authorization', `Bearer ${validToken}`);
+    expect(validRes.status).toBe(200);
+    expect(validRes.body).toEqual({ user: { id: USER_ID, role: 'MEMBER' } });
+
+    const expiredToken = jwt.sign({ role: 'MEMBER' }, env.JWT_ACCESS_SECRET, {
+      algorithm: 'HS256',
+      subject: USER_ID,
+      expiresIn: -10,
+    });
+    const expiredRes = await request(app)
+      .get('/chat-auth')
+      .set('Authorization', `Bearer ${expiredToken}`);
+    expect(expiredRes.status).toBe(401);
+    expect(expiredRes.body).toMatchObject({
+      success: false,
+      error: { code: 'TOKEN_EXPIRED' },
+    });
+
+    const invalidRes = await request(app)
+      .get('/chat-auth')
+      .set('Authorization', 'Bearer invalid.jwt.token');
+    expect(invalidRes.status).toBe(401);
+    expect(invalidRes.body).toMatchObject({
+      success: false,
+      error: { code: 'TOKEN_INVALID' },
+    });
+
+    const malformedRes = await request(app).get('/chat-auth').set('Authorization', 'Basic abc123');
+    expect(malformedRes.status).toBe(401);
+    expect(malformedRes.body).toMatchObject({
+      success: false,
+      error: { code: 'TOKEN_INVALID' },
+    });
   });
 });

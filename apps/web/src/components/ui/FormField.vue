@@ -28,7 +28,9 @@ const describedBy = computed(() => {
     <label
       v-if="props.label"
       :for="resolvedId"
-      :class="props.srOnlyLabel ? 'sr-only' : 'text-label-md text-on-surface flex items-center gap-1'"
+      :class="
+        props.srOnlyLabel ? 'sr-only' : 'text-label-md text-on-surface flex items-center gap-1'
+      "
     >
       <span>{{ props.label }}</span>
       <span v-if="props.required" class="text-error" aria-hidden="true">*</span>
@@ -36,12 +38,7 @@ const describedBy = computed(() => {
 
     <slot :id="resolvedId" :described-by="describedBy" :invalid="Boolean(props.error)" />
 
-    <p
-      v-if="props.error"
-      :id="`${resolvedId}-error`"
-      role="alert"
-      class="text-body-sm text-error"
-    >
+    <p v-if="props.error" :id="`${resolvedId}-error`" role="alert" class="text-body-sm text-error">
       {{ props.error }}
     </p>
     <p

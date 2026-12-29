@@ -24,7 +24,9 @@ const props = withDefaults(
     :class="[
       'bg-surface-container-lowest p-5 sm:p-6 rounded border flex flex-col justify-between gap-4 transition-colors',
       props.alert ? 'border-error/45 bg-error-container/15' : 'border-outline-variant/50',
-      props.to ? 'hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-primary' : '',
+      props.to
+        ? 'hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-primary'
+        : '',
     ]"
   >
     <header class="flex items-center justify-between gap-2">

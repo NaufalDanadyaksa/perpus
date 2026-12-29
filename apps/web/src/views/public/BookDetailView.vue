@@ -178,15 +178,8 @@ watch(
           <p class="text-title-lg text-on-surface-variant">{{ book.author }}</p>
 
           <div class="flex flex-wrap items-center gap-4 pt-1">
-            <StarRating
-              :model-value="book.averageRating"
-              show-value
-              :count="book.reviewCount"
-            />
-            <StockBadge
-              :available-copies="book.availableCopies"
-              :total-copies="book.totalCopies"
-            />
+            <StarRating :model-value="book.averageRating" show-value :count="book.reviewCount" />
+            <StockBadge :available-copies="book.availableCopies" :total-copies="book.totalCopies" />
           </div>
         </header>
 
@@ -219,9 +212,7 @@ watch(
               <span class="text-success font-medium">
                 Tersedia: {{ book.copiesSummary.available }}
               </span>
-              <span class="text-secondary">
-                Dipinjam: {{ book.copiesSummary.borrowed }}
-              </span>
+              <span class="text-secondary"> Dipinjam: {{ book.copiesSummary.borrowed }} </span>
             </div>
             <p class="text-body-sm text-on-surface-variant mt-1">
               Tunjukkan Kartu Perpus Digital Anda kepada petugas di meja sirkulasi untuk meminjam.
@@ -283,9 +274,7 @@ watch(
     <!-- Ulasan Pembaca -->
     <section class="flex flex-col gap-5 pt-6 border-t border-outline-variant/60">
       <div class="flex items-center justify-between gap-4">
-        <h2 class="text-headline-lg text-on-surface">
-          Ulasan pembaca ({{ reviewsMeta.total }})
-        </h2>
+        <h2 class="text-headline-lg text-on-surface">Ulasan pembaca ({{ reviewsMeta.total }})</h2>
       </div>
 
       <ReviewForm

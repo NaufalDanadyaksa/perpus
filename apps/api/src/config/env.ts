@@ -27,6 +27,15 @@ function isValidTimeZone(tz: string): boolean {
   }
 }
 
+function isValidHttpUrl(value: string): boolean {
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
 const booleanEnvSchema = z.preprocess((val) => {
   if (typeof val === 'boolean') return val;
   if (typeof val === 'string') {
@@ -59,6 +68,18 @@ export const envSchema = z.object({
   CRON_ENABLED: booleanEnvSchema.default(true),
   CRON_SCHEDULE: z.string().trim().min(1).default('0 8 * * *'),
   DEBUG_SQL: booleanEnvSchema.default(false),
+  AI_BASE_URL: z
+    .string()
+    .trim()
+    .default('https://generativelanguage.googleapis.com/v1beta/openai')
+    .refine(isValidHttpUrl, { error: 'AI_BASE_URL harus berupa URL http/https yang valid' }),
+  AI_API_KEY: z.string().trim().default(''),
+  AI_MODEL: z.string().trim().default('gemini-2.5-flash'),
+  AI_TEMPERATURE: z.coerce.number().min(0).max(2).default(0.2),
+  AI_MAX_OUTPUT_TOKENS: z.coerce.number().int().min(64).max(4096).default(700),
+  AI_TIMEOUT_MS: z.coerce.number().int().min(1000).max(120_000).default(20_000),
+  AI_MAX_TOOL_ROUNDS: z.coerce.number().int().min(1).max(6).default(3),
+  CHAT_RATE_LIMIT_PER_10_MIN: z.coerce.number().int().min(1).max(200).default(20),
 });
 
 export type Env = z.infer<typeof envSchema>;
@@ -76,3 +97,25 @@ export function parseEnv(source: NodeJS.ProcessEnv): Env {
 }
 
 export const env: Env = parseEnv(process.env);
+
+export function getAiProviderHost(source: Pick<Env, 'AI_BASE_URL'> = env): string | null {
+  try {
+    const parsed = new URL(source.AI_BASE_URL);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      return null;
+    }
+    return parsed.hostname || null;
+  } catch {
+    return null;
+  }
+}
+
+export function isAiConfigured(
+  source: Pick<Env, 'AI_BASE_URL' | 'AI_API_KEY' | 'AI_MODEL'> = env,
+): boolean {
+  return (
+    source.AI_API_KEY.trim().length > 0 &&
+    source.AI_MODEL.trim().length > 0 &&
+    getAiProviderHost(source) !== null
+  );
+}

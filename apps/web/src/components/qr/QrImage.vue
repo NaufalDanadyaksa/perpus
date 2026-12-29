@@ -6,14 +6,17 @@ const props = withDefaults(
   defineProps<{
     code: string;
     size?: number;
+    compact?: boolean;
   }>(),
   {
     size: 240,
+    compact: false,
   },
 );
 
 const emit = defineEmits<{
   ready: [];
+  error: [];
 }>();
 
 const dataUrl = ref<string>('');
@@ -29,7 +32,7 @@ async function renderQr(rawCode: string): Promise<void> {
     // PENTING: Render string kode QR persis tanpa transformasi huruf besar/kecil
     dataUrl.value = await QRCode.toDataURL(rawCode, {
       errorCorrectionLevel: 'M',
-      margin: 2,
+      margin: props.compact ? 1 : 2,
       width: props.size,
       color: {
         dark: '#000000',
@@ -39,11 +42,12 @@ async function renderQr(rawCode: string): Promise<void> {
     emit('ready');
   } catch {
     failed.value = true;
+    emit('error');
   }
 }
 
 watch(
-  () => [props.code, props.size],
+  () => [props.code, props.size, props.compact],
   () => {
     void renderQr(props.code);
   },
@@ -53,7 +57,10 @@ watch(
 
 <template>
   <div
-    class="inline-flex items-center justify-center bg-[#FFFFFF] p-2 rounded-sm border border-outline-variant/40"
+    :class="[
+      'inline-flex items-center justify-center bg-[#FFFFFF]',
+      props.compact ? 'p-0.5' : 'p-2 rounded-sm border border-outline-variant/40',
+    ]"
   >
     <img
       v-if="dataUrl && !failed"
@@ -63,9 +70,7 @@ watch(
       :alt="`Kode QR ${props.code}`"
       class="block select-none"
     />
-    <span v-else-if="failed" class="text-body-sm text-error px-3 py-6">
-      Gagal memuat QR
-    </span>
+    <span v-else-if="failed" class="text-body-sm text-error px-3 py-6"> Gagal memuat QR </span>
     <div
       v-else
       :style="{ width: `${String(props.size)}px`, height: `${String(props.size)}px` }"

@@ -46,7 +46,8 @@ onMounted(() => {
     <header class="text-center flex flex-col gap-1.5">
       <h1 class="text-display-md text-on-surface">Kartu perpus digital</h1>
       <p class="text-body-md text-on-surface-variant">
-        Tunjukkan kode QR ini kepada petugas di meja sirkulasi saat meminjam atau mengembalikan buku.
+        Tunjukkan kode QR ini kepada petugas di meja sirkulasi saat meminjam atau mengembalikan
+        buku.
       </p>
     </header>
 

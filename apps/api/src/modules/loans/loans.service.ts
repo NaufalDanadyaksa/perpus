@@ -3,7 +3,6 @@ import {
   buildPaginationMeta,
   calculateLateFine,
   calculateReturnFines,
-  compareDateStrings,
   countOverdueOperationalDays,
   dateStringToUtcDate,
   ERROR_CODES,
@@ -15,7 +14,6 @@ import {
   utcDateToDateString,
   type BorrowInput,
   type CopyStatus,
-  type ErrorCode,
   type ListLoansQuery,
   type LoanDetailDto,
   type LoanDto,
@@ -47,18 +45,13 @@ import {
   toLoanDto,
 } from './loans.mapper.js';
 import { assertCanBorrow, evaluateMemberEligibility } from './member-eligibility.service.js';
+import { evaluateRenewRules } from './renew-rules.js';
 
 const COPY_UNAVAILABLE_MESSAGE: Readonly<Record<Exclude<CopyStatus, 'AVAILABLE'>, string>> = {
   BORROWED: 'sedang dipinjam',
   DAMAGED: 'dalam kondisi rusak',
   LOST: 'berstatus hilang',
 };
-
-interface RenewRule {
-  code: ErrorCode;
-  isBlocked: boolean;
-  message: string;
-}
 
 export async function borrowLoans(
   actor: AuthRequestUser,
@@ -565,43 +558,19 @@ export async function renewLoan(
       const oldDueDateStr = utcDateToDateString(loan.dueDate);
       const unpaidFinesTotal = unpaidFinesAgg._sum.amount ?? 0;
 
-      // Validasi 6 aturan perpanjangan berurutan sesuai PRD §4.5
-      const rules: readonly RenewRule[] = [
-        {
-          code: 'LOAN_ALREADY_RETURNED',
-          isBlocked: loan.status !== 'BORROWED',
-          message: ERROR_CODES.LOAN_ALREADY_RETURNED.message,
-        },
-        {
-          code: 'MEMBER_SUSPENDED',
-          isBlocked: member.status === 'SUSPENDED',
-          message: ERROR_CODES.MEMBER_SUSPENDED.message,
-        },
-        {
-          code: 'LOAN_OVERDUE_CANNOT_RENEW',
-          isBlocked: compareDateStrings(today, oldDueDateStr) > 0,
-          message: ERROR_CODES.LOAN_OVERDUE_CANNOT_RENEW.message,
-        },
-        {
-          code: 'RENEWAL_LIMIT_REACHED',
-          isBlocked: loan.renewalCount >= settings.maxRenewals,
-          message: ERROR_CODES.RENEWAL_LIMIT_REACHED.message,
-        },
-        {
-          code: 'MEMBER_HAS_UNPAID_FINES',
-          isBlocked: unpaidFinesTotal > 0,
-          message: `Member memiliki tunggakan denda ${formatRupiah(unpaidFinesTotal)} yang belum dilunasi`,
-        },
-        {
-          code: 'MEMBER_HAS_OVERDUE_LOANS',
-          isBlocked: otherOverdueCount > 0,
-          message: ERROR_CODES.MEMBER_HAS_OVERDUE_LOANS.message,
-        },
-      ];
+      const renewEval = evaluateRenewRules({
+        loanStatus: loan.status,
+        memberStatus: member.status,
+        today,
+        dueDate: oldDueDateStr,
+        renewalCount: loan.renewalCount,
+        maxRenewals: settings.maxRenewals,
+        unpaidFinesTotal,
+        otherOverdueLoansCount: otherOverdueCount,
+      });
 
-      const failed = rules.find((rule) => rule.isBlocked);
-      if (failed) {
-        throw new AppError(failed.code, failed.message);
+      if (renewEval.firstBlockReason) {
+        throw new AppError(renewEval.firstBlockReason.code, renewEval.firstBlockReason.message);
       }
 
       const newDueDateStr = addOperationalDays(

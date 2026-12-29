@@ -2,12 +2,13 @@
 import type { MemberCardDto } from '@perpus/shared';
 import { toPng } from 'html-to-image';
 import { Download, Library } from 'lucide-vue-next';
-import { computed, ref } from 'vue';
+import { ref } from 'vue';
 import QrCodeText from '@/components/qr/QrCodeText.vue';
 import QrImage from '@/components/qr/QrImage.vue';
 import BaseButton from '@/components/ui/BaseButton.vue';
 import DateText from '@/components/ui/DateText.vue';
 import StatusBadge from '@/components/ui/StatusBadge.vue';
+import UserAvatar from '@/components/ui/UserAvatar.vue';
 import { useToastStore } from '@/stores/toast';
 
 const props = withDefaults(
@@ -23,11 +24,6 @@ const props = withDefaults(
 const toast = useToastStore();
 const cardRef = ref<HTMLElement | null>(null);
 const downloading = ref(false);
-
-const initials = computed(() => {
-  const parts = props.card.name.trim().split(/\s+/).slice(0, 2);
-  return parts.map((p) => p.charAt(0).toUpperCase()).join('') || 'M';
-});
 
 async function handleDownloadPng(): Promise<void> {
   if (!cardRef.value) {
@@ -80,12 +76,7 @@ async function handleDownloadPng(): Promise<void> {
 
       <!-- Member Identity -->
       <div class="px-6 pt-5 pb-4 flex items-center gap-3.5 border-b border-outline-variant/50">
-        <div
-          class="w-12 h-12 rounded-full bg-surface-variant text-primary font-serif text-2xl flex items-center justify-center shrink-0"
-          aria-hidden="true"
-        >
-          {{ initials }}
-        </div>
+        <UserAvatar :src="props.card.avatarUrl" :name="props.card.name" size="lg" />
         <div class="min-w-0">
           <h2 class="text-title-lg text-on-surface truncate">{{ props.card.name }}</h2>
           <p class="text-body-sm text-on-surface-variant truncate">{{ props.card.email }}</p>
@@ -97,7 +88,7 @@ async function handleDownloadPng(): Promise<void> {
         <QrImage :code="props.card.memberQrCode" :size="240" />
         <div class="text-center">
           <p class="text-label-sm uppercase tracking-wider text-on-surface-variant">
-            Kode QR Anggota (Case-Sensitive)
+            Kode QR Anggota
           </p>
           <QrCodeText :code="props.card.memberQrCode" size="xl" class="mt-1" />
         </div>

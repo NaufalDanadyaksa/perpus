@@ -79,3 +79,32 @@ export const optionalAuth: RequestHandler = (req, _res, next) => {
 
   next();
 };
+
+export const authenticateIfPresent: RequestHandler = (req, _res, next) => {
+  const rawHeader = req.headers.authorization;
+  if (!rawHeader) {
+    next();
+    return;
+  }
+
+  const token = extractBearerToken(req);
+  if (!token) {
+    next(new AppError('TOKEN_INVALID'));
+    return;
+  }
+
+  try {
+    req.user = verifyAccessToken(token);
+    next();
+  } catch (err) {
+    if (err instanceof AppError) {
+      next(err);
+      return;
+    }
+    if (err instanceof jwt.TokenExpiredError) {
+      next(new AppError('TOKEN_EXPIRED'));
+      return;
+    }
+    next(new AppError('TOKEN_INVALID'));
+  }
+};

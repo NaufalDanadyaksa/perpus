@@ -101,3 +101,19 @@ export const changePasswordController: RequestHandler = async (req, res) => {
     { message: 'Password berhasil diperbarui' },
   );
 };
+
+export const updateMyAvatarController: RequestHandler = async (req, res) => {
+  if (!req.user) {
+    throw new AppError('UNAUTHENTICATED');
+  }
+  const user = await authService.updateAvatar(req.user.id, req.file, getClientIp(req));
+  sendSuccess(res, { user }, { message: 'Foto profil berhasil diperbarui' });
+};
+
+export const deleteMyAvatarController: RequestHandler = async (req, res) => {
+  if (!req.user) {
+    throw new AppError('UNAUTHENTICATED');
+  }
+  const user = await authService.deleteAvatar(req.user.id, getClientIp(req));
+  sendSuccess(res, { user }, { message: 'Foto profil berhasil dihapus' });
+};

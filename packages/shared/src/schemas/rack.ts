@@ -4,11 +4,7 @@ import { booleanQuerySchema } from './common.js';
 
 export const createRackSchema = z
   .object({
-    code: z
-      .string()
-      .trim()
-      .min(1, 'Kode rak wajib diisi')
-      .max(30, 'Kode rak maksimal 30 karakter'),
+    code: z.string().trim().min(1, 'Kode rak wajib diisi').max(30, 'Kode rak maksimal 30 karakter'),
     name: z
       .string()
       .trim()

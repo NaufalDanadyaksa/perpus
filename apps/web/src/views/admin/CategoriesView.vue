@@ -266,9 +266,7 @@ onMounted(() => {
         <BaseButton variant="secondary" :disabled="saving" @click="modalOpen = false">
           Batal
         </BaseButton>
-        <BaseButton variant="primary" :loading="saving" @click="handleSave">
-          Simpan
-        </BaseButton>
+        <BaseButton variant="primary" :loading="saving" @click="handleSave"> Simpan </BaseButton>
       </template>
     </BaseModal>
 

@@ -16,7 +16,7 @@ import PaginationBar from '@/components/ui/PaginationBar.vue';
 import StarRating from '@/components/ui/StarRating.vue';
 import { reviewsApi } from '@/services/reviews.api';
 import { useToastStore } from '@/stores/toast';
-import { extractApiError } from '@/utils/api-error';
+import { extractApiError, zodIssuesToFieldErrors } from '@/utils/api-error';
 
 const COLUMNS: ReadonlyArray<TableColumn> = [
   { key: 'bookTitle', label: 'Buku' },
@@ -42,6 +42,7 @@ const error = ref<string | null>(null);
 
 const hideTarget = ref<ReviewDto | null>(null);
 const hideReason = ref('');
+const hideError = ref<string | undefined>(undefined);
 const moderating = ref(false);
 
 const deleteTarget = ref<ReviewDto | null>(null);
@@ -76,12 +77,15 @@ async function handleHideConfirm(): Promise<void> {
   if (!hideTarget.value) {
     return;
   }
+  hideError.value = undefined;
   const parsed = moderateReviewSchema.safeParse({
     isHidden: true,
-    ...(hideReason.value.trim() ? { reason: hideReason.value.trim() } : {}),
+    reason: hideReason.value.trim(),
   });
   if (!parsed.success) {
-    toast.error('Input tidak valid', parsed.error.issues[0]?.message ?? 'Periksa alasan moderasi.');
+    const fieldErrors = zodIssuesToFieldErrors(parsed.error);
+    hideError.value =
+      fieldErrors['reason'] ?? 'Alasan penyembunyian ulasan wajib diisi minimal 3 karakter.';
     return;
   }
   moderating.value = true;
@@ -89,10 +93,16 @@ async function handleHideConfirm(): Promise<void> {
     await reviewsApi.moderate(hideTarget.value.id, parsed.data);
     hideTarget.value = null;
     hideReason.value = '';
-    toast.success('Ulasan disembunyikan', 'Ulasan dikecualikan dari daftar publik dan rata-rata rating.');
+    hideError.value = undefined;
+    toast.success(
+      'Ulasan disembunyikan',
+      'Ulasan dikecualikan dari daftar publik dan rata-rata rating.',
+    );
     await fetchReviews();
   } catch (err) {
-    toast.error('Gagal memoderasi ulasan', extractApiError(err).message);
+    const apiErr = extractApiError(err);
+    hideError.value = apiErr.fieldErrors['reason'];
+    toast.error('Gagal memoderasi ulasan', apiErr.message);
   } finally {
     moderating.value = false;
   }
@@ -227,7 +237,10 @@ onMounted(() => {
         >
           {{ row.isHidden ? 'Tersembunyi' : 'Tampil' }}
         </span>
-        <p v-if="row.isHidden && row.hiddenReason" class="text-label-sm text-on-surface-variant mt-0.5 max-w-44 truncate">
+        <p
+          v-if="row.isHidden && row.hiddenReason"
+          class="text-label-sm text-on-surface-variant mt-0.5 max-w-44 truncate"
+        >
           {{ row.hiddenReason }}
         </p>
       </template>
@@ -244,6 +257,7 @@ onMounted(() => {
             @click="
               hideTarget = row;
               hideReason = '';
+              hideError = undefined;
             "
           >
             <template #icon>
@@ -283,23 +297,26 @@ onMounted(() => {
       "
     />
 
-    <BaseModal
-      :open="Boolean(hideTarget)"
-      title="Sembunyikan ulasan?"
-      @close="hideTarget = null"
-    >
+    <BaseModal :open="Boolean(hideTarget)" title="Sembunyikan ulasan?" @close="hideTarget = null">
       <div class="flex flex-col gap-4">
         <p class="text-body-md text-on-surface-variant">
           Ulasan dari <strong>{{ hideTarget?.userName }}</strong> akan disembunyikan dari halaman
           detail buku dan tidak dihitung dalam rata-rata rating.
         </p>
-        <FormField label="Alasan Moderasi (opsional)">
-          <template #default="{ id }">
+        <FormField
+          label="Alasan Penyembunyian"
+          hint="Minimal 3 karakter"
+          :error="hideError"
+          required
+        >
+          <template #default="{ id, invalid, describedBy }">
             <BaseTextarea
               :id="id"
               v-model="hideReason"
               :rows="3"
               placeholder="Contoh: Mengandung kata tidak pantas atau spam"
+              :invalid="invalid"
+              :described-by="describedBy"
             />
           </template>
         </FormField>

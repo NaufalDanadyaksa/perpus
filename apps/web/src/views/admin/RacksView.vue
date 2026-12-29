@@ -99,7 +99,7 @@ async function handleSave(): Promise<void> {
   const payload = {
     code: code.value,
     name: name.value,
-    location: location.value.trim() ? location.value.trim() : null,
+    location: location.value,
   };
 
   saving.value = true;
@@ -196,7 +196,9 @@ onMounted(() => {
       @retry="fetchRacks"
     >
       <template #cell-code="{ row }">
-        <span class="font-mono text-mono-md bg-surface-container px-2 py-0.5 rounded-sm text-on-surface">
+        <span
+          class="font-mono text-mono-md bg-surface-container px-2 py-0.5 rounded-sm text-on-surface"
+        >
           {{ row.code }}
         </span>
       </template>
@@ -266,7 +268,7 @@ onMounted(() => {
             />
           </template>
         </FormField>
-        <FormField label="Lokasi Fisik (opsional)" :error="fieldErrors['location']">
+        <FormField label="Lokasi Fisik" :error="fieldErrors['location']" required>
           <template #default="{ id, invalid, describedBy }">
             <BaseInput
               :id="id"
@@ -282,9 +284,7 @@ onMounted(() => {
         <BaseButton variant="secondary" :disabled="saving" @click="modalOpen = false">
           Batal
         </BaseButton>
-        <BaseButton variant="primary" :loading="saving" @click="handleSave">
-          Simpan
-        </BaseButton>
+        <BaseButton variant="primary" :loading="saving" @click="handleSave"> Simpan </BaseButton>
       </template>
     </BaseModal>
 

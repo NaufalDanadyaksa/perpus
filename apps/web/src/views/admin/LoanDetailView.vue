@@ -140,7 +140,9 @@ watch(
 
     <template v-else-if="loan">
       <!-- Ringkasan Transaksi -->
-      <section class="bg-surface-container-lowest p-6 rounded border border-outline-variant/60 flex flex-col gap-5">
+      <section
+        class="bg-surface-container-lowest p-6 rounded border border-outline-variant/60 flex flex-col gap-5"
+      >
         <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
           <div class="flex items-start gap-4">
             <div class="w-16 shrink-0">
@@ -176,11 +178,16 @@ watch(
           </BaseButton>
         </div>
 
-        <dl class="grid grid-cols-2 sm:grid-cols-3 gap-4 pt-4 border-t border-outline-variant/50 text-body-sm">
+        <dl
+          class="grid grid-cols-2 sm:grid-cols-3 gap-4 pt-4 border-t border-outline-variant/50 text-body-sm"
+        >
           <div>
             <dt class="text-on-surface-variant">Member Peminjam</dt>
             <dd class="text-title-md text-on-surface mt-0.5">
-              <RouterLink :to="`/admin/users/${loan.memberId}`" class="hover:text-primary hover:underline">
+              <RouterLink
+                :to="`/admin/users/${loan.memberId}`"
+                class="hover:text-primary hover:underline"
+              >
                 {{ loan.memberName }}
               </RouterLink>
               <QrCodeText
@@ -199,7 +206,9 @@ watch(
           </div>
           <div>
             <dt class="text-on-surface-variant">Jatuh Tempo</dt>
-            <dd :class="['font-semibold mt-0.5', loan.isOverdue ? 'text-error' : 'text-on-surface']">
+            <dd
+              :class="['font-semibold mt-0.5', loan.isOverdue ? 'text-error' : 'text-on-surface']"
+            >
               <DateText :value="loan.dueDate" />
             </dd>
           </div>
@@ -222,7 +231,11 @@ watch(
           <div>
             <dt class="text-on-surface-variant">Kondisi &amp; Perpanjangan</dt>
             <dd class="text-on-surface mt-0.5 tabular">
-              {{ loan.returnCondition ? RETURN_CONDITION_LABEL[loan.returnCondition] : 'Belum dikembalikan' }}
+              {{
+                loan.returnCondition
+                  ? RETURN_CONDITION_LABEL[loan.returnCondition]
+                  : 'Belum dikembalikan'
+              }}
               · Perpanjangan {{ loan.renewalCount }}/{{ loan.maxRenewals }}
             </dd>
           </div>
@@ -235,8 +248,12 @@ watch(
       </section>
 
       <!-- Riwayat Perpanjangan -->
-      <section class="bg-surface-container-lowest p-6 rounded border border-outline-variant/60 flex flex-col gap-3">
-        <h3 class="text-title-lg text-on-surface">Riwayat perpanjangan ({{ loan.renewals.length }})</h3>
+      <section
+        class="bg-surface-container-lowest p-6 rounded border border-outline-variant/60 flex flex-col gap-3"
+      >
+        <h3 class="text-title-lg text-on-surface">
+          Riwayat perpanjangan ({{ loan.renewals.length }})
+        </h3>
         <p v-if="loan.renewals.length === 0" class="text-body-sm text-on-surface-variant">
           Transaksi ini belum pernah diperpanjang.
         </p>
@@ -265,7 +282,9 @@ watch(
       </section>
 
       <!-- Denda Terkait -->
-      <section class="bg-surface-container-lowest p-6 rounded border border-outline-variant/60 flex flex-col gap-3">
+      <section
+        class="bg-surface-container-lowest p-6 rounded border border-outline-variant/60 flex flex-col gap-3"
+      >
         <h3 class="text-title-lg text-on-surface">Denda terkait ({{ loan.fines.length }})</h3>
         <p v-if="loan.fines.length === 0" class="text-body-sm text-on-surface-variant">
           Tidak ada denda yang tercatat pada transaksi ini.

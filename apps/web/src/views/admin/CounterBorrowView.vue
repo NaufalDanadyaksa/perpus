@@ -36,8 +36,8 @@ let replaceResolver: ((confirmed: boolean) => void) | null = null;
 
 const todayStr = todayJakarta();
 
-const canScanBooks = computed(
-  () => Boolean(store.memberLookup && store.memberLookup.eligibility.canBorrow),
+const canScanBooks = computed(() =>
+  Boolean(store.memberLookup && store.memberLookup.eligibility.canBorrow),
 );
 
 function askReplaceMember(newName: string): Promise<boolean> {
@@ -201,7 +201,9 @@ onBeforeUnmount(() => {
         </BaseButton>
       </div>
 
-      <div class="bg-surface-container-lowest rounded border border-outline-variant/40 overflow-x-auto">
+      <div
+        class="bg-surface-container-lowest rounded border border-outline-variant/40 overflow-x-auto"
+      >
         <table class="w-full text-left border-collapse text-body-sm">
           <thead>
             <tr class="bg-surface-container-low border-b border-outline-variant">
@@ -330,10 +332,7 @@ onBeforeUnmount(() => {
               <span>Member tidak dapat meminjam saat ini</span>
             </div>
             <ul class="list-disc list-inside text-body-sm space-y-0.5">
-              <li
-                v-for="reason in store.memberLookup.eligibility.blockReasons"
-                :key="reason.code"
-              >
+              <li v-for="reason in store.memberLookup.eligibility.blockReasons" :key="reason.code">
                 {{ reason.message }}
               </li>
             </ul>
@@ -447,7 +446,9 @@ onBeforeUnmount(() => {
           <p v-if="store.memberLookup" class="text-label-lg text-on-surface-variant tabular">
             Keranjang:
             <strong class="text-on-surface">{{ store.cart.length }}</strong> dari
-            <strong class="text-on-surface">{{ store.memberLookup.eligibility.remainingQuota }}</strong>
+            <strong class="text-on-surface">{{
+              store.memberLookup.eligibility.remainingQuota
+            }}</strong>
             sisa kuota
           </p>
           <span v-else class="text-body-sm text-outline">Siap memindai</span>

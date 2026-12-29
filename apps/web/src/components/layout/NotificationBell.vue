@@ -184,7 +184,9 @@ async function handleMarkAll(): Promise<void> {
         </li>
       </ul>
 
-      <footer class="px-4 py-2.5 bg-surface-container-low border-t border-outline-variant text-center">
+      <footer
+        class="px-4 py-2.5 bg-surface-container-low border-t border-outline-variant text-center"
+      >
         <RouterLink
           to="/notifications"
           class="text-label-md text-primary hover:underline"

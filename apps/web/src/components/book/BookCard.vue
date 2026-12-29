@@ -46,10 +46,7 @@ defineProps<{
         <p class="text-body-sm text-on-surface-variant truncate">
           {{ book.author }}<template v-if="book.publishYear"> · {{ book.publishYear }}</template>
         </p>
-        <p
-          v-if="reason"
-          class="text-label-sm text-secondary mt-1 line-clamp-2"
-        >
+        <p v-if="reason" class="text-label-sm text-secondary mt-1 line-clamp-2">
           {{ reason }}
         </p>
       </header>

@@ -190,10 +190,7 @@ async function confirmRenew(): Promise<void> {
   renewing.value = true;
   try {
     const updated = await loansApi.renewLoan(renewTarget.value.id);
-    toast.success(
-      'Perpanjangan berhasil',
-      `Jatuh tempo baru: ${formatDateId(updated.dueDate)}.`,
-    );
+    toast.success('Perpanjangan berhasil', `Jatuh tempo baru: ${formatDateId(updated.dueDate)}.`);
     renewTarget.value = null;
     await loadActiveLoans();
   } catch (err) {
@@ -311,10 +308,10 @@ onMounted(() => {
               </RouterLink>
               <p class="text-body-sm text-on-surface-variant">{{ loan.bookAuthor }}</p>
 
-              <div class="flex flex-wrap items-center gap-x-5 gap-y-1 pt-1 text-body-sm text-on-surface-variant">
-                <span>
-                  Eksemplar: <QrCodeText :code="loan.copyQrCode" size="sm" />
-                </span>
+              <div
+                class="flex flex-wrap items-center gap-x-5 gap-y-1 pt-1 text-body-sm text-on-surface-variant"
+              >
+                <span> Eksemplar: <QrCodeText :code="loan.copyQrCode" size="sm" /> </span>
                 <span>Pinjam: <DateText :value="loan.borrowedAt" /></span>
                 <span>
                   Jatuh tempo:
@@ -435,7 +432,9 @@ onMounted(() => {
           <StatusBadge kind="fineType" :value="row.type" />
         </template>
         <template #cell-overdueDays="{ row }">
-          <span class="tabular">{{ row.overdueDays > 0 ? `${String(row.overdueDays)} hari` : '—' }}</span>
+          <span class="tabular">{{
+            row.overdueDays > 0 ? `${String(row.overdueDays)} hari` : '—'
+          }}</span>
         </template>
         <template #cell-amount="{ row }">
           <MoneyText :amount="row.amount" class="font-semibold" />

@@ -61,7 +61,10 @@ export const useCounterBorrowStore = defineStore('counterBorrow', () => {
 
       // BOOK_COPY
       if (!memberLookup.value) {
-        toast.warning('Pindai member terlebih dahulu', 'Pindai kartu member sebelum memindai eksemplar buku.');
+        toast.warning(
+          'Pindai member terlebih dahulu',
+          'Pindai kartu member sebelum memindai eksemplar buku.',
+        );
         return 'IGNORED';
       }
 
@@ -87,7 +90,10 @@ export const useCounterBorrowStore = defineStore('counterBorrow', () => {
       }
 
       if (cart.value.some((item) => item.bookId === result.book.id)) {
-        toast.error('Judul duplikat di keranjang', `Judul "${result.book.title}" sudah ada di daftar pinjam.`);
+        toast.error(
+          'Judul duplikat di keranjang',
+          `Judul "${result.book.title}" sudah ada di daftar pinjam.`,
+        );
         return 'IGNORED';
       }
 

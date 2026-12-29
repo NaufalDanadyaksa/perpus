@@ -8,6 +8,7 @@ export const SETTING_KEYS = [
   'late_fine_per_day',
   'damaged_fine_default',
   'lost_fine_default',
+  'ai_chat_enabled',
 ] as const;
 
 export type SettingKey = (typeof SETTING_KEYS)[number];
@@ -34,6 +35,7 @@ export const SETTING_KEY_TO_FIELD = {
   late_fine_per_day: 'lateFinePerDay',
   damaged_fine_default: 'damagedFineDefault',
   lost_fine_default: 'lostFineDefault',
+  ai_chat_enabled: 'aiChatEnabled',
 } as const;
 
 export type SettingField = (typeof SETTING_KEY_TO_FIELD)[SettingKey];
@@ -48,6 +50,7 @@ export const FIELD_TO_SETTING_KEY: Record<SettingField, SettingKey> = {
   lateFinePerDay: 'late_fine_per_day',
   damagedFineDefault: 'damaged_fine_default',
   lostFineDefault: 'lost_fine_default',
+  aiChatEnabled: 'ai_chat_enabled',
 };
 
 export const DEFAULT_SETTINGS = {
@@ -60,6 +63,7 @@ export const DEFAULT_SETTINGS = {
   lateFinePerDay: 2000,
   damagedFineDefault: 25000,
   lostFineDefault: 75000,
+  aiChatEnabled: false,
 } as const;
 
 export const SETTING_DESCRIPTIONS: Record<SettingKey, string> = {
@@ -72,4 +76,5 @@ export const SETTING_DESCRIPTIONS: Record<SettingKey, string> = {
   late_fine_per_day: 'Tarif denda keterlambatan per hari operasional (Rupiah)',
   damaged_fine_default: 'Nominal default denda buku rusak (Rupiah, bisa disesuaikan saat return)',
   lost_fine_default: 'Nominal default denda buku hilang (Rupiah, bisa disesuaikan saat return)',
+  ai_chat_enabled: 'Aktifkan Sastra, asisten CS AI di halaman publik dan portal member',
 };

@@ -45,6 +45,18 @@ function formatPeriodRange(from: string, to: string): string {
   return `${formatDateId(from)} s/d ${formatDateId(to)}`;
 }
 
+function formatPercentId(part: number, total: number): string {
+  if (total <= 0) {
+    return '0,0%';
+  }
+  return `${((part / total) * 100).toFixed(1).replace('.', ',')}%`;
+}
+
+function buildLibrarySubtitle(libraryName: string, libraryAddress: string): string {
+  const addr = libraryAddress.trim();
+  return addr ? `${libraryName} — ${addr}` : libraryName;
+}
+
 function assertValidReportRange(from: string, to: string): void {
   if (diffCalendarDays(from, to) > MAX_REPORT_RANGE_DAYS) {
     throw new AppError(
@@ -158,32 +170,50 @@ const LOAN_STATUS_CSV_LABEL: Readonly<Record<LoanReportRow['status'], string>> =
   RETURNED: 'Dikembalikan',
 };
 
-const LOAN_CSV_COLUMNS: ReadonlyArray<CsvColumn<LoanReportRow>> = [
-  { header: 'No.', value: (_r, idx) => idx + 1 },
-  { header: 'Kode Pinjam', value: (r) => r.loanCode },
-  {
-    header: 'Tanggal Pinjam',
-    value: (r) => formatDateId(toLocalDateString(r.borrowedAt, env.APP_TIMEZONE)),
-  },
-  { header: 'Jatuh Tempo', value: (r) => formatDateId(utcDateToDateString(r.dueDate)) },
-  {
-    header: 'Tanggal Kembali',
-    value: (r) =>
-      r.returnedAt ? formatDateId(toLocalDateString(r.returnedAt, env.APP_TIMEZONE)) : EMPTY_CSV_CELL,
-  },
-  { header: 'Status', value: (r) => LOAN_STATUS_CSV_LABEL[r.status] },
-  { header: 'Nama Member', value: (r) => r.member.name },
-  { header: 'Kode QR Member', value: (r) => r.member.memberQrCode ?? EMPTY_CSV_CELL },
-  { header: 'Judul Buku', value: (r) => r.bookCopy.book.title },
-  { header: 'Kode QR Eksemplar', value: (r) => r.bookCopy.qrCode },
-  { header: 'Petugas Peminjaman', value: (r) => r.borrowedByStaff.name },
-  { header: 'Petugas Pengembalian', value: (r) => r.returnedByStaff?.name ?? EMPTY_CSV_CELL },
-  {
-    header: 'Kondisi Pengembalian',
-    value: (r) => (r.returnCondition ? RETURN_CONDITION_LABEL[r.returnCondition] : EMPTY_CSV_CELL),
-  },
-  { header: 'Jumlah Perpanjangan', value: (r) => r.renewalCount },
-];
+function getLoanTimelinessLabel(row: LoanReportRow, todayDate: string): string {
+  const dueDateStr = utcDateToDateString(row.dueDate);
+  if (row.status === 'BORROWED') {
+    return todayDate > dueDateStr ? 'Terlambat (Overdue)' : 'Dalam Masa Pinjam';
+  }
+  if (!row.returnedAt) {
+    return EMPTY_CSV_CELL;
+  }
+  const returnedDateStr = toLocalDateString(row.returnedAt, env.APP_TIMEZONE);
+  return returnedDateStr > dueDateStr ? 'Kembali Terlambat' : 'Tepat Waktu';
+}
+
+function buildLoanCsvColumns(todayDate: string): ReadonlyArray<CsvColumn<LoanReportRow>> {
+  return [
+    { header: 'No.', value: (_r, idx) => idx + 1 },
+    { header: 'Kode Pinjam', value: (r) => r.loanCode },
+    {
+      header: 'Tgl. Pinjam',
+      value: (r) => formatDateId(toLocalDateString(r.borrowedAt, env.APP_TIMEZONE)),
+    },
+    { header: 'Tgl. Jatuh Tempo', value: (r) => formatDateId(utcDateToDateString(r.dueDate)) },
+    {
+      header: 'Tgl. Kembali',
+      value: (r) =>
+        r.returnedAt
+          ? formatDateId(toLocalDateString(r.returnedAt, env.APP_TIMEZONE))
+          : EMPTY_CSV_CELL,
+    },
+    { header: 'Status Pinjaman', value: (r) => LOAN_STATUS_CSV_LABEL[r.status] },
+    { header: 'Status Ketepatan', value: (r) => getLoanTimelinessLabel(r, todayDate) },
+    { header: 'Nama Anggota', value: (r) => r.member.name },
+    { header: 'Kode QR Anggota', value: (r) => r.member.memberQrCode ?? EMPTY_CSV_CELL },
+    { header: 'Judul Buku', value: (r) => r.bookCopy.book.title },
+    { header: 'Kode QR Eksemplar', value: (r) => r.bookCopy.qrCode },
+    {
+      header: 'Kondisi Pengembalian',
+      value: (r) =>
+        r.returnCondition ? RETURN_CONDITION_LABEL[r.returnCondition] : EMPTY_CSV_CELL,
+    },
+    { header: 'Jml. Perpanjangan', value: (r) => r.renewalCount },
+    { header: 'Petugas Peminjaman', value: (r) => r.borrowedByStaff.name },
+    { header: 'Petugas Pengembalian', value: (r) => r.returnedByStaff?.name ?? EMPTY_CSV_CELL },
+  ];
+}
 
 function buildLoanReportWhere(query: LoanReportQuery): Prisma.LoanWhereInput {
   return {
@@ -245,35 +275,93 @@ export async function exportLoanReportCsv(
 
   const truncated = rows.length > CSV_MAX_ROWS;
   const limited = truncated ? rows.slice(0, CSV_MAX_ROWS) : rows;
+  const today = todayLocal();
 
-  let borrowedCount = 0;
+  let borrowedOnTimeCount = 0;
+  let borrowedOverdueCount = 0;
   let returnedCount = 0;
+  let totalRenewals = 0;
+
   for (const row of limited) {
+    totalRenewals += row.renewalCount;
     if (row.status === 'BORROWED') {
-      borrowedCount += 1;
+      if (today > utcDateToDateString(row.dueDate)) {
+        borrowedOverdueCount += 1;
+      } else {
+        borrowedOnTimeCount += 1;
+      }
     } else {
       returnedCount += 1;
     }
   }
 
-  const filterLabel = `Status: ${query.status ? LOAN_STATUS_CSV_LABEL[query.status] : 'Semua'} | Petugas: ${staffFilter?.name ?? 'Semua'}`;
+  const recordCountNote = truncated
+    ? `${String(limited.length)} transaksi (dibatasi maksimal ${String(CSV_MAX_ROWS)} baris)`
+    : `${String(limited.length)} transaksi`;
 
   return {
     csv: toCsvReport({
       title: 'LAPORAN TRANSAKSI PEMINJAMAN & PENGEMBALIAN BUKU',
+      subtitle: buildLibrarySubtitle(settings.libraryName, settings.libraryAddress),
+      metadataTitle: '[A] INFORMASI LAPORAN',
+      metadataHeaders: ['Parameter Laporan', 'Keterangan'],
       metadataRows: [
-        ['Perpustakaan', settings.libraryName],
+        ['Nama Perpustakaan', settings.libraryName],
+        ['Alamat Perpustakaan', settings.libraryAddress.trim() || EMPTY_CSV_CELL],
         ['Periode Laporan', formatPeriodRange(query.from, query.to)],
-        ['Filter Aktif', filterLabel],
+        ['Filter Status', query.status ? LOAN_STATUS_CSV_LABEL[query.status] : 'Semua Status'],
+        ['Filter Petugas', staffFilter?.name ?? 'Semua Petugas'],
+        ['Jumlah Data Tereksport', recordCountNote],
         ['Waktu Ekspor', formatExportTimestampWib(now())],
       ],
-      columns: LOAN_CSV_COLUMNS,
-      rows: limited,
-      summaryTitle: 'RINGKASAN LAPORAN',
+      summaryTitle: '[B] RINGKASAN REKAPITULASI PEMINJAMAN',
+      summaryHeaders: ['Kategori Status Pinjaman', 'Jumlah Transaksi', 'Persentase', 'Keterangan'],
       summaryRows: [
-        ['Total Transaksi', limited.length],
-        ['Sedang Dipinjam', borrowedCount],
-        ['Sudah Dikembalikan', returnedCount],
+        [
+          'Sedang Dipinjam (Dalam Masa Pinjam)',
+          borrowedOnTimeCount,
+          formatPercentId(borrowedOnTimeCount, limited.length),
+          'Belum melewati tanggal jatuh tempo',
+        ],
+        [
+          'Sedang Dipinjam (Terlambat / Overdue)',
+          borrowedOverdueCount,
+          formatPercentId(borrowedOverdueCount, limited.length),
+          'Melewati jatuh tempo dan belum dikembalikan',
+        ],
+        [
+          'Sudah Dikembalikan',
+          returnedCount,
+          formatPercentId(returnedCount, limited.length),
+          'Transaksi selesai dikembalikan',
+        ],
+        [
+          'TOTAL TRANSAKSI',
+          limited.length,
+          limited.length > 0 ? '100,0%' : '0,0%',
+          `Total perpanjangan tercatat: ${String(totalRenewals)} kali`,
+        ],
+      ],
+      dataSectionTitle: '[C] DAFTAR RINCIAN TRANSAKSI PEMINJAMAN',
+      columns: buildLoanCsvColumns(today),
+      rows: limited,
+      emptyMessage: 'Tidak ada transaksi peminjaman pada periode dan filter yang dipilih',
+      footerRow: [
+        'TOTAL',
+        `${String(limited.length)} transaksi`,
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        totalRenewals,
+        '',
+        '',
       ],
     }),
     filename: `laporan-peminjaman-${query.from}_${query.to}.csv`,
@@ -291,7 +379,7 @@ const fineReportSelect = {
   paidAt: true,
   waiveReason: true,
   createdAt: true,
-  member: { select: { name: true } },
+  member: { select: { name: true, memberQrCode: true } },
   loan: {
     select: {
       loanCode: true,
@@ -354,18 +442,19 @@ const FINE_CSV_COLUMNS: ReadonlyArray<CsvColumn<FineReportRow>> = [
   { header: 'No. Struk', value: (r) => r.receiptNumber ?? EMPTY_CSV_CELL },
   { header: 'Kode Pinjam', value: (r) => r.loan.loanCode },
   {
-    header: 'Tanggal Denda',
+    header: 'Tgl. Denda',
     value: (r) => formatDateId(toLocalDateString(r.createdAt, env.APP_TIMEZONE)),
   },
-  { header: 'Nama Member', value: (r) => r.member.name },
+  { header: 'Nama Anggota', value: (r) => r.member.name },
+  { header: 'Kode QR Anggota', value: (r) => r.member.memberQrCode ?? EMPTY_CSV_CELL },
   { header: 'Judul Buku', value: (r) => r.loan.bookCopy.book.title },
   { header: 'Jenis Denda', value: (r) => FINE_TYPE_LABEL[r.type] },
   { header: 'Hari Terlambat', value: (r) => r.overdueDays },
-  { header: 'Nominal (Rp)', value: (r) => r.amount },
+  { header: 'Nominal Denda (Rp)', value: (r) => r.amount },
   { header: 'Nominal Terformat', value: (r) => formatRupiah(r.amount) },
   { header: 'Status Pembayaran', value: (r) => FINE_STATUS_LABEL[r.status] },
   {
-    header: 'Tanggal Pelunasan',
+    header: 'Tgl. Pelunasan',
     value: (r) =>
       r.paidAt ? formatDateId(toLocalDateString(r.paidAt, env.APP_TIMEZONE)) : EMPTY_CSV_CELL,
   },
@@ -471,8 +560,10 @@ export async function exportFineReportCsv(
   let unpaidAmount = 0;
   let waivedCount = 0;
   let waivedAmount = 0;
+  let totalOverdueDays = 0;
 
   for (const row of limited) {
+    totalOverdueDays += row.overdueDays;
     if (row.status === 'PAID') {
       paidCount += 1;
       paidAmount += row.amount;
@@ -486,26 +577,58 @@ export async function exportFineReportCsv(
   }
 
   const totalAmount = paidAmount + unpaidAmount + waivedAmount;
-  const filterLabel = `Status: ${query.status ? FINE_STATUS_LABEL[query.status] : 'Semua'} | Jenis: ${query.type ? FINE_TYPE_LABEL[query.type] : 'Semua'}`;
+  const recordCountNote = truncated
+    ? `${String(limited.length)} denda (dibatasi maksimal ${String(CSV_MAX_ROWS)} baris)`
+    : `${String(limited.length)} denda`;
 
   return {
     csv: toCsvReport({
       title: 'LAPORAN DENDA & PENDAPATAN PERPUSTAKAAN',
+      subtitle: buildLibrarySubtitle(settings.libraryName, settings.libraryAddress),
+      metadataTitle: '[A] INFORMASI LAPORAN',
+      metadataHeaders: ['Parameter Laporan', 'Keterangan'],
       metadataRows: [
-        ['Perpustakaan', settings.libraryName],
+        ['Nama Perpustakaan', settings.libraryName],
+        ['Alamat Perpustakaan', settings.libraryAddress.trim() || EMPTY_CSV_CELL],
         ['Periode Laporan', formatPeriodRange(query.from, query.to)],
-        ['Filter Aktif', filterLabel],
+        ['Filter Status Denda', query.status ? FINE_STATUS_LABEL[query.status] : 'Semua Status'],
+        ['Filter Jenis Denda', query.type ? FINE_TYPE_LABEL[query.type] : 'Semua Jenis'],
+        ['Jumlah Data Tereksport', recordCountNote],
         ['Waktu Ekspor', formatExportTimestampWib(now())],
       ],
+      summaryTitle: '[B] RINGKASAN DENDA & PENDAPATAN',
+      summaryHeaders: [
+        'Kategori Status Denda',
+        'Jumlah Transaksi',
+        'Total Nominal (Rp)',
+        'Nominal Terformat',
+      ],
+      summaryRows: [
+        ['Denda Lunas (Pendapatan Diterima)', paidCount, paidAmount, formatRupiah(paidAmount)],
+        ['Denda Belum Lunas (Tunggakan)', unpaidCount, unpaidAmount, formatRupiah(unpaidAmount)],
+        ['Denda Dibebaskan (Waived)', waivedCount, waivedAmount, formatRupiah(waivedAmount)],
+        ['TOTAL KESELURUHAN', limited.length, totalAmount, formatRupiah(totalAmount)],
+      ],
+      dataSectionTitle: '[C] DAFTAR RINCIAN TRANSAKSI DENDA',
       columns: FINE_CSV_COLUMNS,
       rows: limited,
-      summaryTitle: 'RINGKASAN DENDA & PENDAPATAN',
-      summaryRows: [
-        ['Kategori', 'Jumlah Transaksi', 'Total Nominal (Rp)', 'Total Terformat'],
-        ['Denda Lunas', paidCount, paidAmount, formatRupiah(paidAmount)],
-        ['Denda Belum Lunas', unpaidCount, unpaidAmount, formatRupiah(unpaidAmount)],
-        ['Denda Dibebaskan', waivedCount, waivedAmount, formatRupiah(waivedAmount)],
-        ['Total Keseluruhan', limited.length, totalAmount, formatRupiah(totalAmount)],
+      emptyMessage: 'Tidak ada data denda pada periode dan filter yang dipilih',
+      footerRow: [
+        'TOTAL',
+        `${String(limited.length)} denda`,
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        totalOverdueDays,
+        totalAmount,
+        formatRupiah(totalAmount),
+        '',
+        '',
+        '',
+        '',
       ],
     }),
     filename: `laporan-denda-${query.from}_${query.to}.csv`,

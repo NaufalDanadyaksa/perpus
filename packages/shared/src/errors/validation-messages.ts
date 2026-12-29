@@ -57,9 +57,7 @@ function formatTooSmall(
     return `Pilih minimal ${minVal} data`;
   }
   if (origin === 'number' || origin === 'int' || origin === 'bigint') {
-    return inclusive
-      ? `Nilai minimal adalah ${minVal}`
-      : `Nilai harus lebih besar dari ${minVal}`;
+    return inclusive ? `Nilai minimal adalah ${minVal}` : `Nilai harus lebih besar dari ${minVal}`;
   }
   return FRIENDLY_FALLBACK_MESSAGE;
 }
@@ -77,9 +75,7 @@ function formatTooBig(
     return `Maksimal ${maxVal} data yang dapat dipilih`;
   }
   if (origin === 'number' || origin === 'int' || origin === 'bigint') {
-    return inclusive
-      ? `Nilai maksimal adalah ${maxVal}`
-      : `Nilai harus lebih kecil dari ${maxVal}`;
+    return inclusive ? `Nilai maksimal adalah ${maxVal}` : `Nilai harus lebih kecil dari ${maxVal}`;
   }
   return FRIENDLY_FALLBACK_MESSAGE;
 }

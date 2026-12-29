@@ -34,6 +34,7 @@ const sharedStrictRules = {
 export default [
   {
     ignores: [
+      '.agents/**',
       '**/dist/**',
       '**/node_modules/**',
       'apps/api/prisma/migrations/**',

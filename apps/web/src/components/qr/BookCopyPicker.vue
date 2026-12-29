@@ -139,7 +139,9 @@ function selectCopy(copy: CopyDto): void {
           <p class="text-title-md text-on-surface truncate">{{ book.title }}</p>
           <p class="text-body-sm text-on-surface-variant truncate">{{ book.author }}</p>
         </div>
-        <span class="px-2 py-0.5 rounded-sm bg-success-container text-on-success-container text-label-sm tabular shrink-0">
+        <span
+          class="px-2 py-0.5 rounded-sm bg-success-container text-on-success-container text-label-sm tabular shrink-0"
+        >
           Tersedia {{ book.availableCopies }}
         </span>
       </button>

@@ -50,8 +50,9 @@ function onLimitChange(event: Event): void {
     class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4"
   >
     <p class="text-body-sm text-on-surface-variant tabular">
-      Menampilkan <span class="font-semibold text-on-surface">{{ rangeStart }}–{{ rangeEnd }}</span>
-      dari <span class="font-semibold text-on-surface">{{ props.meta.total }}</span>
+      Menampilkan
+      <span class="font-semibold text-on-surface">{{ rangeStart }}–{{ rangeEnd }}</span> dari
+      <span class="font-semibold text-on-surface">{{ props.meta.total }}</span>
     </p>
 
     <div class="flex items-center gap-3">

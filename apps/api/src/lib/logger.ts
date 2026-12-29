@@ -8,6 +8,8 @@ const REDACT_PATHS = [
   '*.passwordHash',
   '*.currentPassword',
   '*.newPassword',
+  '*.apiKey',
+  '*.AI_API_KEY',
 ];
 
 const loggerOptions: LoggerOptions = {

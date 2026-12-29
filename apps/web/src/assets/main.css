@@ -272,4 +272,29 @@
     background-color: #ffffff !important;
     color: #000000 !important;
   }
+
+  html:has(body.has-print-only-modal),
+  body.has-print-only-modal {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 58mm !important;
+    background-color: #ffffff !important;
+    color: #000000 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  body.has-print-only-modal > *:not([data-print-only='true']) {
+    display: none !important;
+  }
+
+  body.has-print-only-modal > [data-print-only='true'] {
+    position: static !important;
+    inset: auto !important;
+    display: block !important;
+    width: 58mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+  }
 }

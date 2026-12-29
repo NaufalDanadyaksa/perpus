@@ -6,14 +6,7 @@ import {
   type CopyDto,
   type PaginatedMeta,
 } from '@perpus/shared';
-import {
-  ArrowLeft,
-  Pencil,
-  Plus,
-  Printer,
-  Trash2,
-  Wrench,
-} from 'lucide-vue-next';
+import { ArrowLeft, Pencil, Plus, Printer, Trash2, Wrench } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
 import BookCover from '@/components/book/BookCover.vue';
@@ -239,12 +232,29 @@ async function handleDeleteBook(): Promise<void> {
   }
 }
 
-function openPrintLabels(): void {
-  if (selectedIds.value.length === 0) {
+function openPrintLabelsForIds(ids: ReadonlyArray<string>): void {
+  if (ids.length === 0) {
     return;
   }
-  const url = `/admin/print-labels?ids=${encodeURIComponent(selectedIds.value.join(','))}`;
-  window.open(url, '_blank', 'noopener');
+  void router.push({
+    name: 'admin-print-labels',
+    query: {
+      ids: ids.join(','),
+      from: route.fullPath,
+    },
+  });
+}
+
+function openPrintLabels(): void {
+  openPrintLabelsForIds(selectedIds.value);
+}
+
+function openPrintCurrentPageLabels(): void {
+  openPrintLabelsForIds(copies.value.map((c) => c.id));
+}
+
+function openPrintNewCopies(): void {
+  openPrintLabelsForIds(newlyCreatedCopies.value.map((c) => c.id));
 }
 
 watch(
@@ -326,11 +336,19 @@ watch(
       <!-- Banner Eksemplar Baru Dibuat -->
       <section
         v-if="newlyCreatedCopies.length > 0"
-        class="bg-success-container/50 border border-success/40 rounded p-4 flex flex-col gap-2"
+        class="bg-success-container/50 border border-success/40 rounded p-4 flex flex-col gap-3"
       >
-        <p class="text-title-md text-on-success-container">
-          {{ newlyCreatedCopies.length }} kode QR eksemplar baru berhasil dibuat:
-        </p>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <p class="text-title-md text-on-success-container">
+            {{ newlyCreatedCopies.length }} kode QR eksemplar baru berhasil dibuat:
+          </p>
+          <BaseButton variant="secondary" size="sm" @click="openPrintNewCopies">
+            <template #icon>
+              <Printer class="w-4 h-4" aria-hidden="true" />
+            </template>
+            Cetak QR baru
+          </BaseButton>
+        </div>
         <div class="flex flex-wrap gap-2">
           <span
             v-for="c in newlyCreatedCopies"
@@ -350,6 +368,18 @@ watch(
           </h3>
           <div class="flex flex-wrap items-center gap-2.5">
             <BaseButton
+              v-if="copies.length > 0 && selectedIds.length === 0"
+              variant="secondary"
+              size="sm"
+              @click="openPrintCurrentPageLabels"
+            >
+              <template #icon>
+                <Printer class="w-4 h-4" aria-hidden="true" />
+              </template>
+              Cetak semua QR ({{ copies.length }})
+            </BaseButton>
+            <BaseButton
+              v-else
               variant="secondary"
               size="sm"
               :disabled="selectedIds.length === 0"
@@ -432,6 +462,17 @@ watch(
               <BaseButton
                 variant="secondary"
                 size="sm"
+                :aria-label="`Cetak QR eksemplar ${row.qrCode}`"
+                @click="openPrintLabelsForIds([row.id])"
+              >
+                <template #icon>
+                  <Printer class="w-3.5 h-3.5" aria-hidden="true" />
+                </template>
+                Cetak QR
+              </BaseButton>
+              <BaseButton
+                variant="secondary"
+                size="sm"
                 :disabled="row.status === 'BORROWED'"
                 @click="openEditCopy(row)"
               >
@@ -466,11 +507,7 @@ watch(
     <!-- Modal Tambah Eksemplar -->
     <BaseModal :open="addModalOpen" title="Tambah eksemplar baru" @close="addModalOpen = false">
       <form class="flex flex-col gap-4" @submit.prevent="handleAddCopies">
-        <FormField
-          label="Jumlah Eksemplar (1–100)"
-          :error="addErrors['quantity']"
-          required
-        >
+        <FormField label="Jumlah Eksemplar (1–100)" :error="addErrors['quantity']" required>
           <template #default="{ id, invalid, describedBy }">
             <BaseInput
               :id="id"
@@ -492,7 +529,12 @@ watch(
 
         <FormField label="Catatan Kondisi (opsional)" :error="addErrors['conditionNotes']">
           <template #default="{ id }">
-            <BaseTextarea :id="id" v-model="addNotes" :rows="2" placeholder="Contoh: Cetakan baru" />
+            <BaseTextarea
+              :id="id"
+              v-model="addNotes"
+              :rows="2"
+              placeholder="Contoh: Cetakan baru"
+            />
           </template>
         </FormField>
       </form>

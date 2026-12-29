@@ -24,6 +24,10 @@ export function resolveUploadsStaticRoot(): string {
   return path.dirname(resolveUploadDir());
 }
 
+export function resolveAvatarUploadDir(): string {
+  return path.join(resolveUploadsStaticRoot(), 'avatars');
+}
+
 export function createApp(): Express {
   const app = express();
 
@@ -55,8 +59,9 @@ export function createApp(): Express {
     }),
   );
 
-  // Pastikan direktori penyimpanan cover tersedia saat boot
+  // Pastikan direktori penyimpanan cover dan foto profil tersedia saat boot
   fs.mkdirSync(resolveUploadDir(), { recursive: true });
+  fs.mkdirSync(resolveAvatarUploadDir(), { recursive: true });
 
   app.use(
     '/uploads',
